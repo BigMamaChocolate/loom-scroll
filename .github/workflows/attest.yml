@@ -1,0 +1,40 @@
+name: Attest release assets
+
+# Runs only in the public repo. GitHub refuses attestations for user-owned private repos, so the release (made by the
+# private source repo's workflow) is attested here, from the files the release carries.
+# BigMamaChocolate/loom-scroll is replaced with the public repo's full name when the file is laid out.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'The release tag to attest (for example 0.3.146)'
+        required: true
+        type: string
+
+jobs:
+  attest:
+    if: github.repository == 'BigMamaChocolate/loom-scroll'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      attestations: write
+      contents: read
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Download the release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$TAG" --repo "${{ github.repository }}" --dir assets \
+            --pattern main.js --pattern styles.css --pattern manifest.json
+
+      - name: Attest the release assets
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            assets/main.js
+            assets/styles.css
+            assets/manifest.json
