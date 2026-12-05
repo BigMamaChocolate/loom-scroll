@@ -1,8 +1,8 @@
 {
   "id": "loom-personal",
   "name": "Loom-Scroll",
-  "version": "0.3.143",
-  "minAppVersion": "1.4.0",
+  "version": "0.3.145",
+  "minAppVersion": "1.6.5",
   "description": "Find a note or park a thought from one box on a Home page, with moments from your own notes shown under it. Add an optional AI to ask your notes.",
   "author": "BigMamaChocolate",
   "isDesktopOnly": false

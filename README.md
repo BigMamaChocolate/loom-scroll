@@ -2,7 +2,7 @@
 
 Loom-Scroll gives your vault a Home page: one box where you find a note or park a thought, with moments from your own notes shown under it (things you left open, notes that went quiet, questions you raised, quotes, people, and more). It can also bring in screenshots, shared links, voice notes, photos, clips and YouTube likes from your phone, and, if you add an AI, file notes for you and answer questions about them. All of it works on plain Markdown files in your vault.
 
-This is a plugin for Obsidian. It needs Obsidian 1.4.0 or newer and works on desktop and on phones.
+This is a plugin for Obsidian. It needs Obsidian 1.6.5 or newer and works on desktop and on phones.
 
 ## Getting started
 
