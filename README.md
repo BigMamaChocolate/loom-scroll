@@ -1,6 +1,53 @@
+<p align="center"><img src="https://raw.githubusercontent.com/BigMamaChocolate/loom-scroll-media/main/logo.png" alt="Loom-Scroll" width="120"></p>
+
 # Loom-Scroll
 
-Loom-Scroll gives your vault a Home page: one box where you find a note or park a thought, with moments from your own notes shown under it (things you left open, notes that went quiet, questions you raised, quotes, people, and more). It can also bring in screenshots, shared links, voice notes, photos, clips and YouTube likes from your phone, and, if you add an AI, file notes for you and answer questions about them. All of it works on plain Markdown files in your vault.
+A Home page for your vault: find a note or park a thought from one box, then scroll a feed of moments, pictures and clips from your own notes. Everything stays as plain Markdown files, on desktop and on your phone.
+
+<video controls muted playsinline src="https://raw.githubusercontent.com/BigMamaChocolate/loom-scroll-media/main/loom-scroll.mp4"></video>
+
+## What you get
+
+### The Hero
+
+Home opens on the time, a greeting and one box. Type to find a note, or park a thought: it is saved first, and nothing is asked of you until after.
+
+![The Hero: clock, greeting and the one box](https://raw.githubusercontent.com/BigMamaChocolate/loom-scroll-media/main/hero.png)
+
+### Headlines
+
+One row for what matters most right now: your next event, your next task, and the thought you left open.
+
+![The Headlines row](https://raw.githubusercontent.com/BigMamaChocolate/loom-scroll-media/main/headlines.png)
+
+### Media cards
+
+Screenshots, photos, clips, voice notes, links and YouTube likes from your phone become cards with their picture, ready for a thought.
+
+![Media cards with pictures](https://raw.githubusercontent.com/BigMamaChocolate/loom-scroll-media/main/media-cards.png)
+
+### A feed that keeps scrolling
+
+Under the headlines, row after row of cards surfaces moments from your own notes: things you left open, notes that went quiet, questions, quotes, people and more.
+
+![The scrolling feed](https://raw.githubusercontent.com/BigMamaChocolate/loom-scroll-media/main/feed.png)
+
+### On your phone
+
+The same Home, built for one hand: capture on the go and scroll the same feed.
+
+<p>
+<img src="https://raw.githubusercontent.com/BigMamaChocolate/loom-scroll-media/main/phone-hero.png" alt="Home on a phone" width="24%">
+<img src="https://raw.githubusercontent.com/BigMamaChocolate/loom-scroll-media/main/phone-headlines.png" alt="Headlines on a phone" width="24%">
+<img src="https://raw.githubusercontent.com/BigMamaChocolate/loom-scroll-media/main/phone-media.png" alt="A media card on a phone" width="24%">
+<img src="https://raw.githubusercontent.com/BigMamaChocolate/loom-scroll-media/main/phone-feed.png" alt="The feed on a phone" width="24%">
+</p>
+
+### Ten looks
+
+Six dark and four light, from oxblood on black to graphite on pale marble. Pick one, or let it follow Obsidian's light and dark mode.
+
+![Five of the ten looks](https://raw.githubusercontent.com/BigMamaChocolate/loom-scroll-media/main/looks.jpg)
 
 This is a plugin for Obsidian. It needs Obsidian 1.6.5 or newer and works on desktop and on phones.
 

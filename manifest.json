@@ -1,9 +1,9 @@
 {
   "id": "loom-personal",
   "name": "Loom-Scroll",
-  "version": "0.3.152",
+  "version": "0.3.153",
   "minAppVersion": "1.6.5",
-  "description": "Find a note or park a thought from one box on a Home page, with moments from your own notes shown under it. Add an optional AI to ask your notes.",
+  "description": "A Home page for your vault: find a note or park a thought from one box, then scroll a feed of moments, pictures and clips from your own notes. On desktop and phone.",
   "author": "BigMamaChocolate",
   "isDesktopOnly": false
 }
