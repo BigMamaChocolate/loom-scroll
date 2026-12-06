@@ -36,12 +36,7 @@ Under the headlines, row after row of cards surfaces moments from your own notes
 
 The same Home, built for one hand: capture on the go and scroll the same feed.
 
-<p>
-<img src="https://raw.githubusercontent.com/BigMamaChocolate/loom-scroll-media/main/phone-hero.png" alt="Home on a phone" width="24%">
-<img src="https://raw.githubusercontent.com/BigMamaChocolate/loom-scroll-media/main/phone-headlines.png" alt="Headlines on a phone" width="24%">
-<img src="https://raw.githubusercontent.com/BigMamaChocolate/loom-scroll-media/main/phone-media.png" alt="A media card on a phone" width="24%">
-<img src="https://raw.githubusercontent.com/BigMamaChocolate/loom-scroll-media/main/phone-feed.png" alt="The feed on a phone" width="24%">
-</p>
+![Home, Headlines, a media card and the feed on a phone](https://raw.githubusercontent.com/BigMamaChocolate/loom-scroll-media/main/phones.png)
 
 ### Ten looks
 
