@@ -1,0 +1,77 @@
+/* The Colours and Pictures pages (colours-page.ts, home-picture.ts): palette tiles, the Light
+   palette label that opens in place and the small Home in the Colours picture. As the approved mock;
+   palette variables only (a swatch shows the palette's own colours, set inline from the palette data). No motion, no hover
+   change. */
+
+.tp-pg-label {
+  margin: 0 0 10px 6px;
+  color: var(--tp-muted);
+  font:
+    700 15px 'Look Cinzel',
+    Georgia,
+    serif;
+  letter-spacing: 1px;
+}
+.tp-pg-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.tp-set button.tp-pg-tile {
+  display: block;
+  height: auto;
+  padding: 14px;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  background: var(--tp-panel);
+  box-shadow: none;
+  color: var(--tp-text);
+  font: inherit;
+  text-align: left;
+}
+.tp-set button.tp-pg-tile:hover {
+  background: var(--tp-panel);
+  box-shadow: none;
+}
+/* a tap leaves focus on the tile; only a keyboard focus (focus-visible) may show a ring, so a tap never looks like a second mark */
+.tp-set button.tp-pg-tile:focus:not(:focus-visible),
+.tp-set button.tp-pg-tile:active {
+  background: var(--tp-panel);
+  box-shadow: none;
+  outline: none;
+}
+.tp-set button.tp-pg-tile.is-on {
+  border-color: var(--tp-text);
+}
+.tp-pg-swatch {
+  display: block;
+}
+.tp-pg-swatch > span {
+  display: block;
+  height: 8px;
+  margin-bottom: 4px;
+  border-radius: 4px;
+}
+.tp-pg-tile-name {
+  display: block;
+  margin-top: 6px;
+}
+
+/* the small Home in a picture: the hero copied and scaled, then Home's own cards under it */
+.tp-hp-hero {
+  position: relative;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: 18px;
+}
+.tp-pg-pic .tp-pv-note {
+  margin-top: 6px;
+  color: var(--tp-pg-muted);
+  font-size: 12px;
+}
+
+/* the thumbnails of Fix a badly cut picture sit a little above the button under them */
+.tp-pg-main .tp-set-places {
+  margin-bottom: 16px;
+}

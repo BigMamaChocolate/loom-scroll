@@ -1,0 +1,83 @@
+/* The phone's list cards (home-phone-rows.ts; design laws, phone page, 2026-11-09). Written with tp- ; the build
+   spells it lp-. Every rule hangs off .tp-ph-on (a phone, or a Home pane under 900 px), so the desktop is not touched. Flat: no shadows, no hover lifts,
+   no motion; colours come from the palette variables.
+   A row: the kind in 13 px mute stacked over the note name(s) in 15 px ink (every word on the card's one left edge), the name one line, at least 44 px tall, the whole row a target.
+   A note row with no kind (the two-note card) shows the whole name and wraps to a second line, never cut.
+   Three rows show; a longer list carries .tp-ph-rows-fold and unfolds in place (the card then grows).
+   Every list card is the main height (home-phone-card.css), the unfolded list apart. */
+
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-rows {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  margin: 10px 0 0;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-row {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid var(--tp-l2-edge);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: var(--tp-type-phone-body-weight) var(--tp-type-phone-body-size)/var(--tp-type-phone-body-line)
+    var(--tp-f-look-body);
+  text-align: left;
+  box-shadow: none;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-rows > .tp-ph-row:last-child,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-rows-fold.tp-ph-rows-short > .tp-ph-row:nth-child(3) {
+  border-bottom: 0;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-row-kind {
+  flex: none;
+  max-width: 100%;
+  font: var(--tp-type-phone-detail-weight) var(--tp-type-phone-detail-size)/var(--tp-type-phone-detail-line)
+    var(--tp-f-look-body);
+  color: var(--tp-l2-mute);
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-row-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* a note row (no kind): the whole name, two lines if it needs them */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-row.tp-ph-row-plain {
+  padding: 6px 0;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-row.tp-ph-row-plain .tp-ph-row-name {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+/* See all: the rows beyond three wait until it is tapped; the card then grows to hold them (the one case where a card is
+   taller than the main height: the person asked for more rows) */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-rows-short > .tp-ph-row-more {
+  display: none;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.tp-ph-part-has-fold.tp-ph-part-has-fold {
+  height: auto;
+  min-height: var(--tp-ph-main-h);
+}
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part.tp-ph-part-has-fold.tp-ph-part-has-fold
+  > .tp-l2-card:not(.tp-pic) {
+  height: auto;
+  min-height: var(--tp-ph-main-h);
+}

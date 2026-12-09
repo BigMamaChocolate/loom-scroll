@@ -1,0 +1,89 @@
+/* home-look: samples */
+
+/* ---------- a sample card (R4): its words are never cut, its "Sample" is a stamp over the card ---------- */
+/* the example and its fill line wrap in full (a real card keeps the two-line title rule above) */
+.tp-home.tp-look .tp-l2-card.tp-l2-sample .tp-card-title,
+.tp-home.tp-look .tp-l2-card.tp-l2-sample .tp-card-text {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+}
+/* the fill line is the card's own ink at full strength (the muted "Needs a #tag" line is below 4.5:1 on the stone card) */
+.tp-home.tp-look .tp-l2-card.tp-l2-needs.tp-l2-sample .tp-card-text {
+  opacity: 1;
+}
+/* "Sample" is a stamp: an outlined pill laid over the top right corner of the seat, 12 px in, out of the card's flow
+   (it takes no room, so a sample card lays out like a real one) and never taking a click. Its type is the pill role
+   (12 px, 500). One rule for every sample; the phone folds the head away and keeps showing no mark. */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-card.tp-l2-sample {
+  position: relative;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-card.tp-l2-sample .tp-chip.tp-sample-pill {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  height: 24px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  font-size: var(--tp-type-pill-size);
+  font-weight: var(--tp-type-pill-weight);
+  line-height: var(--tp-type-pill-line);
+  letter-spacing: var(--tp-type-pill-track);
+  text-transform: none;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* Where the stamp sits is one rule for every sample (home-pill-place.ts, placed by home-look-pill.ts): the first free of
+   top right (this css's own 12 px in), top left, top middle, bottom middle; free is on the card's drawn shape and clear
+   of the round "..." picture button. The css above is only where it starts, before the rule has run. */
+/* the label is as wide as its words and stops short of the stamp (a full-width label reached under the stamp and into
+   the shape's rounded corner) */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-card.tp-l2-sample > .tp-card-head,
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-card.tp-l2-sample > .tp-card-head .tp-label {
+  width: fit-content;
+  max-width: calc(100% - 83px);
+}
+/* the person circle: both top corners are cut by the curve, so its stamp sits at the top middle (home-pill-place.ts) and
+   the words start under it: 12 px in, 24 tall, a gap, then the label (the circle's words block is centred, so 30 px
+   above the label puts the label at about 41 px). Only the sample has a stamp, so only the sample takes the room. */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card[data-l2='person'].tp-l2-sample > .tp-card-head {
+  margin-top: 30px;
+}
+/* Best guess and Next event: the stamp sits in the top corner, above the label (the label starts 68 px down), so the
+   label keeps the card's whole lane: a 226 px card holds "BEST GUESS" and "NEXT EVENT" on one line */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-card.tp-l2-sample:is([data-l2='guess'], [data-l2='next']) > .tp-card-head,
+body
+  .tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-card.tp-l2-sample:is([data-l2='guess'], [data-l2='next'])
+  > .tp-card-head
+  .tp-label {
+  max-width: 100%;
+}
+/* the person circle's sample name wraps in full too (its own name is one line, cut) */
+.tp-home.tp-look .tp-l2-card[data-l2='person'].tp-l2-sample .tp-card-title {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+/* the person circle's sample name takes the circle's own smaller text size, so name and fill line fit inside it */
+.tp-home.tp-look .tp-l2-card[data-l2='person'].tp-l2-sample .tp-card-title {
+  font-size: var(--tp-type-person-quote-size);
+  line-height: var(--tp-type-person-quote-line);
+}
+/* the phone row's sub-line reads its own role (4.5:1 on the card on every palette), not words at 0.6 opacity; the filter icon on
+   the lead pill reads its own role (3:1 off the lead) */
+body .tp-home.tp-look.tp-ph-on .tp-ph-row-sub {
+  color: var(--tp-row-sub);
+  opacity: 1;
+}
+body .tp-home.tp-look.tp-ph-on .tp-page .tp-ph-pillwrap button.tp-ph-filter {
+  color: var(--tp-on-lead-icon);
+}

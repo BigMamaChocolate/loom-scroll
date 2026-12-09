@@ -1,0 +1,37 @@
+/* ---------- the quiet pair: Later and Never (the rest of this file's Classic set rules were removed) ---------- */
+
+.tp-quiet-pair {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: inherit;
+  align-items: center;
+} /* fix 4: Later and Never never part */
+.tp-quiet-pair .tp-btn {
+  white-space: nowrap;
+}
+
+/* ---------- the real end ---------- */
+.tp-end {
+  position: relative;
+  height: 240px;
+  flex-shrink: 0;
+  background: var(--tp-banner);
+  border-radius: var(--tp-r);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+.tp-end-sub {
+  position: relative;
+  margin-top: 0;
+  font-size: 15px;
+  color: var(--tp-muted);
+}
+.tp-end .tp-btn {
+  position: relative;
+  margin-top: 0;
+}

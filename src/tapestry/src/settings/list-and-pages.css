@@ -1,0 +1,166 @@
+/* The list-and-pages settings frame (list-and-pages.ts): one box of rows, then pages with a back link. Loom's look:
+   every colour is the chosen palette (the --tp- variables the tab sets), Cinzel for the title, Inter for the rest,
+   28 px box corners, rows at least 52 px, a 44 px back link. No motion and no hover change. */
+
+/* The pages read the palette: the Obsidian colours the sections inside still use are pointed at it. */
+.tp-set {
+  background: var(--tp-ground);
+  color: var(--tp-text);
+  font:
+    15px/1.4 'Look Nunito Sans',
+    system-ui,
+    sans-serif;
+  padding: 0 16px 80px;
+  min-height: 100%;
+  --text-normal: var(--tp-text);
+  --text-muted: var(--tp-muted);
+  --text-faint: var(--tp-dim);
+  --background-primary: var(--tp-ground);
+  --background-secondary: var(--tp-panel);
+  --background-modifier-border: var(--tp-line);
+  --background-modifier-border-hover: var(--tp-line);
+  --background-modifier-hover: var(--tp-inner);
+  --background-modifier-form-field: var(--tp-inner);
+  --interactive-accent: var(--tp-teal);
+}
+.tp-set > .tp-pg-bar,
+.tp-set > .tp-pg-title,
+.tp-set > .tp-pg-grid {
+  max-width: 920px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* The back link stays at the top while the page scrolls, so it is always in reach (phone included). */
+.tp-pg-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 44px;
+  /* the page's own background, whatever the host paints under the tab (a darker band showed on the phone) */
+  background: inherit;
+}
+.tp-set button.tp-pg-back {
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--tp-muted);
+  font: inherit;
+}
+.tp-set button.tp-pg-back:hover {
+  background: none;
+  box-shadow: none;
+}
+.tp-pg-title {
+  margin: 4px 0 20px;
+  padding-top: 20px;
+  font:
+    700 24px/1.1 'Look Cinzel',
+    Georgia,
+    serif;
+  letter-spacing: 1px;
+  color: var(--tp-text);
+}
+.tp-pg-bar + .tp-pg-title {
+  padding-top: 0;
+}
+
+.tp-pg-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.tp-pg-grid.has-side {
+  grid-template-columns: minmax(0, 1fr) 300px;
+}
+.tp-pg-main,
+.tp-pg-side {
+  min-width: 0;
+}
+.tp-pg-side {
+  position: sticky;
+  top: 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tp-pg-box {
+  background: var(--tp-panel);
+  border-radius: 28px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.tp-set button.tp-pg-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 24px;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--tp-text) 12%, var(--tp-panel));
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--tp-text);
+  font: inherit;
+  text-align: left;
+}
+.tp-set button.tp-pg-row:hover {
+  background: none;
+  box-shadow: none;
+}
+.tp-pg-box > .tp-pg-row:first-child {
+  border-top: 0;
+}
+.tp-pg-name {
+  flex: 1;
+  min-width: 0;
+}
+.tp-pg-value {
+  max-width: 55%;
+  overflow: hidden;
+  color: var(--tp-muted);
+  font-size: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tp-pg-go {
+  color: var(--tp-muted);
+}
+.tp-pg-note {
+  color: var(--tp-muted);
+  font-size: 12px;
+}
+
+/* A narrow pane (a phone): one column, the side under the page, and the back bar still at the top. */
+@container tpset (max-width: 620px) {
+  .tp-pg-grid.has-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* the picture sits above the controls and scrolls away with them, so it can never cover the back link */
+  .tp-pg-side {
+    order: -1;
+    position: static;
+  }
+}
+/* rows to sub-pages under a page's own content */
+.tp-pg-main > :not(.tp-pg-box) + .tp-pg-box {
+  margin-top: 20px;
+}
+/* the page's top gap sits above the back link, as in the mock */
+.tp-set > .tp-pg-bar {
+  margin-top: 20px;
+}
+
+/* a quiet line between one Sources source and the next: even space above and below, none above the first or below the last */
+.tp-pg-source-sep {
+  height: 1px;
+  margin: 20px 0;
+  background: color-mix(in srgb, var(--tp-text) 12%, var(--tp-panel));
+}

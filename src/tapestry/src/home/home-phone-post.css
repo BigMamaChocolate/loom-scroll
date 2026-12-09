@@ -1,0 +1,233 @@
+/* The phone card as a post (home-phone-post.ts, home-phone-post-rules.ts; spec tag-accounts-posts.md, 2026-11-09).
+   Written with tp- ; the build spells it lp-. Every rule hangs off .tp-ph-on (a phone, or a Home pane under 900 px), so the desktop is not touched. Flat: no
+   shadows, no hover lifts. Colours come from the palette variables.
+   Top to bottom, padding 32, about 20 px between parts: the header row (the name at the card's text edge in the display
+   face in ochre, the bare "..." at the right in mute; no date, no avatar), then the media (a photo post: the picture inset in its
+   own frame with 16 px corners; a type post: the words), then the one button row (home-phone-card.css). The old pill
+   stays in the page, hidden, for the code that anchors on it. No motion on the "..." or the picture (a picture sits still at its frame's size). */
+
+/* ---------- the header row ---------- */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-post > .tp-card-head {
+  display: none;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-post-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: stretch;
+  gap: 12px;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0 0 20px;
+  padding: 0;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-post-name {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: var(--tp-type-post-name-weight) var(--tp-type-post-name-size)/var(--tp-type-post-name-line)
+    var(--tp-f-look-display);
+  letter-spacing: var(--tp-type-post-name-track);
+  text-align: left;
+  color: var(--tp-l2-ochre);
+  --tp-roll-over: 0em;
+  --tp-roll-dy: 1.6em;
+  --tp-roll-ms: 380ms;
+}
+/* a name with a digit is drawn in Inter (the display face's 1 reads as I) */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-plain .tp-ph-post-name {
+  font: var(--tp-type-post-name-plain-weight) var(--tp-type-post-name-plain-size)/var(--tp-type-post-name-plain-line)
+    var(--tp-f-look-body);
+}
+/* on the paper cards (stone, sand) and the full-colour ones (rust, teal) ochre is too faint: the card's own ink, the date
+   a step softer */
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part:is(.tp-l2-t-stone, .tp-l2-t-sand, .tp-l2-t-rust, .tp-l2-t-teal)
+  .tp-ph-post-name {
+  color: inherit;
+}
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part:is(.tp-l2-t-stone, .tp-l2-t-sand, .tp-l2-t-rust, .tp-l2-t-teal)
+  .tp-ph-post-head
+  button.tp-btn.tp-ph-more {
+  color: inherit;
+  opacity: 0.7;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-post-name.is-rolling {
+  visibility: hidden;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-post-name.is-rolling::before,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-post-name.is-rolling::after {
+  visibility: visible;
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+}
+/* the card's "..." at the right of the header, three drawn dots: no ring, no fill, no shadow (the user, 2026-11-11). The
+   round 44 px button reaches past the text edge and up and down (negative margins), so the row keeps the name's height. No hover look; the press dip of home-micro-cards.css is switched off here too. */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-post-head button.tp-btn.tp-ph-more {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -10px -10px -10px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  font: var(--tp-type-post-more-weight) var(--tp-type-post-more-size)/var(--tp-type-post-more-line)
+    var(--tp-f-look-body);
+  letter-spacing: var(--tp-type-post-more-track);
+  color: var(--tp-l2-mute);
+  transform: none;
+  position: relative;
+}
+body
+  .tp-home.tp-look.tp-ph-on:not(.tp-l2-still)
+  .tp-ph-feed
+  .tp-ph-part
+  .tp-ph-post-head
+  button.tp-btn.tp-ph-more:active {
+  transform: none;
+}
+
+/* ---------- the words: a type post, a photo post ---------- */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-post.tp-ph-type > .tp-ph-title,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-post.tp-ph-photo > .tp-ph-title,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-post > .tp-ph-media-body > .tp-ph-title {
+  margin-top: 0;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-post.tp-ph-type > .tp-ph-body {
+  margin-top: 12px;
+}
+
+/* ---------- the inset picture ---------- */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-post :is(.tp-ph-inset, .tp-ph-media-hold) {
+  position: relative;
+  inset: auto;
+  display: block;
+  flex: 1 1 0;
+  width: auto;
+  height: auto;
+  min-height: 96px;
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: none;
+  z-index: 0;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-post .tp-ph-inset.tp-ph-media-tap {
+  display: block;
+  border-radius: 16px;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-post .tp-ph-inset.tp-pic-frame::before {
+  content: none;
+}
+/* no scrim: the words no longer sit on the picture */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-post .tp-ph-inset.tp-pic-frame::after {
+  background: none;
+}
+/* a picture that failed leaves the frame with its tile, never hidden (home-look.css hides the frame of a no-art card) */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.tp-l2-noart .tp-ph-post .tp-pic-frame.tp-ph-inset {
+  display: block;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-post .tp-ph-inset .tp-pic-img,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-post .tp-ph-inset img.tp-ph-media-pic {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* the tile: a calm tonal surface of the palette (no glyph); it lies under the picture, so the frame is never blank */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-tile {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--tp-l2-ochre) 12%, var(--tp-l2-s2));
+}
+
+/* a media card is a post too: the card's padding is the post's, the words below the picture start flush left */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-media.tp-ph-post {
+  box-sizing: border-box;
+  padding: 32px 32px 0;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-media.tp-ph-post > .tp-ph-media-body {
+  padding: 0 0 30px;
+}
+/* the media picture (and the player that takes its place) sits inset at the card's own 32 px, like a photo post's
+   picture, 16:9 (or squarer: home-phone-card.css), with the same 16 px corners; the wrapper clips it, so a player's
+   black bars and its iframe are rounded too, and nothing touches the card's own rounded edge */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-media.tp-ph-post > :is(.tp-ph-inset, .tp-ph-media-hold) {
+  flex: none;
+  align-self: stretch;
+  width: auto;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+  margin: 0 0 20px;
+  border-radius: 16px; /* (the inner-picture radius of every inset picture; clipped with the wrapper, so the player's bars are too) */
+}
+
+/* a phone post has ONE ⋯, in its header row (moved up from the button row by home-phone-post.ts): the picture editor's
+   corner ⋯ (home-card-art.ts) is not drawn, so no second one sits above it */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.tp-ph-posted > .tp-l2-artbtn {
+  display: none;
+}
+
+/* the tag label ("MANGA") over a picture behind the card: a crisp thin BLACK outline hugs the letters so they read on the
+   picture, bright or dark (user, 2026-11-25: the soft white shadow looked muddy). Eight 1 px offsets, no blur, which stay sharp
+   on iOS WebKit where -webkit-text-stroke eats small letters. The "..." keeps its soft white shadow. A plain card, a card whose
+   picture is off or failed, and a card whose picture is inset under its header (the words are not on it) get none. */
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part.tp-l2-arted:not(.tp-l2-art-off, .tp-l2-noart):not(.tp-ph-has-inset, .tp-ph-has-media)
+  .tp-ph-post-name {
+  text-shadow:
+    -1px -1px 0 #000,
+    0 -1px 0 #000,
+    1px -1px 0 #000,
+    -1px 0 0 #000,
+    1px 0 0 #000,
+    -1px 1px 0 #000,
+    0 1px 0 #000,
+    1px 1px 0 #000;
+}
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part.tp-l2-arted:not(.tp-l2-art-off, .tp-l2-noart):not(.tp-ph-has-inset, .tp-ph-has-media)
+  .tp-ph-post-head
+  button.tp-ph-more {
+  text-shadow:
+    0 0 2px #fff,
+    0 1px 5px #fff;
+}
+
+/* ONE pattern for every phone card, on a picture or not: the label and the date at the top, the title and the body as one
+   block sitting low directly above the button row, the buttons pinned to the foot. The title takes the free space above it
+   (a card with no title: its body does); the button row then sits right under the block. A media card keeps its picture
+   or player between the label and its words (its words are .tp-ph-media-body, not a direct child of the card). Last in the
+   file on purpose: the rules above zero the title's margin with the same weight. */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part > .tp-l2-card.tp-ph-post > :is(.tp-ph-title, .tp-word-row),
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part > .tp-l2-card.tp-ph-post:not(.tp-ph-has-title) > .tp-ph-body {
+  margin-top: auto;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part > .tp-l2-card.tp-ph-post.tp-ph-has-words > .tp-ph-foot {
+  margin-top: 0;
+}

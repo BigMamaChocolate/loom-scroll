@@ -1,0 +1,61 @@
+/* YouTube likes: the review page's video rows and the setup section in plugin settings, from the approved mock
+   design-pack/intake/youtube-likes.html. Written with tp- ; the build renames it to lp-. The review page is the Sort old
+   screenshots window (its CSS is sort-waiting-screenshots.css); only what the video rows add is here. Colours are the
+   palette variables only. Flat and calm: no shadow, no hover effect, no motion. */
+
+/* the review rows: the picture on top at the card's full width (16:9, nothing on it), then title, channel line, topics, pills */
+.tp-sort-batch-modal .tp-batch-row.tp-yt-row {
+  padding: 0 0 32px;
+  gap: 12px;
+}
+.tp-sort-batch-modal .tp-yt-row > .tp-yt-text,
+.tp-sort-batch-modal .tp-yt-row > .tp-batch-label,
+.tp-sort-batch-modal .tp-yt-row > .tp-batch-chips,
+.tp-sort-batch-modal .tp-yt-row > .tp-batch-acts {
+  margin-left: 32px;
+  margin-right: 32px;
+}
+.tp-sort-batch-modal .tp-yt-pic {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 28px 28px 0 0;
+  background: var(--tp-l2-sink);
+  filter: saturate(0.85) brightness(0.88);
+} /* tonal, the build's picture rule (one full-colour card to a screen) */
+.tp-sort-batch-modal .tp-yt-row > .tp-yt-text {
+  margin-top: 12px;
+}
+.tp-sort-batch-modal .tp-yt-row > .tp-batch-acts {
+  margin-top: auto;
+}
+.tp-sort-batch-modal .tp-yt-row .tp-batch-line {
+  width: auto;
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1.2;
+  min-height: calc(2 * 1.2em);
+} /* the card title, as on Home: Inter 600 22, two lines */
+.tp-sort-batch-modal .tp-yt-row .tp-batch-from {
+  margin-top: 4px;
+  font: 400 12px/1.4 var(--tp-f-look-body);
+  color: var(--tp-l2-mute);
+}
+body.is-phone .tp-sort-batch-modal .tp-batch-row.tp-yt-row {
+  padding: 0 0 24px;
+}
+body.is-phone .tp-sort-batch-modal .tp-yt-row .tp-batch-acts {
+  width: auto;
+}
+
+/* A row's picture fades in once decoded (home-picture-wait.ts showPicture): same 300 ms, opacity only. Pending hides it
+   until then; with reduced motion (the system setting, or Obsidian's own) it simply appears. */
+.tp-sort-batch-modal .tp-yt-pic[data-pic-fade='pending'] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.is-reduced-motion) .tp-sort-batch-modal .tp-yt-pic[data-pic-fade='true'] {
+    animation: tp-ph-pic-in 300ms ease-out;
+  }
+}

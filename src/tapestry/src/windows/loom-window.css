@@ -1,0 +1,308 @@
+/* The shared sheet of every window a Loom panel row opens (approved mock loom-windows-mock.html, 2026-11-11). Written
+   with tp- ; the build renames it to lp-. A window wears .tp-home.tp-look .tp-loom-window (mark-window-look.ts), so the
+   user's palette variables reach it; colours are those variables only, ochre and the buttons are the brand.
+   The window's name is Home's row label (Cinzel 24, ochre, a 1 px line beside it); cards are radius 28 with the 32 px
+   inset; one button row: one solid ochre, at most one outline, then the round "..." with its list; targets 44 px.
+   Flat and calm: no shadow, no hover effect, no motion. Obsidian's own button hover is switched off by the explicit
+   background and box-shadow on every control here (our selectors out-rank its :hover). */
+
+/* ---- the Check screenshot window's own sheet (Sort and the likes window keep their sheet in their css files) ---- */
+.modal.tp-shot-review:not(.tp-sort-batch-modal),
+.modal.tp-win-sheet {
+  width: min(640px, 94vw);
+  height: auto;
+  min-height: 0;
+  padding: 28px 32px 24px;
+  border-radius: 12px;
+  background: var(--tp-l2-ground);
+  box-shadow: none;
+  color: var(--tp-l2-ink);
+  font: 400 15px/1.45 var(--tp-f-look-body);
+}
+.tp-shot-review:not(.tp-sort-batch-modal) .modal-title,
+.tp-win-sheet .modal-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font: 400 24px/1.2 var(--tp-f-look-display);
+  color: var(--tp-l2-ochre);
+}
+.tp-shot-review:not(.tp-sort-batch-modal) .modal-title::after,
+.tp-win-sheet .modal-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--tp-l2-edge);
+}
+.tp-shot-review:not(.tp-sort-batch-modal) .modal-content,
+.tp-win-sheet .modal-content {
+  margin: 0;
+  padding: 0;
+}
+.tp-loom-window .tp-win-sub {
+  margin: 4px 0 16px;
+  font: 400 15px/1.45 var(--tp-f-look-body);
+  color: var(--tp-l2-mute);
+}
+.tp-loom-window .tp-shot-warn {
+  margin: 8px 0 0;
+  font: 400 12px/1.4 var(--tp-f-look-body);
+  color: var(--tp-l2-mute);
+}
+.tp-loom-window .tp-win-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 32px;
+  border-radius: 28px;
+  background: var(--tp-l2-s2);
+}
+
+/* fields: the text box, the tag box, the name field */
+.tp-loom-window textarea.tp-shot-box,
+.tp-loom-window input.tp-shot-tags {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--tp-l2-edge);
+  border-radius: 8px;
+  background: var(--tp-l2-ground);
+  box-shadow: none;
+  color: var(--tp-l2-ink);
+  font: 400 15px/1.45 var(--tp-f-look-body);
+  resize: none;
+}
+.tp-loom-window input.tp-shot-tags {
+  height: 36px;
+  padding: 0 12px;
+}
+.tp-loom-window .tp-shot-tags::placeholder {
+  color: var(--tp-l2-mute);
+}
+.tp-loom-window .tp-shot-tag-hint,
+.tp-loom-window .tp-shot-guessing {
+  font: 400 12px/1.4 var(--tp-f-look-body);
+  color: var(--tp-l2-mute);
+}
+.tp-loom-window .tp-shot-tag-hint:empty,
+.tp-loom-window .tp-shot-offlist:empty {
+  display: none;
+}
+
+/* the chips line: the kind chip, the topic chips and "+ topic"; the lists open under it */
+.tp-loom-window .tp-shot-chips {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.tp-loom-window .tp-shot-offlist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tp-loom-window button.tp-shot-kindchip,
+.tp-loom-window button.tp-shot-topic,
+.tp-loom-window button.tp-shot-topic-add,
+.tp-loom-window button.tp-shot-add-topic {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 12px;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  font: 500 12px/1 var(--tp-f-look-body);
+  white-space: nowrap;
+}
+.tp-loom-window button.tp-shot-kindchip {
+  color: var(--tp-l2-ink);
+}
+.tp-loom-window button.tp-shot-topic,
+.tp-loom-window button.tp-shot-topic-add,
+.tp-loom-window button.tp-shot-add-topic {
+  color: var(--tp-l2-mute);
+}
+.tp-loom-window button.tp-shot-kindchip::after,
+.tp-loom-window button.tp-shot-topic::after,
+.tp-loom-window button.tp-shot-topic-add::after,
+.tp-loom-window button.tp-shot-add-topic::after {
+  content: '';
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: -10px;
+  bottom: -10px;
+} /* the 44 pt tap area around the 24 px chip */
+.tp-loom-window .tp-shot-chips .tp-shot-kindlist,
+.tp-loom-window .tp-shot-chips .tp-shot-topiclist {
+  top: auto;
+  bottom: 30px;
+  left: 0;
+  right: auto;
+  max-height: 288px;
+  overflow-y: auto;
+} /* opens upward from the chips line (the window ends just below it), six rows then it scrolls */
+.tp-loom-window button.tp-shot-kind.is-selected {
+  font-weight: 600;
+}
+
+/* the button row: .tp-win-btn outline, .tp-win-solid the one solid, the round "..." at the right end */
+.tp-loom-window .tp-win-acts {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.tp-loom-window button.tp-win-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid currentColor;
+  border-radius: 22px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--tp-l2-ink);
+  font: 400 15px/1 var(--tp-f-look-body);
+  white-space: nowrap;
+}
+.tp-loom-window button.tp-win-btn.tp-win-solid {
+  background: var(--tp-l2-ochre);
+  border-color: var(--tp-l2-ochre);
+  color: var(--tp-l2-sink);
+  font-weight: 500;
+}
+/* light mode: the solid window button is a dark outline (ink border and words, clear inside); hover / press tints it */
+.tp-loom-window.tp-l2-light button.tp-win-btn.tp-win-solid:not(:disabled) {
+  background: transparent;
+  border: 1.5px solid var(--tp-l2-ink);
+  color: var(--tp-l2-ink);
+}
+.tp-loom-window.tp-l2-light button.tp-win-btn.tp-win-solid:not(:disabled):is(:hover, :active) {
+  background: color-mix(in srgb, var(--tp-l2-ink) 8%, transparent);
+}
+.tp-loom-window button.tp-win-btn:disabled,
+.tp-loom-window button.tp-win-btn.tp-win-solid:disabled {
+  background: transparent;
+  border: 1px dashed var(--tp-l2-mute);
+  color: var(--tp-l2-mute);
+  cursor: default;
+} /* a File it that cannot be pressed yet: the build's "out" edge, dashed, no fill */
+.tp-loom-window button.tp-win-dots {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid var(--tp-l2-cream-dim);
+  border-radius: 22px;
+  background: none;
+  box-shadow: none;
+  color: var(--tp-l2-ink);
+  font: 400 15px/1 var(--tp-f-look-body);
+}
+
+/* the list: Home's "..." list (210 px, 48 px rows, an ochre dot), shown only when open; the button row's list opens upward */
+.tp-loom-window .tp-win-menu {
+  display: none;
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  bottom: 52px;
+  width: 210px;
+  overflow: hidden;
+  border: 1px solid var(--tp-l2-cream-dim);
+  border-radius: 16px;
+  background: var(--tp-l2-s2);
+  color: var(--tp-l2-ink);
+}
+.tp-loom-window .tp-win-menu.is-open {
+  display: block;
+}
+.tp-loom-window button.tp-win-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  height: auto;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-bottom: 1px solid var(--tp-l2-edge);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: 400 15px/1.2 var(--tp-f-look-body);
+  text-align: left;
+  white-space: normal;
+}
+.tp-loom-window button.tp-win-item:last-child {
+  border-bottom: 0;
+}
+.tp-loom-window button.tp-win-item::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tp-l2-ochre);
+}
+
+/* Obsidian's close and clear "x" fade on hover (opacity / colour, 0.14 s): one still look instead (no hover, no
+   motion). The extra .tp-look out-ranks Obsidian's :hover rules. */
+.tp-look.tp-loom-window .modal-close-button,
+.tp-look.tp-loom-window .modal-close-button:hover,
+.tp-look.tp-loom-window .modal-header-button,
+.tp-look.tp-loom-window .modal-header-button:hover,
+.tp-look.tp-loom-window .search-input-clear-button,
+.tp-look.tp-loom-window .search-input-clear-button:hover {
+  background-color: transparent;
+  box-shadow: none;
+  transition: none;
+}
+.tp-look.tp-loom-window .modal-close-button,
+.tp-look.tp-loom-window .modal-close-button:hover,
+.tp-look.tp-loom-window .modal-header-button,
+.tp-look.tp-loom-window .modal-header-button:hover {
+  color: var(--tp-l2-ink);
+}
+.tp-look.tp-loom-window .modal-close-button svg,
+.tp-look.tp-loom-window .modal-close-button:hover svg,
+.tp-look.tp-loom-window .modal-header-button svg,
+.tp-look.tp-loom-window .modal-header-button:hover svg {
+  opacity: 1;
+  transition: none;
+}
+
+/* Phone: a full-screen Loom window keeps its header (the close X and the name) below the status bar / Dynamic Island.
+   The X is a 44 x 44 tap target and the name leaves room for it. Desktop is unchanged. */
+body.is-phone .modal.tp-loom-window .modal-close-button {
+  top: calc(env(safe-area-inset-top, 0px) + 4px);
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  z-index: 5;
+}
+body.is-phone .modal.tp-sort-batch-modal .tp-batch-head {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+  padding-right: 60px;
+}
+body.is-phone .modal.tp-win-sheet .modal-title,
+body.is-phone .modal.tp-shot-review .modal-title {
+  padding-right: 52px;
+}

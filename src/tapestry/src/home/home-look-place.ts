@@ -1,0 +1,84 @@
+// caps: none
+// Tapestry (view): Home, Look 2: places the slots of the rows in few layout passes. A slot's shape, padding, words,
+// button labels and art need layout reads (the card's padding under its button line, the width the buttons take, the
+// height a growing card takes); read slot by slot, each read forced a style recalc and a layout of what the slot
+// before had just written. Here all the writes go first, then all the reads, and so on: the result on the page is the
+// same, found in a handful of layout passes however many slots there are.
+//   placeLookEntries(view, entries, total) -> places each { item, part } of entries (view: the Look 2 view)
+// Tested in Node: tapestry/test/home/home-look-place.test.js.
+const { getClipFacts, getClipPath } = require('../art/look-shapes.ts');
+const { getMotifCss } = require('../art/look-motif-mask.ts');
+const { getTextLines, getTitleFloor, getTitleLines } = require('../art/look-tokens.ts');
+const { getFootPadding } = require('../art/look-clear.ts');
+const { getLookTitleSize } = require('./home-look-quote-text.ts');
+const { getArtCover } = require('./home-look-motion.ts');
+const { placeVideoCard } = require('./home-tides-video-place.ts');
+const { setShortLabelsOf } = require('./home-short-label.ts');
+import type { LoomEl } from '../types/dom';
+import type { PlacedPart, PlacedRow } from '../types/look-pack';
+
+type Size = { w: number; h: number };
+type PlaceEntry = { item: any; part: PlacedPart; row?: PlacedRow };
+type Placing = PlaceEntry & { size: Size; article: any; foot: number | null };
+
+/** Rule 11 read: a card's padding under its button line when that line is in the flow (it then keeps 30 px from the
+ *  foot), else null. Reads the layout: done for every card together, after every card's padding is written. */
+function readFootPadding(article: any, isPhone: boolean): number | null {
+  const push = article.querySelector(':scope > .wh-push');
+  if (!push || isPhone || getComputedStyle(push).position === 'absolute') return null;
+  return parseFloat(getComputedStyle(article).paddingBottom) || 0;
+}
+
+/** The rest of a text card's words once its foot padding is read: title size and lines, text lines, the floor. */
+function setLookWords(placed: Placing) {
+  const { article, foot, size } = placed,
+    slotId = placed.item.part.id,
+    textLines = getTextLines(slotId);
+  if (foot !== null) article.style.paddingBottom = getFootPadding(foot) + 'px';
+  article.style.setProperty('--wh-l2-title', getLookTitleSize(article, slotId, size.w));
+  article.style.setProperty('--wh-l2-lines', String(getTitleLines(slotId)));
+  if (textLines) {
+    article.dataset.textLines = String(textLines);
+    article.style.setProperty('--wh-l2-text-lines', String(textLines));
+  } else {
+    delete article.dataset.textLines;
+    article.style.removeProperty('--wh-l2-text-lines');
+  }
+  article.dataset.floor = String(getTitleFloor());
+}
+
+/** Places the slots in few layout passes: all shapes and paddings, then the reads of those paddings, then all the
+ *  words and button labels (rule 13), then the growing slots' heights, then the clips, pictures and lines. */
+function placeLookEntries(view: any, entries: PlaceEntry[], total: number) {
+  const placing: Placing[] = entries.map(({ item, part }) => {
+    const isColumn = typeof part.rect.w !== 'number', // (the narrow recipe: one column, in the flow)
+      size = { w: isColumn ? total : Number(part.rect.w), h: Number(part.rect.h) };
+    view.setLookShape(item.el, part, size);
+    return { item, part, size, article: view.setLookText(item, size, isColumn ? 'column' : 'board'), foot: null };
+  });
+  const cards = placing.filter((each) => each.article),
+    isPhone = cards.length > 0 && view.isLookPhone();
+  for (const each of cards) each.foot = readFootPadding(each.article, isPhone);
+  for (const each of cards) setLookWords(each);
+  setShortLabelsOf(cards.map((each) => each.article)); // (rule 13: "Open note" reads "Open" where it cannot fit)
+  for (const { item, part, size } of placing) placeVideoCard(item.el, part, size); // (a liked video in a Motif)
+  const grown = placing.map(({ item, part, size }) =>
+    part.canGrow ? { ...size, h: Math.max(size.h, item.el.offsetHeight) } : size
+  );
+  placing.forEach(({ item, part }, index) => {
+    const slotElement = item.el,
+      clip = part.clip && getClipPath(part.clip, { ...grown[index], ...getClipFacts(part) });
+    // (a Runner Motif part is cut to its own outline and bites: art/look-motif-mask.ts)
+    if (part.motif) slotElement.style.cssText += getMotifCss(part.motif);
+    else slotElement.style.clipPath = clip ? `path("${clip}")` : '';
+    // a picture is drawn taller than its window by the drift each way, so its edge never shows while it moves
+    const cover = getArtCover(grown[index]);
+    for (const img of Array.from<LoomEl>(slotElement.querySelectorAll('.wh-pic-img'))) {
+      img.style.top = cover.top + 'px';
+      img.style.height = cover.height + 'px';
+    }
+    view.drawLookLines(slotElement, part, grown[index]);
+  });
+}
+
+if (typeof module !== 'undefined') module.exports = { placeLookEntries };

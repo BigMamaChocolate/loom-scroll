@@ -1,0 +1,600 @@
+/* home-look: desktop cards */
+
+/* ---------- the feed and its rows ---------- */
+.tp-home.tp-look .tp-l2-feed {
+  display: block;
+  position: relative;
+  width: var(--tp-l2-w, 100%);
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 40px 0 0;
+}
+/* (desktop only) the "new cards are waiting" line sits one gap (20 px) under the hero and one gap over the first row heading: the feed's 40 px top padding goes, and the line takes back the heading box's 16 px over its words */
+.tp-home.tp-look:not(.tp-ph-on) .tp-waiting + .tp-l2-feed {
+  padding-top: 0;
+}
+.tp-home.tp-look:not(.tp-ph-on) .tp-page .tp-waiting {
+  margin-bottom: -16px;
+}
+.tp-home.tp-look .tp-l2-row {
+  position: relative;
+  margin: 0;
+  padding-top: 88px;
+} /* (padding, not a margin on the stage: a margin would collapse through the row and move the head with it) */
+.tp-home.tp-look .tp-l2-head {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 64px;
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+}
+.tp-home.tp-look .tp-l2-rl {
+  font: var(--tp-type-row-label-weight) var(--tp-type-row-label-size)/var(--tp-type-row-label-line)
+    var(--tp-f-look-display);
+  letter-spacing: var(--tp-type-row-label-track);
+  color: var(--tp-l2-ink);
+  white-space: nowrap;
+}
+.tp-home.tp-look .tp-l2-rsub {
+  font: var(--tp-type-row-sub-weight) var(--tp-type-row-sub-size)/var(--tp-type-row-sub-line) var(--tp-f-look-body);
+  color: var(--tp-l2-mute);
+  white-space: nowrap;
+  margin-bottom: 2px;
+}
+.tp-home.tp-look .tp-l2-rule {
+  flex: 1;
+  height: 1px;
+  background: var(--tp-l2-edge);
+  margin-bottom: 13px;
+}
+.tp-home.tp-look .tp-l2-stage {
+  position: relative;
+}
+.tp-home.tp-look .tp-l2-card > * {
+  flex-shrink: 0;
+} /* (a clamped title must not be squeezed: fitText cuts lines to fit, it does not shrink boxes) */
+/* ---------- a part: the shape; positions, radii, clip and bite are inline ---------- */
+.tp-home.tp-look .tp-l2-part {
+  position: absolute;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: var(--tp-l2-s2);
+  color: var(--tp-l2-ink);
+}
+.tp-home.tp-look .tp-l2-t-rust {
+  background: var(--tp-l2-rust);
+  color: var(--tp-on-accent);
+}
+.tp-home.tp-look .tp-l2-t-sand {
+  background: var(--tp-l2-sand);
+  color: var(--tp-on-second);
+}
+.tp-home.tp-look .tp-l2-t-stone {
+  background: var(--tp-l2-stone);
+  color: var(--tp-l2-on-stone);
+}
+.tp-home.tp-look .tp-l2-t-teal {
+  background: var(--tp-l2-teal);
+  color: var(--tp-on-teal);
+}
+.tp-home.tp-look .tp-l2-t-s2 {
+  background: var(--tp-l2-s2);
+}
+.tp-home.tp-look .tp-l2-t-s3 {
+  background: var(--tp-l2-s3);
+}
+.tp-home.tp-look .tp-l2-t-outline {
+  background: transparent;
+  border: 1.5px solid var(--tp-l2-edge);
+}
+.tp-home.tp-look .tp-l2-t-sink {
+  background: var(--tp-l2-sink);
+  border: 1.5px solid var(--tp-l2-edge);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px 0 32px;
+}
+.tp-home.tp-look .tp-l2-t-pic,
+.tp-home.tp-look .tp-l2-t-contra,
+.tp-home.tp-look .tp-l2-t-tonal-pic,
+.tp-home.tp-look .tp-l2-t-tonal-soft {
+  background: var(--tp-l2-s2);
+  color: var(--tp-l2-cream);
+}
+.tp-home.tp-look .tp-l2-t-contra {
+  background: var(--tp-l2-teal);
+}
+/* no art: a tonal card, nothing drawn over nothing (the symbol of a tile is the card's own line art) */
+.tp-home.tp-look .tp-l2-t-tonal {
+  background: color-mix(in srgb, var(--tp-l2-teal) 60%, var(--tp-fade));
+  color: var(--tp-l2-cream);
+}
+/* a picture's words are cream, so what shows when the art is missing stays dark in the light theme too */
+.tp-home.tp-look .tp-l2-t-pic,
+.tp-home.tp-look .tp-l2-t-tonal-pic,
+.tp-home.tp-look .tp-l2-t-tonal-soft {
+  background: var(--tp-ink);
+}
+/* ---------- the card inside a part (the classic card, restyled) ---------- */
+.tp-home.tp-look .tp-l2-part > .tp-l2-card:not(.tp-pic) {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: none;
+}
+.tp-home.tp-look .tp-l2-part {
+  --tp-card-fg: var(--tp-l2-ink);
+  --tp-card-bg: var(--tp-l2-ground);
+}
+/* the card inside takes its part's colours (the classic .tp-card sets its own, which made every solid button cream) */
+.tp-home.tp-look .tp-l2-part > .tp-l2-card {
+  --tp-card-fg: inherit;
+  --tp-card-bg: inherit;
+}
+.tp-home.tp-look .tp-l2-t-pic,
+.tp-home.tp-look .tp-l2-t-tonal,
+.tp-home.tp-look .tp-l2-t-tonal-pic,
+.tp-home.tp-look .tp-l2-t-tonal-soft {
+  --tp-card-fg: var(--tp-l2-cream);
+  --tp-card-bg: var(--tp-ink);
+}
+.tp-home.tp-look .tp-l2-t-rust {
+  --tp-card-fg: var(--tp-l2-cream);
+  --tp-card-bg: #5a1a10;
+}
+.tp-home.tp-look .tp-l2-t-sand {
+  --tp-card-fg: var(--tp-ink);
+  --tp-card-bg: var(--tp-on-ink);
+}
+.tp-home.tp-look .tp-l2-t-stone {
+  --tp-card-fg: var(--tp-l2-on-stone);
+  --tp-card-bg: var(--tp-l2-stone);
+}
+.tp-home.tp-look .tp-l2-t-teal,
+.tp-home.tp-look .tp-l2-t-contra {
+  --tp-card-fg: var(--tp-l2-cream);
+  --tp-card-bg: #1e3d3d;
+}
+.tp-home.tp-look .tp-l2-card .tp-card-head {
+  display: block;
+  gap: 0;
+}
+.tp-home.tp-look .tp-l2-card .tp-chip,
+.tp-home.tp-look .tp-l2-card .tp-label {
+  display: block;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  white-space: normal;
+  font: var(--tp-type-label-weight) var(--tp-type-label-size)/var(--tp-type-label-line) var(--tp-f-look-body);
+  letter-spacing: var(--tp-type-label-track);
+  text-transform: uppercase;
+  color: var(--tp-l2-mute);
+}
+.tp-home.tp-look .tp-l2-t-rust .tp-chip {
+  color: var(--tp-on-accent);
+}
+.tp-home.tp-look .tp-l2-t-teal .tp-chip,
+.tp-home.tp-look .tp-l2-t-contra .tp-chip {
+  color: #dceae5;
+}
+.tp-home.tp-look .tp-l2-t-sand .tp-chip,
+.tp-home.tp-look .tp-l2-t-stone .tp-chip {
+  color: inherit;
+}
+.tp-home.tp-look .tp-l2-card .tp-card-title,
+.tp-home.tp-look .tp-l2-card .tp-card-quote {
+  margin: var(--tp-card-label-gap) 0 0;
+  font: var(--tp-type-card-title-weight)
+    var(--tp-l2-title, var(--tp-type-card-title-size))/var(--tp-type-card-title-line) var(--tp-f-look-body);
+  letter-spacing: var(--tp-type-card-title-track);
+  color: inherit;
+  max-width: none;
+}
+/* two-line titles break evenly, so a last line is never one stranded word (desktop only; the person card keeps its own; a card quote is left unbalanced, user 2026-11-12) */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-card:not([data-l2='person']) .tp-card-title {
+  text-wrap: balance;
+}
+/* the Headlines cards' words start at the top: the title sits 14 px under the label (home-look-headline-top.ts lines the first lines up) */
+body
+  .tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-part:is([data-part='next'], [data-part='guess'], [data-part='now'])
+  .tp-l2-card
+  > .tp-card-title {
+  margin-top: 14px;
+}
+/* a Headlines card whose words are a quote (a real Decision card) starts them 14 px under the label too: the card's quote
+   rule pushes it to the foot, where a neighbour's circle cuts it (home-look-headline-top.ts lines the first lines up) */
+body
+  .tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-part:is([data-part='next'], [data-part='guess'], [data-part='now'])
+  .tp-l2-card
+  > .tp-card-quote {
+  margin-top: 14px;
+}
+/* the Learning card's title is the next size up (44); a long one still steps down in home-look-card-words.ts */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-card[data-l2='leaf'] .tp-card-title {
+  font-size: var(--tp-type-leaf-title-size);
+  line-height: var(--tp-type-leaf-title-line);
+}
+.tp-home.tp-look .tp-l2-card .tp-card-text,
+.tp-home.tp-look .tp-l2-card .tp-card-sub,
+.tp-home.tp-look .tp-l2-card .tp-card-from {
+  margin: 10px 0 0;
+  max-width: 34em;
+  font: var(--tp-type-body-weight) var(--tp-type-body-size)/var(--tp-type-body-line) var(--tp-f-look-body);
+  color: inherit;
+  position: relative;
+}
+.tp-home.tp-look .tp-l2-card .tp-card-list {
+  font: var(--tp-type-body-weight) var(--tp-type-body-size)/var(--tp-type-body-line) var(--tp-f-look-body);
+  max-width: 34em;
+  /* the words start on the card's one left edge, not 22 px in */
+  padding-left: 0;
+}
+.tp-home.tp-look .tp-l2-t-outline .tp-card-text,
+.tp-home.tp-look .tp-l2-t-outline .tp-card-title {
+  color: var(--tp-l2-ink);
+}
+.tp-home.tp-look .tp-l2-card .tp-card-title em,
+.tp-home.tp-look .tp-l2-card i {
+  font-style: normal;
+}
+.tp-home.tp-look .tp-l2-card .tp-pair-quote {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  border-radius: 16px;
+}
+.tp-home.tp-look .tp-l2-card .tp-pair-quote blockquote {
+  font: var(--tp-type-pair-quote-weight) var(--tp-type-pair-quote-size)/var(--tp-type-pair-quote-line)
+    var(--tp-f-look-body);
+  color: inherit;
+}
+.tp-home.tp-look .tp-l2-card .tp-pair-quote figcaption {
+  color: inherit;
+  opacity: 0.7;
+}
+/* the fixed words (the word card) are Cinzel */
+.tp-home.tp-look .tp-l2-card .tp-word-t {
+  font: var(--tp-type-word-weight) var(--tp-type-word-size)/var(--tp-type-word-line) var(--tp-f-look-display);
+  letter-spacing: var(--tp-type-word-track);
+  margin-top: 16px;
+  color: inherit;
+  display: block;
+} /* (block: an inline word ignores its top margin and sat on its label) */
+.tp-home.tp-look .tp-l2-card .tp-word-frame,
+.tp-home.tp-look .tp-l2-card .tp-word-row {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.tp-home.tp-look .tp-l2-card .tp-word-row {
+  display: block;
+}
+.tp-home.tp-look .tp-l2-card .tp-word-ring {
+  display: none;
+} /* (the classic scalloped frame round the word) */
+.tp-home.tp-look .tp-l2-card .tp-word-frame {
+  display: block;
+}
+.tp-home.tp-look .tp-l2-card .tp-word-mean {
+  font: var(--tp-type-word-mean-weight) var(--tp-type-word-mean-size)/var(--tp-type-word-mean-line)
+    var(--tp-f-look-body);
+  margin-top: 26px;
+  max-width: 260px;
+  -webkit-line-clamp: unset;
+}
+.tp-home.tp-look .tp-l2-card[data-l2='panel'] .tp-word-t {
+  font-size: var(--tp-type-word-panel-size);
+  margin-top: 38px;
+}
+.tp-home.tp-look .tp-l2-card[data-l2='panel'] .tp-word-mean {
+  margin-top: 26px;
+  max-width: 340px;
+}
+.tp-home.tp-look .tp-l2-card .tp-card-quote {
+  margin-top: auto;
+}
+.tp-home.tp-look .tp-l2-part[data-part='verbal'] .tp-card-quote {
+  margin-top: 10px;
+} /* (under its label, as the board; the Quote card's own quote is centred) */
+/* the bubble seat's buttons sit on the card's bottom line with no spare room above them (the row is bottom-anchored):
+   the 12 px that padded it took the room of the quote's second line, so a two-line title was cut to one */
+.tp-home.tp-look .tp-l2-card[data-l2='verbal'] .tp-push {
+  padding-top: 0;
+}
+.tp-home.tp-look .tp-l2-card .tp-card-quote + .tp-card-from {
+  margin-top: 14px;
+}
+/* the Quote card's credit line ("from your notes"): it had no rule at all, so it sat flush under the last quote line.
+   Every quote card now keeps the same 14 px as a card quote and its credit, in the credit's own size. */
+.tp-home.tp-look .tp-l2-card .tp-quote-by {
+  margin-top: 14px;
+  font-size: var(--tp-type-credit-size);
+  line-height: var(--tp-type-credit-line);
+  opacity: 0.7;
+}
+.tp-home.tp-look .tp-l2-row + .tp-l2-row {
+  margin-top: 48px;
+}
+.tp-home.tp-look .tp-l2-feed .tp-actions {
+  flex-wrap: nowrap;
+}
+.tp-home.tp-look .tp-l2-part[data-cover] > .tp-l2-sym {
+  color: var(--tp-on-picture);
+}
+/* the card's source line (from where): small and dim, never louder than the title */
+.tp-home.tp-look .tp-l2-card .tp-card-from {
+  margin-top: 8px;
+  max-width: 560px; /* (the detail line keeps its own cap: the body's 34em is for reading text, and the phone uses this too) */
+  font-size: var(--tp-type-credit-size);
+  line-height: var(--tp-type-credit-line);
+  opacity: 0.7;
+}
+/* on the second-colour card (Best guess) the dim line is the palette's own dim role, firmed up until it reads (4.5:1) */
+.tp-home.tp-look .tp-l2-t-sand .tp-card-from {
+  color: var(--tp-on-second-dim);
+  opacity: 1;
+}
+/* a button line must clear a big rounded corner of the part (the panel's 200 px foot) */
+.tp-home.tp-look .tp-l2-card[data-l2='panel'] .tp-push {
+  padding-left: 56px;
+}
+/* (classic Home outlines a thin note's arch; here the slot is the shape, and that outline showed as a pale edge round
+   the picture: user, 2026-11-07. The phone's thin card is left as it was) */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-part > .tp-l2-card.tp-shape-arch {
+  border: 0;
+}
+/* thin notes: the words centred in the shape, the button on the bottom line */
+.tp-home.tp-look .tp-l2-card[data-l2='thin'] {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-bottom: 80px;
+}
+.tp-home.tp-look .tp-l2-card[data-l2='thin'] .tp-card-head {
+  align-self: center;
+}
+.tp-home.tp-look .tp-l2-card[data-l2='thin'] .tp-chip {
+  white-space: nowrap;
+} /* (the label stays on one line) */
+.tp-home.tp-look .tp-l2-card[data-l2='thin'] .tp-push {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  bottom: 30px;
+  margin: 0;
+  padding: 0;
+  justify-content: center;
+}
+.tp-home.tp-look .tp-l2-card[data-l2='thin'] .tp-card-text {
+  max-width: 300px;
+}
+/* best guess: label, title, pill, then the quiet links, all from the left like the rest of its row (user, 2026-11-24: one
+   alignment per row; the phone already reads it from the left) and under the label, above the porthole's ring */
+.tp-home.tp-look .tp-l2-card[data-l2='guess'] {
+  align-items: flex-start;
+  text-align: left;
+}
+.tp-home.tp-look .tp-l2-card[data-l2='guess'] .tp-push {
+  margin-top: 30px;
+  padding-top: 0;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.tp-home.tp-look .tp-l2-card[data-l2='guess'] .tp-quiet-pair {
+  flex-basis: 100%;
+  display: flex;
+  justify-content: flex-start;
+}
+/* the person circle: label, name and the pill centred, the two quiet links tucked under the pill */
+.tp-home.tp-look .tp-l2-card[data-l2='person'] {
+  align-items: center;
+  text-align: center;
+}
+.tp-home.tp-look .tp-l2-card[data-l2='person'] .tp-push {
+  padding-top: 6px;
+  flex-direction: column;
+  gap: 0;
+}
+.tp-home.tp-look .tp-l2-card[data-l2='person'] .tp-quiet-row {
+  flex-direction: row;
+  justify-content: center;
+}
+.tp-home.tp-look .tp-l2-feed .tp-l2-card[data-l2='person'] button.tp-btn.tp-btn-quiet {
+  height: 24px;
+}
+/* the person circle, desktop: the whole block (pill, name, their line, one button row) is centred on both axes inside
+   the circle's safe square (a 220 circle's is 155, so 32 px of padding a side); Open and "..." share the row, and
+   Add thought, Later and Never wait in the list under "..." */
+.tp-home.tp-look .tp-l2-feed .tp-l2-card[data-l2='person'] {
+  justify-content: center;
+  padding: 32px;
+  gap: 4px;
+}
+.tp-home.tp-look .tp-l2-card[data-l2='person'] .tp-card-head {
+  justify-content: center;
+}
+.tp-home.tp-look .tp-l2-card[data-l2='person'] .tp-card-title {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  font: var(--tp-type-person-title-weight) var(--tp-type-person-title-size)/var(--tp-type-person-title-line)
+    var(--tp-f-look-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tp-home.tp-look .tp-l2-card[data-l2='person'] .tp-card-quote {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font: var(--tp-type-person-quote-weight) var(--tp-type-person-quote-size)/var(--tp-type-person-quote-line)
+    var(--tp-f-look-body);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.tp-home.tp-look .tp-l2-card[data-l2='person'] .tp-push {
+  margin-top: 0;
+  padding-top: 8px;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+/* the buttons stay in the flow under the words, and an empty block over the label is as tall as the button row under the
+   line (4 gap + 8 + 44 px, less the 4 px gap it has itself): the label, name and line alone are centred on both axes in
+   the circle (user, 2026-11-24: "text is not centred in the middle of the image"); a button row that has no clear spot
+   under the words is held back by the clearance pass, as before */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card[data-l2='person']::before {
+  content: '';
+  flex: none;
+  height: 52px;
+}
+.tp-home.tp-look .tp-l2-feed .tp-l2-card[data-l2='person'] .tp-push button.tp-btn {
+  padding: 0 16px;
+}
+.tp-home.tp-look .tp-l2-feed .tp-l2-card[data-l2='person'] .tp-push button.tp-btn.tp-person-more {
+  width: 44px;
+  padding: 0;
+}
+/* the list under "...": inside the circle, centred, three 40 px rows. (top, right, bottom and left stay !important: the list's
+   own place is set inline by home-phone-menu.ts; the transform stays !important: it must beat the list's opening animation) */
+.tp-home.tp-look .tp-l2-card[data-l2='person'] .tp-ph-menu {
+  position: absolute;
+  top: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: 50% !important;
+  z-index: 7;
+  width: 140px;
+  overflow: hidden;
+  border: 1px solid var(--tp-l2-cream-dim);
+  border-radius: 16px;
+  background: var(--tp-l2-s2);
+  color: var(--tp-l2-ink);
+  transform: translate(-50%, -50%) !important;
+}
+.tp-home.tp-look .tp-l2-feed .tp-l2-card[data-l2='person'] button.tp-ph-menu-item {
+  display: block;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--tp-l2-edge);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: var(--tp-type-menu-item-weight) var(--tp-type-menu-item-size)/var(--tp-type-menu-item-line)
+    var(--tp-f-look-body);
+  text-align: center;
+}
+.tp-home.tp-look .tp-l2-feed .tp-l2-card[data-l2='person'] button.tp-ph-menu-item:last-child {
+  border-bottom: 0;
+}
+/* every other desktop card: one button row (solid, at most one outline, then a round 44 px "...") and the extras wait in
+   a list under it: 44 px rows, flat, palette colours only (the phone has its own list in home-phone-card.css) */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card button.tp-btn.tp-row-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  margin-left: auto;
+  flex: 0 0 44px;
+  border-radius: 50%;
+}
+/* a lone "..." whose bottom-right corner is a big curve sits at the left end (home-look-hold.ts placeLookMore) */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card button.tp-btn.tp-row-more[data-wh-left] {
+  margin-left: 0;
+  margin-right: auto;
+}
+/* (on the left it is clear of the curve, so the card's foot padding is the plain 33 px every neighbour has; !important because
+   the clearance pass sets the card's own padding inline: home-look-rows.ts, home-look-clear.ts) */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card.tp-more-left {
+  padding-bottom: var(--tp-foot, 33px) !important;
+}
+/* ...and in a narrow card the "..." stays on the same row as the main button: the row does not wrap, the other buttons
+   give way (their words are cut with an ellipsis) */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card .tp-actions.tp-has-more {
+  flex-wrap: nowrap;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card .tp-actions.tp-has-more > button.tp-btn:not(.tp-row-more) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card:not([data-l2='person']) .tp-ph-menu {
+  position: absolute;
+  right: 24px;
+  width: min(200px, calc(100% - 48px));
+  z-index: 7;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 1px solid var(--tp-l2-cream-dim);
+  border-radius: 16px;
+  background: var(--tp-l2-s2);
+  color: var(--tp-l2-ink);
+  box-shadow: none;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card:not([data-l2='person']) button.tp-ph-menu-item {
+  display: block;
+  width: 100%;
+  height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-bottom: 1px solid var(--tp-l2-edge);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  box-shadow: none;
+  font: var(--tp-type-menu-item-weight) var(--tp-type-menu-item-size)/var(--tp-type-menu-item-line)
+    var(--tp-f-look-body);
+  text-align: left;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card:not([data-l2='person']) button.tp-ph-menu-item:last-child {
+  border-bottom: 0;
+}
+/* a list that opens below the row may run past an unshaped card's foot, so the part lets it out */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-part.is-menu,
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-part.is-menu > .tp-l2-card {
+  overflow: visible;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-part.is-menu {
+  z-index: 6;
+}
+/* contradictions: the words and buttons sit together at the foot of the picture, not split to the top and the foot */
+.tp-home.tp-look .tp-l2-t-contra .tp-l2-card .tp-push {
+  margin-top: 0;
+}
+/* ...and Later / Never sit at the right end of the button line (the card's right padding), as on the board */
+.tp-home.tp-look .tp-l2-t-contra .tp-l2-card .tp-push .tp-quiet-pair {
+  margin-left: auto;
+}
+/* the person circle's Open pill is outlined, as on the board (the shared ink pill is solid) */
+.tp-home.tp-look .tp-l2-feed .tp-l2-card[data-l2='person'] button.tp-btn.tp-btn-ink,
+.tp-home.tp-look .tp-l2-feed .tp-l2-card[data-l2='person'] button.tp-btn.tp-btn-ink:hover {
+  background: transparent;
+  color: inherit;
+  border-color: currentColor;
+}
+/* Look 2 has its own end card; the classic end banner is not drawn under it */
+.tp-home.tp-look .tp-end {
+  display: none;
+}

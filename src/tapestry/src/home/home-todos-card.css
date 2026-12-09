@@ -1,0 +1,92 @@
+/* Home: the Todos card (home-todos-card.ts), the Personal build's Capture slot. Written with tp- ; the build renames it.
+   The approved mock (Loose todos): a plain panel, the kind label, lines of a ring and the words with a hairline between
+   them, a quiet "Open Scratch" button. The slot keeps its shape and takes the panel (s2) tone whatever tone its recipe
+   gives it. No hover effect, no motion. Palette variables only. */
+
+.tp-home.tp-look .tp-l2-part.tp-has-todos {
+  background: var(--tp-l2-s2);
+  color: var(--tp-l2-ink);
+}
+/* the label keeps the colour of the tone its slot recipe gives (rust: pale pink), made for a rust card; on a light
+   palette's panel that is 1.1:1, so it takes the mute role there, the label colour of every other panel card
+   (2026-11-21, plan step 4). The dark palette keeps the pale label. */
+.tp-home.tp-look:is(.tp-l2-light, .tp-light-palette) .tp-todos-card .tp-chip {
+  color: var(--tp-l2-mute);
+}
+.tp-home.tp-look .tp-todos-card .tp-todos-list {
+  margin: 10px 0 0;
+}
+.tp-home.tp-look .tp-todos-card .tp-todos-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.tp-home.tp-look .tp-todos-card .tp-todos-row + .tp-todos-row {
+  border-top: 1px solid var(--tp-l2-edge);
+}
+/* the ring: 20 px drawn, a 44 px square to hit (the ring is the button's mark) */
+.tp-home.tp-look .tp-todos-card button.tp-todos-ring,
+.tp-home.tp-look .tp-todos-card button.tp-todos-ring:hover {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 0 0 -12px; /* (the 20 px ring sits 12 px in its 44 px square: 12 hangs out, so the ring stands on the label's edge) */
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+}
+.tp-home.tp-look .tp-todos-card .tp-todos-ring-mark {
+  display: block;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--tp-stone, var(--tp-l2-mute));
+  border-radius: 50%;
+}
+/* The board's Capture slot is 220 high (the porthole) and keeps 30 px under its button: label, three lines and the button
+   fit only with 36 px lines and a tight top, so there the lines are 36 px (their rings still hit 44 px: the buttons
+   overlap their neighbours by 4 px each way). Narrow panes and the phone grow the card to its words at the mock's sizes.
+   (padding-top stays !important: home-look-rows.ts sets the card's padding inline) */
+.tp-home.tp-look .tp-l2-feed:not(.tp-l2-narrow) .tp-todos-card {
+  padding-top: 22px !important; /* (the label box starts 1.2 px above the padding edge: 22 keeps the words 20 px from the top; the list is 2 px tighter to pay for it) */
+}
+/* the first line of words sits one label gap under the label like every card's (D13); the room comes out of the rows' own
+   padding and height (2 px a side, 28 px least), so the card stays 220 high, the three rows stay and the link keeps its place */
+.tp-home.tp-look .tp-l2-feed:not(.tp-l2-narrow) .tp-todos-card {
+  --tp-todos-words-pad: 2px;
+}
+.tp-home.tp-look .tp-l2-feed:not(.tp-l2-narrow) .tp-todos-card .tp-todos-list {
+  margin-top: calc(var(--tp-card-label-gap) - var(--tp-todos-words-pad));
+}
+.tp-home.tp-look .tp-l2-feed:not(.tp-l2-narrow) .tp-todos-card .tp-todos-row {
+  min-height: 28px;
+}
+.tp-home.tp-look .tp-l2-feed:not(.tp-l2-narrow) .tp-todos-card button.tp-todos-ring {
+  margin-block: -7px;
+}
+.tp-home.tp-look .tp-l2-feed:not(.tp-l2-narrow) .tp-todos-card .tp-todos-words {
+  padding: var(--tp-todos-words-pad) 0;
+}
+.tp-home.tp-look .tp-l2-feed:not(.tp-l2-narrow) .tp-todos-card .tp-todos-acts {
+  margin-top: -2px; /* (the label gap above took 5 px: the link box moves up 2 so its foot room stays 22 px or more) */
+}
+.tp-home.tp-look .tp-todos-card .tp-todos-acts {
+  display: flex;
+  align-items: center;
+  margin-top: 14px;
+}
+.tp-home.tp-look .tp-todos-card .tp-todos-words {
+  min-width: 0;
+  padding: 9px 0;
+  font: var(--tp-type-card-text-weight, 400) var(--tp-type-card-text-size, 15px) / var(--tp-type-card-text-line, 1.5)
+    var(--tp-f-look-body);
+  color: var(--tp-l2-ink);
+  overflow-wrap: anywhere;
+}

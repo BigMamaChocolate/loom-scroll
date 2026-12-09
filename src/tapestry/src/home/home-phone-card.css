@@ -1,0 +1,580 @@
+/* The phone card template (home-phone-card.ts, home-phone-menu.ts; design laws, phone page, 2026-11-09). Written with
+   tp- ; the build spells it lp-. Every rule hangs off .tp-ph-on (a phone, or a Home pane under 900 px), so the desktop is not touched. Flat: no shadows, no
+   hover lifts, no motion. Colours come from the palette variables.
+   Slots, top to bottom, all from the left edge: the pill, the title (24/600, two lines; a third line makes it 20 px; never
+   an ellipsis), one body block (15/1.5, the lines that fit, "..." at the cut), one 13 px mute line, and one button row
+   pinned to the foot: solid, at most one outline, then "..." (44 x 44) holding Later, Never and the rest.
+   Heights (B2, the user, 2026-11-18: "All non text box shaped cards on mobile need to be the same exact height."): every
+   card is the one main height, --tp-ph-main-h (home-phone-main-card-rules.ts), as an exact height: media, list, start,
+   person and empty cards included. Left out: the text box card (as tall as its words), a part of the horn (the pair is
+   placed from the same height) and a part of a Runner Motif (its board's geometry, which keeps the pair of variables
+   --tp-ph-card-h and --tp-ph-tall-h of home-phone-card-rules.ts). */
+
+/* the heights */
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part:where(:not(:is(.tp-ph-motif, .tp-ph-pair) > .tp-ph-part):not(.tp-ph-has-textbox)) {
+  height: var(--tp-ph-main-h);
+}
+/* (the exclusions sit in :where so a more specific rule, the unfolded list's, still wins over this one; the card fills its
+   part, so the button row is pinned to the part's foot; a slot holding the text box card carries tp-ph-has-textbox, written by
+   markPhoneCardHolds) */
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part:where(:not(:is(.tp-ph-motif, .tp-ph-pair) > .tp-ph-part):not(.tp-ph-has-textbox))
+  > .tp-l2-card:not(.tp-pic) {
+  height: 100%;
+}
+/* (a piece of the horn: the pair is placed from how tall the piece is when it is left to its words, so each piece is at
+   least the main height, and the pair then draws both at exactly that) */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-pair:not(.tp-ph-motif) > .tp-ph-part {
+  min-height: var(--tp-ph-main-h);
+}
+/* (a part of a Runner Motif keeps its board's geometry and the pair of heights) */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.tp-ph-std:is(.tp-ph-motif > .tp-ph-part) {
+  height: var(--tp-ph-card-h);
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.tp-ph-tall:is(.tp-ph-motif > .tp-ph-part) {
+  height: var(--tp-ph-tall-h);
+}
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part.tp-ph-tall:is(.tp-ph-motif > .tp-ph-part)
+  > .tp-l2-card:not(.tp-pic) {
+  height: 100%;
+}
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part.tp-ph-std:is(.tp-ph-motif > .tp-ph-part)
+  > .tp-l2-card:not(.tp-pic) {
+  height: 100%;
+}
+
+/* a card never centres on the phone: its words and buttons start at the left edge */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-l2-card[data-l2] {
+  align-items: stretch;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-l2-card > .tp-card-head {
+  justify-content: flex-start;
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+/* the title slot (the heading, or the quote of a quote card) */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part :is(.tp-l2-card, .tp-ph-media-body) .tp-ph-title {
+  display: block;
+  width: auto;
+  max-width: none;
+  margin: 14px 0 0;
+  padding: 0;
+  font: var(--tp-type-phone-title-weight) var(--tp-type-phone-title-size)/var(--tp-type-phone-title-line)
+    var(--tp-f-look-body);
+  letter-spacing: var(--tp-type-phone-title-track);
+  text-align: left;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+  -webkit-line-clamp: unset;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part :is(.tp-l2-card, .tp-ph-media-body) .tp-ph-title.tp-ph-t15 {
+  font-size: var(--tp-type-phone-title-small-size);
+  line-height: var(--tp-type-phone-title-small-line);
+}
+
+/* the title, the body and the mute line keep the height of their lines: none shrinks inside the card's fixed height, so
+   the next one always starts below it and never draws over it */
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part
+  :is(.tp-l2-card, .tp-ph-media-body)
+  :is(.tp-ph-title, .tp-ph-body, .tp-ph-mute) {
+  flex: none;
+}
+
+/* the body slot: 15/1.5, the lines that fit (--tp-ph-lines, three at most), "..." where it is cut */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part :is(.tp-l2-card, .tp-ph-media-body) .tp-ph-body {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--tp-ph-lines, 3);
+  overflow: hidden;
+  max-width: none;
+  margin: 10px 0 0;
+  font: var(--tp-type-phone-body-weight) var(--tp-type-phone-body-size)/var(--tp-type-phone-body-line)
+    var(--tp-f-look-body);
+  letter-spacing: var(--tp-type-phone-body-track);
+  text-align: left;
+}
+/* a list or the notes are rows of their own: three rows at most are drawn, none is cut mid-line */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part :is(ol, ul).tp-ph-body {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+/* the Learning card's lines are plain lines, no "1." numbers (user, 2026-11-24): they start on the card's one left edge */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part ol.tp-ph-body {
+  padding-left: 0;
+  list-style: none;
+}
+/* the notes list keeps its marker, hanging in the card's side margin (inside the list box, so the clip does not cut
+   it): the words start on the card's one left edge */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part ul.tp-ph-body {
+  padding-left: 22px;
+  list-style-position: outside;
+}
+/* (its own rule: the body slot's "margin: 10px 0 0" above has more weight than the list rule) */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part :is(.tp-l2-card, .tp-ph-media-body) ul.tp-ph-body {
+  margin-left: -22px;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-note-when {
+  display: inline;
+  margin-left: 8px;
+}
+
+/* the one mute line: the source and the detail */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part :is(.tp-l2-card, .tp-ph-media-body) .tp-ph-mute {
+  display: block;
+  max-width: none;
+  margin: 6px 0 0;
+  font: var(--tp-type-phone-detail-weight) var(--tp-type-phone-detail-size)/var(--tp-type-phone-detail-line)
+    var(--tp-f-look-body);
+  color: var(--tp-l2-mute);
+  opacity: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* a quote card's credit keeps the same 14 px under the quote as on the desktop */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-quote-card .tp-card-quote + .tp-ph-mute {
+  margin-top: 14px;
+}
+/* on a card filled with the second colour the quiet line takes the card's own text colour (the muted grey read 2.8:1) */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.tp-l2-t-sand :is(.tp-l2-card, .tp-ph-media-body) .tp-ph-mute {
+  color: var(--tp-on-second);
+}
+
+/* the one button row, pinned to the foot at the card's own inset (30 px) */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part :is(.tp-l2-card, .tp-ph-media-body) > .tp-ph-foot {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  position: static;
+  margin-top: auto;
+  padding: 16px 0 0;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-foot button.tp-btn {
+  flex: none;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid currentColor;
+  border-radius: 22px;
+  font: var(--tp-type-phone-control-weight) var(--tp-type-phone-control-size)/var(--tp-type-phone-control-line)
+    var(--tp-f-look-body);
+  letter-spacing: var(--tp-type-phone-control-track);
+  text-transform: none;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: none;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-foot button.tp-btn.tp-btn-line {
+  background: transparent;
+  color: inherit;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-foot button.tp-btn.tp-ph-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  margin-left: auto; /* (the row's free space puts it at the right edge; it stays last in the page order) */
+}
+
+/* the "..." list (the screenshot card's, for every card): 210 wide, right 32, 48 px rows; below the row it may run
+   past the card's foot, so the part lets it out and sits over the next card */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-menu {
+  position: absolute;
+  right: 32px;
+  width: 210px;
+  z-index: 7;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 1px solid var(--tp-l2-cream-dim);
+  border-radius: 16px;
+  background: var(--tp-l2-s2);
+  color: var(--tp-l2-ink);
+  box-shadow: none;
+}
+body .tp-home.tp-ph-on .tp-page .tp-ph-part button.tp-ph-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-bottom: 1px solid var(--tp-l2-edge);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: var(--tp-type-phone-control-weight) var(--tp-type-phone-control-size)/var(--tp-type-phone-control-line)
+    var(--tp-f-look-body);
+  text-align: left;
+  box-shadow: none;
+}
+body .tp-home.tp-ph-on .tp-page .tp-ph-part button.tp-ph-menu-item.is-on::before {
+  content: '\2713';
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--tp-l2-ochre);
+  font-size: var(--tp-type-tick-size);
+}
+body .tp-home.tp-ph-on .tp-page .tp-ph-part button.tp-ph-menu-item:last-child {
+  border-bottom: 0;
+}
+body .tp-home.tp-ph-on .tp-page .tp-ph-part button.tp-ph-menu-item::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tp-l2-ochre);
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.is-menu,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.is-menu > :is(.tp-l2-card, .tp-ph-media) {
+  overflow: visible;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.is-menu {
+  z-index: 6;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.is-menu .tp-pic-frame {
+  overflow: hidden;
+  border-radius: 28px;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.is-menu .tp-ph-media-tap {
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+/* (the one words-low pattern for every phone card is at the end of home-phone-post.css, where it wins the tie) */
+
+/* a media card (tall, or in a Runner Motif's part, which is never taller than 440): the picture on top is cropped
+   (cover) to fill what the words leave. It fills its holder by position (not by a percentage height, which iOS
+   WebKit may resolve to nothing inside a flexed button) */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed :is(.tp-ph-part.tp-ph-tall, .tp-ph-motif > .tp-ph-part) > .tp-ph-media {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-motif > .tp-ph-part > .tp-ph-media {
+  min-height: var(--tp-ph-tall-h);
+}
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  :is(.tp-ph-part.tp-ph-tall, .tp-ph-motif > .tp-ph-part)
+  > .tp-ph-media
+  > :is(.tp-ph-media-hold, .tp-ph-media-tap) {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 96px;
+  overflow: hidden;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed :is(.tp-ph-part.tp-ph-tall, .tp-ph-motif > .tp-ph-part) .tp-ph-media-pic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto !important;
+  object-fit: cover;
+  object-position: center;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed :is(.tp-ph-part.tp-ph-tall, .tp-ph-motif > .tp-ph-part) .tp-ph-media-body {
+  flex: none;
+  padding: 24px 32px 30px;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-media-body > .tp-ph-title {
+  margin-top: 0;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-media-body > .tp-ph-foot {
+  margin-top: 0;
+}
+
+/* a wordless Motif part wearing an Art-pool picture shows no symbol over it; the symbol is back when the page's
+   no-repeat rule takes the picture away (home-tides-motif.ts) */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.tp-l2-tile.tp-l2-arted:not(.tp-l2-art-off) > .tp-l2-sym {
+  display: none;
+}
+
+/* a liked video on iOS: Obsidian's own embed fills the player box (home-youtube-markdown.ts); whatever it wraps the
+   iframe in takes no margin and the whole width, and the iframe is sized as the thumbnail was */
+body .tp-home.tp-ph-on .tp-ph-media-hold > :not(iframe) {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+}
+body .tp-home.tp-ph-on .tp-ph-media-hold iframe.tp-ph-media-pic {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+
+/* the phone Home shows no scroll bar (the view's content element is the scroller); scrolling is unchanged */
+body .view-content.tp-host.tp-ph-host {
+  scrollbar-width: none;
+}
+body .view-content.tp-host.tp-ph-host::-webkit-scrollbar {
+  display: none;
+}
+
+/* the sticky search pill (58 px at rest) must not cover a row label or a card's first line when the page comes to
+   rest: whatever is scrolled to clears it. Content may pass under the pill while moving. */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-head,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part {
+  scroll-margin-top: 76px;
+}
+
+/* the feed's one main card (home-phone-main-card-rules.ts): every card is the main height, set from the scroller's height,
+   so one card is the main thing on screen and the next only peeks in below it. The height is exact (the rules under
+   "the heights" above): the words that do not fit are cut to the lines that fit (home-phone-card.ts), the button row is
+   pinned to the foot. */
+/* a media card is as tall as a standard (main) card, no taller (it was half as tall again, with a picture box of up to
+   4:5 and black bars round the picture). The picture box is 16:9 for a landscape picture, its own shape for a squarer one
+   (--tp-ph-media-ratio, home-media-card.ts), and never taller than what the main height leaves after the header, the
+   words and the button row (232 px); the picture fills its box (cover), so the bars go. A short box leaves free space:
+   it sits between the picture and the words, so the words stay low above the buttons like every other card's. */
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part.tp-ph-main-media:is(.tp-ph-part, .tp-ph-motif > .tp-ph-part)
+  > .tp-ph-media {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part.tp-ph-main-media:is(.tp-ph-part, .tp-ph-motif > .tp-ph-part)
+  > .tp-ph-media.tp-ph-post
+  > :is(.tp-ph-inset, .tp-ph-media-hold) {
+  /* it may shrink to the room the words and the button row leave (the picture is cropped, never stretched); under 44 px
+     it is not drawn at all (home-phone-card.ts, .tp-ph-nopic below) */
+  flex: 0 1 auto;
+  min-height: 0;
+  aspect-ratio: var(--tp-ph-media-ratio, 16 / 9);
+  /* the box is the card width less 16 px a side, or narrower when the height the main card leaves (232 px go to the
+     header, words and buttons) is short: the width follows the height, so a cap never changes the ratio */
+  align-self: center;
+  width: min(calc(100% + 32px), calc((var(--tp-ph-main-h) - 232px) * var(--tp-ph-media-ratio, 16 / 9)));
+  /* wider than the text column: its side inset is 16 px, half the card's 32 (the words keep theirs); it sits in the free
+     space between the header row and the title, 40% of it above and 60% below (the two spacers below; the thoughts sit
+     under the title, so they grow the body, never the picture's space); a soft low shadow from the sink colour lifts it, none on the light palettes'
+     ground beyond what the sink gives (no glow, no hover, no motion) */
+  margin: 0;
+  order: 2;
+  box-shadow: 0 8px 18px -6px color-mix(in srgb, var(--tp-l2-sink) 55%, transparent);
+}
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part.tp-ph-main-media:is(.tp-ph-part, .tp-ph-motif > .tp-ph-part)
+  > .tp-ph-media.tp-ph-post {
+  gap: 0;
+}
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part.tp-ph-main-media.tp-ph-nopic:is(.tp-ph-part, .tp-ph-motif > .tp-ph-part)
+  > .tp-ph-media.tp-ph-post
+  > :is(.tp-ph-inset, .tp-ph-media-hold) {
+  display: none;
+}
+/* the two spacers round the picture: each is at least 20 px, and the spare room is shared 4 : 6 (above : below) */
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part.tp-ph-main-media:is(.tp-ph-part, .tp-ph-motif > .tp-ph-part)
+  > .tp-ph-media.tp-ph-post::before,
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part.tp-ph-main-media:is(.tp-ph-part, .tp-ph-motif > .tp-ph-part)
+  > .tp-ph-media.tp-ph-post::after {
+  content: '';
+  min-height: 20px;
+}
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part.tp-ph-main-media:is(.tp-ph-part, .tp-ph-motif > .tp-ph-part)
+  > .tp-ph-media.tp-ph-post::before {
+  order: 1;
+  flex: 4 1 20px;
+}
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part.tp-ph-main-media:is(.tp-ph-part, .tp-ph-motif > .tp-ph-part)
+  > .tp-ph-media.tp-ph-post::after {
+  order: 3;
+  flex: 6 1 20px;
+}
+/* (the header's own 20 px under it is a spacer now) */
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part.tp-ph-main-media:is(.tp-ph-part, .tp-ph-motif > .tp-ph-part)
+  > .tp-ph-media.tp-ph-post
+  > .tp-ph-post-head {
+  margin-bottom: 0;
+}
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part.tp-ph-main-media:is(.tp-ph-part, .tp-ph-motif > .tp-ph-part)
+  > .tp-ph-media.tp-ph-post
+  > .tp-ph-media-body {
+  margin-top: 0;
+  order: 4;
+}
+
+/* B2: the outline tone (the "Since you looked" part) draws its 1.5 px edge INSIDE the part's box, as a shadow, so the
+   card element in it is the same one height and width as every other card (a border took 1.5 px a side off it) */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.tp-l2-t-outline {
+  border: 0;
+  box-shadow: inset 0 0 0 1.5px var(--tp-l2-edge);
+}
+
+/* B2: the start card follows the card template: the pill on top, the title and the words low above the button row, the
+   button row at the foot (the title takes the free space above it, as every other card's does: home-phone-post.css) */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part > .tp-l2-card.tp-start-card > .tp-ph-title {
+  margin-top: auto;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part > .tp-l2-card.tp-start-card > .tp-ph-foot {
+  margin-top: 0;
+}
+
+/* B2: the Todos card follows the template too: the label on top at the card's own inset, the lines low above the one
+   quiet button, which is pinned to the foot (it was drawn at the top, with the free space under it) */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part > .tp-todos-card {
+  padding-top: 32px !important;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part > .tp-todos-card > .tp-todos-list {
+  margin-top: auto;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part > .tp-todos-card > .tp-todos-acts {
+  flex: none;
+  margin-top: 0;
+  padding-top: 16px;
+}
+
+/* C1, the phone's Projects row. A cover opened only from its name strip at the foot, so a tap on the picture did
+   nothing: the name button now reaches over the whole cover (a see-through layer the size of the card, clipped by the
+   card's own rounded edge), so a tap anywhere on the cover opens the project. The picture dots and the card's own
+   buttons keep their own, higher layers; a swipe still scrolls the row, since a tap is only a press that did not move. */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-row[data-row='projects'] .tp-ph-part[data-cover] {
+  overflow: hidden;
+}
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-l2-row[data-row='projects']
+  .tp-ph-part[data-cover]
+  button.tp-l2-cover-name::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -20px;
+  top: -2000px; /* (far above the button, whatever the card's height: the card's own clip cuts it at the card's top) */
+}
+/* Stacking, so a picture the phone has promoted to its own layer can never paint over the cover's words and line art
+   (owner's iPhone recording: the fade, line art, dots and name vanished for a few frames while the picture went on
+   scrolling). The cover part is its own stacking context; the picture stays at the bottom, then the foot fade, the line
+   art, the name (with its tap layer) and the card's dots, each given its place on purpose and its own layer. */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-row[data-row='projects'] .tp-ph-part[data-cover] {
+  isolation: isolate;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-row[data-row='projects'] .tp-ph-part[data-cover]::after {
+  z-index: 2;
+  transform: translateZ(0);
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-row[data-row='projects'] .tp-ph-part[data-cover] .tp-l2-sym {
+  z-index: 3;
+}
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-l2-row[data-row='projects']
+  .tp-ph-part[data-cover]
+  button.tp-l2-cover-name {
+  z-index: 4;
+  transform: translateZ(0);
+}
+/* ... and no dark vignette over the covers: the old foot scrim (clear at half, near black at four fifths) was a heavy dark
+   band across the lower half of the row. A cover with a picture now has only a soft fade from the palette under its name
+   strip (the strip is 57 px tall and 20 px up from the foot, so the fade is 77 px high and starts at the strip's top);
+   the picture above it is untouched. A cover with no picture is just its own tone. */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-row[data-row='projects'] .tp-ph-part[data-cover]::after {
+  background: none;
+}
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-l2-row[data-row='projects']
+  .tp-ph-part[data-cover]:not(.tp-l2-t-tonal)::after {
+  inset: auto 0 0;
+  height: 77px;
+  background: linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--tp-fade) 65%, transparent) 0%,
+    color-mix(in srgb, var(--tp-fade) 0%, transparent) 100%
+  );
+}
+
+/* C5, a picture card's corners on a real iPhone. The picture is moved by the parallax on its own layer; on iOS Safari
+   such a layer escapes the rounded clip of a clipper further up and is cut only by the nearest one, whose corners were
+   square (a picture card, and the picture's frame, are 0 px: the part's 28 px was the only rounded edge). So every
+   clipper that holds the picture now has the card's own 28 px corners itself, is its own stacking layer, and sits at a
+   place chosen on purpose: the picture below, the words (the quote, the post) above it. Nothing changes at rest. */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part:not(.is-menu) > .tp-pic,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part > .tp-pic-frame,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part > .tp-pic > .tp-pic-frame {
+  border-radius: 28px;
+  overflow: hidden;
+  isolation: isolate;
+  transform: translateZ(0);
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part > .tp-pic-frame {
+  z-index: 0;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-pic-quote {
+  z-index: 3;
+}
+/* (a tall media card or a Motif part: the picture holder is the card's top, so only its top corners are round) */
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  :is(.tp-ph-part.tp-ph-tall, .tp-ph-motif > .tp-ph-part):not(.is-menu)
+  > .tp-ph-media
+  > :is(.tp-ph-media-hold, .tp-ph-media-tap) {
+  border-radius: 28px 28px 0 0;
+  isolation: isolate;
+  transform: translateZ(0);
+}

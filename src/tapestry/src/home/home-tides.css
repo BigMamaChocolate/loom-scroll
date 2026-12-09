@@ -1,0 +1,407 @@
+/* Home: the tides under today's rows (home-tides.ts). Written with tp- ; the build spells it lp-. Only what the end
+   card's button and the between-rows marks need; the tide slots wear today's slot classes, and a tonal mark swaps
+   tp-l2-t-pic for tp-l2-t-tonal-pic (home-look.css). No motion. */
+
+/* the Runner on the phone: a Motif's tonal tile keeps its symbol, though phone cards hide line art */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-motif > .tp-ph-part.tp-l2-tile > .tp-l2-sym {
+  display: block;
+}
+
+/* the end card (only the last one, or a host without tides): its title on the left, Back to the top on the right (the
+   phone stacks them) */
+.tp-home.tp-look .tp-l2-t-sink {
+  gap: normal 12px; /* (the column gap alone: the row gap stays normal) */
+}
+.tp-home.tp-look .tp-l2-t-sink > .tp-card-title {
+  flex: 1;
+}
+
+/* a tide row has no header: no head space. Desktop: a break of 56 px between tides, and from today's last row to the first tide
+   (36 px margin + the row's 20 px foot), clearly more than the 20 px gutter inside a tide. The phone lane keeps its own. */
+.tp-home.tp-look .tp-l2-tide:not(.tp-ph-lane) {
+  padding-top: 0;
+}
+.tp-home.tp-look .tp-l2-row + .tp-l2-tide:not(.tp-ph-lane) {
+  margin-top: 36px;
+}
+
+/* a picture that came back within three screens: no picture, the slot's tonal ground and its symbol */
+.tp-home.tp-look .tp-l2-art-off {
+  background: color-mix(in srgb, var(--tp-l2-teal) 60%, var(--tp-fade));
+}
+.tp-home.tp-look .tp-l2-art-off .tp-pic-frame,
+.tp-home.tp-look .tp-l2-art-off .tp-pic-img {
+  display: none;
+}
+
+/* a line a card within two sets already shows: the card keeps its title, not the line */
+.tp-home.tp-look .tp-l2-line-off .tp-card-text,
+.tp-home.tp-look .tp-l2-line-off .tp-card-quote {
+  display: none;
+}
+
+/* ---- the phone's media card (home-media-card.ts; the approved mocks design-pack/intake/media-card.html and
+   youtube-likes.html on the palette variables): the picture on top at its own ratio (4:5 at most, cut at the foot), the
+   words, the last two notes, the button line, the "..." list in the flow. Flat, no hover effect, no motion. ---- */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.tp-ph-has-media {
+  overflow: hidden;
+  padding: 0;
+}
+body .tp-home.tp-look :is(.tp-ph-feed, .tp-l2-tide) .tp-ph-media {
+  position: relative;
+  width: 100%;
+  color: var(--tp-l2-ink);
+}
+body .tp-home.tp-look :is(.tp-ph-feed, .tp-l2-tide) .tp-ph-media-hold,
+body .tp-home.tp-look :is(.tp-ph-feed, .tp-l2-tide) .tp-ph-media-tap {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  height: auto;
+  background: none;
+  box-shadow: none;
+}
+body .tp-home.tp-look :is(.tp-ph-feed, .tp-l2-tide) .tp-ph-media-pic {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  max-height: none;
+  object-fit: cover;
+  object-position: top;
+  background: var(--tp-l2-sink);
+}
+body .tp-home.tp-look :is(.tp-ph-feed, .tp-l2-tide) .tp-ph-media-body {
+  position: relative;
+  padding: 32px 32px 30px;
+}
+body .tp-home.tp-look :is(.tp-ph-feed, .tp-l2-tide) .tp-ph-media-body > .tp-card-title {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  text-align: left;
+  margin: 0;
+  font: var(--tp-type-phone-title-weight) var(--tp-type-phone-title-size)/var(--tp-type-phone-title-line)
+    var(--tp-f-look-body);
+  white-space: normal; /* (a button holds its words on one line by default: the title wraps into the card) */
+  overflow-wrap: anywhere; /* (wraps to its full length, never cut with "...": user, 2026-11-08) */
+}
+body .tp-home.tp-look :is(.tp-ph-feed, .tp-l2-tide) .tp-ph-media-body > .tp-card-from {
+  margin: 6px 0 0;
+  font: var(--tp-type-phone-detail-weight) var(--tp-type-phone-detail-size)/var(--tp-type-phone-detail-line)
+    var(--tp-f-look-body);
+  color: var(--tp-l2-mute);
+}
+body .tp-home.tp-look :is(.tp-ph-feed, .tp-l2-tide) .tp-ph-notes {
+  display: grid;
+  gap: 8px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+body .tp-home.tp-look :is(.tp-ph-feed, .tp-l2-tide) .tp-ph-note {
+  font: var(--tp-type-phone-body-weight) var(--tp-type-phone-body-size)/var(--tp-type-phone-body-line)
+    var(--tp-f-look-body);
+}
+body .tp-home.tp-look :is(.tp-ph-feed, .tp-l2-tide) .tp-ph-note-when {
+  display: block;
+  font: var(--tp-type-phone-detail-weight) var(--tp-type-phone-detail-size)/var(--tp-type-phone-detail-line)
+    var(--tp-f-look-body);
+  color: var(--tp-l2-mute);
+}
+body .tp-home.tp-look :is(.tp-ph-feed, .tp-l2-tide) .tp-ph-media .tp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+body .tp-home.tp-look :is(.tp-ph-feed, .tp-l2-tide) .tp-ph-media .tp-note-field {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin-top: 16px;
+  padding: 0 16px;
+  border: 1px solid var(--tp-l2-cream-dim);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--tp-l2-ink);
+  font: var(--tp-type-phone-control-weight) var(--tp-type-phone-control-size)/var(--tp-type-phone-control-line)
+    var(--tp-f-look-body);
+  box-sizing: border-box;
+}
+body .tp-home.tp-look :is(.tp-ph-feed, .tp-l2-tide) .tp-ph-media .tp-ph-shot-menu {
+  width: 210px;
+  margin: 8px 0 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--tp-l2-cream-dim);
+  border-radius: 16px;
+  background: var(--tp-l2-s2);
+  color: var(--tp-l2-ink);
+}
+body .tp-home.tp-look :is(.tp-ph-feed, .tp-l2-tide) .tp-ph-media button.tp-ph-shot-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-bottom: 1px solid var(--tp-l2-edge);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: var(--tp-type-phone-control-weight) var(--tp-type-phone-control-size)/var(--tp-type-phone-control-line)
+    var(--tp-f-look-body);
+  text-align: left;
+}
+body .tp-home.tp-look :is(.tp-ph-feed, .tp-l2-tide) .tp-ph-media button.tp-ph-shot-item:last-child {
+  border-bottom: 0;
+}
+body .tp-home.tp-look :is(.tp-ph-feed, .tp-l2-tide) .tp-ph-media button.tp-ph-shot-item::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tp-l2-ochre);
+}
+
+/* a tide card on a picture reads like the board's Contradictions card (user, 2026-11-08, "hard to read"): its words sit
+   together at the foot over a fade, the top of the picture left clear; it takes the place of the round scrim. The fade
+   is the theme's own ground; the words are plain white on a dark theme, plain black on a light one (user, 2026-11-08) */
+.tp-home.tp-look .tp-l2-tide .tp-l2-arted {
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  --tp-card-fg: #fff;
+}
+.tp-home.tp-look.tp-l2-light .tp-l2-tide .tp-l2-arted {
+  color: #000;
+  --tp-card-fg: #000;
+}
+.tp-home.tp-look .tp-l2-tide .tp-l2-arted :is(.tp-chip, .tp-label, .tp-card-from, .tp-card-text, .tp-card-sub) {
+  color: inherit;
+}
+.tp-home.tp-look .tp-l2-tide .tp-l2-arted > .tp-l2-card {
+  justify-content: flex-end;
+  margin-top: auto;
+}
+.tp-home.tp-look .tp-l2-tide .tp-l2-arted > .tp-l2-card .tp-push {
+  margin-top: 20px;
+}
+.tp-home.tp-look .tp-l2-tide .tp-l2-arted .tp-pic-frame::after {
+  background: linear-gradient(
+    180deg,
+    transparent 0,
+    color-mix(in srgb, var(--tp-l2-ground) 10%, transparent) 25%,
+    color-mix(in srgb, var(--tp-l2-ground) 60%, transparent) 50%,
+    color-mix(in srgb, var(--tp-l2-ground) 90%, transparent) 72%,
+    color-mix(in srgb, var(--tp-l2-ground) 95%, transparent) 100%
+  );
+}
+
+/* desktop: a liked video is the phone's media card (home-tides-thumb.ts) in its plain two-up box: the picture fills
+   what the words leave above them, cut at the foot as on the phone; the words, notes and buttons as on the phone. */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-tide .tp-l2-part.tp-ph-has-media {
+  overflow: hidden;
+  padding: 0;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-tide .tp-ph-media {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-tide .tp-ph-media > :is(.tp-ph-media-hold, .tp-ph-media-tap) {
+  flex: 1 1 0;
+  min-height: 96px;
+  overflow: hidden;
+  /* (its top is the card's own rounded edge, already clipped by the card; the foot corners take the 16 px of every
+     inset picture, so the video's corners are never pointed) */
+  border-radius: 0 0 16px 16px;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-tide .tp-ph-media-pic {
+  height: 100%;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-tide .tp-ph-media-body {
+  flex: none;
+  padding: 24px 32px 26px;
+}
+
+/* desktop: a liked video in a shaped card (home-tides-video.ts, home-tides-video-place.ts). The slot's padding is the
+   part's safe area (set by the code), so the 16:9 box, 16 px corners, sits at least 32 px from every curve and edge
+   (20 px clear of curves). Title cut at two lines, notes, then the buttons at the foot; no hover, no shadow, no motion. */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-tide .tp-ph-media.tp-l2-video-card {
+  box-sizing: border-box;
+}
+body
+  .tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-tide
+  .tp-ph-media.tp-l2-video-card
+  > :is(.tp-ph-media-hold, .tp-ph-media-tap) {
+  flex: none;
+  width: var(--tp-l2-video-w);
+  height: var(--tp-l2-video-h); /* (the safe width and the height the words leave: the 16:9 picture is cropped to it) */
+  min-height: 0;
+  border-radius: 16px;
+  overflow: hidden;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-tide .tp-ph-media.tp-l2-video-card .tp-ph-media-pic {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto !important; /* (a picture's own ratio, set when it loaded, never changes the box; !important: home-media-card.ts sets the ratio inline) */
+  object-position: center;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-tide .tp-ph-media.tp-l2-video-card .tp-ph-media-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 16px 0 0;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-tide .tp-ph-media.tp-l2-video-card .tp-ph-media-body > .tp-card-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-tide .tp-ph-media.tp-l2-video-card .tp-actions {
+  margin-top: auto;
+  padding-top: 12px;
+}
+/* the video card's "..." is round and sits at the right end of its row, as on every other desktop card */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-tide .tp-ph-media.tp-l2-video-card .tp-actions > button[aria-haspopup] {
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
+  margin-left: auto;
+  flex: 0 0 44px;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-tide .tp-ph-media.tp-l2-video-card .tp-ph-shot-menu {
+  position: absolute;
+  right: 0;
+  bottom: 56px;
+  z-index: 2;
+}
+body
+  .tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-tide
+  .tp-ph-media.tp-l2-video-card
+  .tp-ph-media-body.tp-ph-noting
+  > :is(.tp-ph-notes, .tp-card-from) {
+  display: none;
+}
+
+/* a wide part (home-tides-video.ts getSideBySideWidth): the 16:9 video left, top aligned, with the title and the date
+   under it (as wide as the video), and a 200 px column right, 24 px from it: the notes at its top, then the buttons
+   pinned to the column's foot at its left edge. The words box lends its rows and columns to the card's grid. */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-tide .tp-ph-media.tp-l2-video-card.tp-l2-video-side {
+  display: grid;
+  grid-template-columns: var(--tp-l2-video-w) 200px;
+  grid-template-rows: var(--tp-l2-video-h) auto auto 1fr;
+  gap: normal 24px;
+  align-content: start;
+  align-items: start;
+}
+body
+  .tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-tide
+  .tp-ph-media.tp-l2-video-card.tp-l2-video-side
+  > :is(.tp-ph-media-hold, .tp-ph-media-tap) {
+  grid-column: 1;
+  grid-row: 1;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-tide .tp-ph-media.tp-l2-video-card.tp-l2-video-side .tp-ph-media-body {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+  align-items: start;
+  position: relative;
+  padding: 0;
+}
+body
+  .tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-tide
+  .tp-ph-media.tp-l2-video-card.tp-l2-video-side
+  .tp-ph-media-body
+  > .tp-card-title {
+  grid-column: 1;
+  grid-row: 2;
+  margin-top: 16px;
+}
+body
+  .tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-tide
+  .tp-ph-media.tp-l2-video-card.tp-l2-video-side
+  .tp-ph-media-body
+  > .tp-card-from {
+  grid-column: 1;
+  grid-row: 3;
+}
+body
+  .tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-tide
+  .tp-ph-media.tp-l2-video-card.tp-l2-video-side
+  .tp-ph-media-body
+  > :is(.tp-ph-notes, .tp-note-field) {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+}
+body
+  .tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-tide
+  .tp-ph-media.tp-l2-video-card.tp-l2-video-side
+  .tp-ph-media-body
+  > .tp-note-field {
+  align-self: end;
+}
+body
+  .tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-tide
+  .tp-ph-media.tp-l2-video-card.tp-l2-video-side
+  .tp-ph-media-body
+  > .tp-actions {
+  grid-column: 2;
+  grid-row: 2 / -1;
+  align-self: end;
+}
+body
+  .tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-tide
+  .tp-ph-media.tp-l2-video-card.tp-l2-video-side
+  .tp-ph-media-body
+  > .tp-ph-shot-menu {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  position: absolute;
+}
+body
+  .tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-tide
+  .tp-ph-media.tp-l2-video-card.tp-l2-video-side
+  .tp-ph-media-body
+  :is(.tp-card-title, .tp-ph-note) {
+  overflow-wrap: anywhere;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-tide .tp-ph-media.tp-l2-video-card.tp-l2-video-side .tp-ph-shot-menu {
+  right: auto;
+  left: 0;
+}
+
+/* a card with one note to open opens it on a click in its body (home-cards.ts markCardOpenable): a pointer on the
+desktop only, no hover effect, no motion */
+body .tp-home:not(.tp-ph-on) .tp-openable {
+  cursor: pointer;
+}

@@ -1,0 +1,7 @@
+/* Home: the Project idea card (card type project-idea; shuttle/src/maps/feed-project-idea-map.ts). Written with tp- ; the
+   build renames it. The approved mock (Todos into projects, frame 1): the standard card, its body the todos it would
+   hold, one per line. Only the line breaks of the body are set here. No hover effect, no motion. */
+
+.tp-project-idea-card .tp-card-text {
+  white-space: pre-line;
+}

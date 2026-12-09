@@ -1,0 +1,173 @@
+/* Home's type roles: one named size, weight, line height and letter spacing per job. Rules in the Home css read
+   these (`var(--tp-type-<role>-size|-weight|-line|-track)`) instead of writing values in. Same selector as the
+   font families in home-base.css. Only declares variables, so its place in the bundle does not change the cascade. */
+.tp-home,
+.tp-scratch-host {
+  /* feed row labels (the big word that heads a row), row subtitle, and the "more" pill */
+  --tp-type-row-label-weight: 400;
+  --tp-type-row-label-size: 44px;
+  --tp-type-row-label-line: 1.1;
+  --tp-type-row-label-track: 0.04em; /* the display face's r and a overlap by a pixel in "Inspiration" without it */
+  --tp-type-row-label-narrow-size: 24px; /* the same label in a narrow row */
+  --tp-type-row-label-phone-weight: 400;
+  --tp-type-row-label-phone-size: 24px;
+  --tp-type-row-label-phone-line: 1.2;
+  --tp-type-row-sub-weight: 400;
+  --tp-type-row-sub-size: 12px;
+  --tp-type-row-sub-line: 1.4;
+  --tp-type-row-sub-phone-weight: 400;
+  --tp-type-row-sub-phone-size: 12px;
+  --tp-type-row-sub-phone-line: 1.3;
+
+  /* pills: the "more" button in a row head, quiet buttons, and phone card chips */
+  --tp-type-pill-weight: 500;
+  --tp-type-pill-size: 12px;
+  --tp-type-pill-line: 1;
+  --tp-type-pill-track: 0;
+
+  /* small capital labels: chip, kind label, picture-quote credit, cover chip */
+  --tp-type-label-weight: 600;
+  --tp-type-label-size: 12px;
+  --tp-type-label-line: 1.2;
+  --tp-type-label-track: 0.14em;
+  --tp-type-phone-label-size: 12px; /* the phone draws the picture-quote credit and cover chip and keeps today's values */
+  --tp-type-phone-label-track: 0.2em;
+
+  /* the hero's period, day line and scroll cue (the hero is not part of the card scale) */
+  --tp-type-hero-label-weight: 600;
+  --tp-type-hero-label-size: 12px;
+  --tp-type-hero-dayline-size: 12px; /* the date line is no smaller than the smallest of the five sizes */
+  --tp-type-hero-label-line: 1.2;
+  --tp-type-hero-label-track: 0.2em;
+
+  /* card titles and quotes (also the sink title and the picture quote, which only change the size) */
+  --tp-type-card-title-weight: 600;
+  --tp-type-card-title-size: 24px;
+  --tp-type-card-title-line: 1.2;
+  --tp-type-card-title-track: -0.01em;
+  --tp-type-card-title-sink-size: 24px;
+  --tp-type-sink-title-line: 1.15; /* the sink title and the cover name keep today's line height */
+  --tp-type-cover-title-line: 1.15;
+  --tp-type-picture-quote-size: 24px;
+  --tp-type-picture-quote-line: 1.2;
+  --tp-type-phone-picture-quote-size: 24px; /* the phone draws the same picture quote and keeps today's values */
+  --tp-type-phone-picture-quote-line: 1.15;
+
+  /* the Learning (leaf) card's title on desktop: the next size up from the card title (user, 2026-11-24) */
+  --tp-type-leaf-title-size: 44px;
+  --tp-type-leaf-title-line: 1.3; /* (at 44 px the face's own box is 56 px: a tighter line reads as a cut title to the fit) */
+
+  /* person card title and quote */
+  --tp-type-person-title-weight: 600;
+  --tp-type-person-title-size: 24px;
+  --tp-type-person-title-line: 1.2;
+  --tp-type-person-quote-weight: 400;
+  --tp-type-person-quote-size: 12px;
+  --tp-type-person-quote-line: 1.3;
+
+  /* card body text, the credit line under it, and the pair quote */
+  --tp-type-body-weight: 400;
+  --tp-type-body-size: 15px;
+  --tp-type-body-line: 1.5;
+  --tp-type-credit-size: 12px; /* was 13: not one of the five sizes (12, 15, 24, 44, 64); every credit and caption uses it */
+  --tp-type-credit-line: 1.4;
+  --tp-type-word-mean-weight: 400; /* the word card's meaning: it keeps today's body values */
+  --tp-type-word-mean-size: 15px;
+  --tp-type-word-mean-line: 1.45;
+  --tp-type-pair-quote-weight: 600;
+  --tp-type-pair-quote-size: 15px;
+  --tp-type-pair-quote-line: 1.3;
+
+  /* the word card's big word (and its panel and phone sizes) */
+  --tp-type-word-weight: 400;
+  --tp-type-word-size: 44px;
+  --tp-type-word-line: 1;
+  --tp-type-word-track: -0.005em;
+  --tp-type-word-panel-size: 64px;
+  --tp-type-word-phone-size: 24px;
+
+  /* menu items and the card action buttons */
+  --tp-type-menu-item-weight: 400;
+  --tp-type-menu-item-size: 15px;
+  --tp-type-menu-item-line: 1;
+  --tp-type-button-weight: 600;
+  --tp-type-button-size: 12px;
+  --tp-type-button-line: 1;
+  --tp-type-button-track: 0.14em;
+  --tp-type-phone-button-size: 12px; /* the phone's button words: capitals, the desktop button's spacing */
+
+  /* phone cards: title (and the smaller title), body, detail line */
+  --tp-type-phone-title-weight: 600;
+  --tp-type-phone-title-size: 24px;
+  --tp-type-phone-title-line: 1.2;
+  --tp-type-phone-title-track: 0;
+  --tp-type-phone-title-small-size: 15px;
+  --tp-type-phone-title-small-line: 1.2;
+  --tp-type-phone-body-weight: 400;
+  --tp-type-phone-body-size: 15px;
+  --tp-type-phone-body-line: 1.5;
+  --tp-type-phone-body-track: 0;
+  --tp-type-phone-detail-weight: 400;
+  --tp-type-phone-detail-size: 12px;
+  --tp-type-phone-detail-line: 1.4;
+
+  /* phone buttons, menu items, review items and note fields */
+  --tp-type-phone-control-weight: 400;
+  --tp-type-phone-control-size: 15px;
+  --tp-type-phone-control-line: 1;
+  --tp-type-phone-control-track: 0;
+  --tp-type-phone-control-solid-weight: 500; /* solid, paper and on-accent buttons */
+  --tp-type-phone-control-back-weight: 600; /* the review "back" item */
+  --tp-type-tick-size: 15px; /* the check mark before a chosen item */
+  --tp-type-shot-line-weight: 400;
+  --tp-type-shot-line-size: 15px;
+  --tp-type-shot-line-line: 1.3;
+
+  /* the art bar (the art button is three drawn dots now: no text size) */
+  --tp-type-art-bar-size: 12px;
+
+  /* hero: answer text, input field, placeholder line, clock, greeting */
+  --tp-type-answer-size: 15px;
+  --tp-type-field-size: 15px;
+  --tp-type-hint-line: 1;
+  --tp-type-clock-weight: 400;
+  --tp-type-clock-size: 64px;
+  --tp-type-clock-line: 1;
+  --tp-type-clock-track: -0.02em;
+  --tp-type-greeting-weight: 400;
+  --tp-type-greeting-size: 64px;
+  --tp-type-hero-greeting-collapsed-size: 44px; /* the desktop hero's greeting once the hero has collapsed; the landing keeps --tp-type-greeting-size */
+  --tp-type-greeting-line: 0.97;
+  --tp-type-greeting-track: -0.005em;
+
+  /* phone hero: rows under it, date, clock, period, greeting, the up button */
+  --tp-type-phone-row-size: 15px;
+  --tp-type-phone-row-sub-size: 12px;
+  --tp-type-phone-date-weight: 400;
+  --tp-type-phone-date-size: 12px;
+  --tp-type-phone-date-line: 1.5;
+  --tp-type-phone-date-track: 3px;
+  --tp-type-phone-clock-weight: 300;
+  --tp-type-phone-clock-size: 64px;
+  --tp-type-phone-clock-line: 1;
+  --tp-type-phone-period-weight: 400;
+  --tp-type-phone-period-size: 15px;
+  --tp-type-phone-period-line: 1;
+  --tp-type-phone-period-track: 2px;
+  --tp-type-phone-greeting-weight: 400;
+  --tp-type-phone-greeting-size: 44px;
+  --tp-type-phone-greeting-line: 1.05;
+
+  /* phone post head: the name (display and plain) and the "more" button */
+  --tp-type-post-name-weight: 400;
+  --tp-type-post-name-size: 15px;
+  --tp-type-post-name-line: 1.4;
+  --tp-type-post-name-track: 0;
+  --tp-type-post-name-plain-weight: 600;
+  --tp-type-post-name-plain-size: 15px;
+  --tp-type-post-name-plain-line: 1.6;
+  --tp-type-post-more-weight: 400;
+  --tp-type-post-more-size: 24px;
+  --tp-type-post-more-line: 1;
+  --tp-type-post-more-track: 0;
+}

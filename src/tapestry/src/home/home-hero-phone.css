@@ -1,0 +1,394 @@
+/* ---------- the phone hero: type on the ground (the phone layout draws it; every rule hangs off .tp-ph-on) ----------
+   Top to bottom on the ground colour, left edge 28 px (the cards' edge): the date, the time, the greeting in ochre on two
+   lines, then the search pill (solid rust, full card width). No panel, no picture, no box. The hero scrolls away like any
+   page content; only the pill stays: its wrapper is a direct child of the page, placed after the hero text, so position:
+   sticky holds for the whole page. When it catches, home-hero-phone.ts toggles `is-caught` on the wrapper (the pill
+   squashes once, the caret pops in). The results hang inside the wrapper, under the pill. The desktop hero is not touched. */
+/* PAGE FRAME, owned here on purpose (home-look.css sets only the gap between the rows and must not set .tp-page padding on
+   the phone): 28 px each side (the card is the screen - 56). The hero, the pill and the feed set their own spacing. The
+   foot clears Obsidian's bottom bar (or the safe area): the last card ends one card gap (28 px, numbers.md Spacing)
+   above what covers the foot (--tp-ph-cover, read at run time), so the bar never sits over a card at the end. */
+body .tp-home.tp-ph-on .tp-page {
+  gap: 0;
+  padding: 0 28px calc(var(--tp-ph-cover, 0px) + 28px);
+}
+
+/* the hero text: 28 px above the date, 24 px between the greeting and the pill (14 here + the pill strip's 10) */
+body .tp-home.tp-ph-on .tp-ph-hero {
+  flex: none;
+  padding: 28px 0 14px;
+  color: var(--tp-text);
+}
+body .tp-home.tp-ph-on .tp-ph-d {
+  font: var(--tp-type-phone-date-weight) var(--tp-type-phone-date-size)/var(--tp-type-phone-date-line)
+    var(--tp-f-look-body);
+  letter-spacing: var(--tp-type-phone-date-track);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--tp-l2-mute);
+}
+body .tp-home.tp-ph-on .tp-ph-clockrow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 6px;
+}
+body .tp-home.tp-ph-on .tp-ph-t {
+  font: var(--tp-type-phone-clock-weight) var(--tp-type-phone-clock-size)/var(--tp-type-phone-clock-line)
+    var(--tp-f-look-body);
+  font-variant-numeric: tabular-nums;
+}
+body .tp-home.tp-ph-on .tp-ph-period {
+  font: var(--tp-type-phone-period-weight) var(--tp-type-phone-period-size)/var(--tp-type-phone-period-line)
+    var(--tp-f-look-body);
+  letter-spacing: var(--tp-type-phone-period-track);
+  color: var(--tp-l2-mute);
+}
+/* the greeting: GOOD / AFTERNOON. The spans inside word1 are plain inline pieces, so GOOD renders as the text "GOOD" (the font's
+   linked OO is one text node); word2 is its own line. */
+body .tp-home.tp-ph-on .tp-ph-greet {
+  margin-top: 20px;
+  font: var(--tp-type-phone-greeting-weight) var(--tp-type-phone-greeting-size)/var(--tp-type-phone-greeting-line)
+    var(--tp-f-look-display);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--tp-l2-ochre);
+}
+body .tp-home.tp-ph-on .tp-ph-word2 {
+  display: block;
+}
+
+/* the pill's wrapper: sticky at the top of the scroll area, over the cards; a card scrolling up goes under the round pill
+   (the strip round the pill has no colour of its own) */
+body .tp-home.tp-ph-on .tp-ph-pillwrap {
+  --tp-ph-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  position: sticky;
+  top: 0;
+  z-index: 7;
+  flex: none;
+  padding: 10px 0 8px;
+  margin: 0 0 20px;
+}
+/* caught: the 66 px strip has no background and no outline (user, 2026-11-23: "no weird black corners"); only the round
+   pill floats over the cards, and the pill's own filled look (the rust layer behind the field) keeps its words readable. */
+body .tp-home.tp-ph-on .tp-ph-pillwrap.is-caught {
+  background: none;
+  outline: 0;
+}
+body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-hero-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  margin: 0;
+  padding: 0 20px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 24px;
+  background: var(--tp-l2-rust);
+  transform-origin: 50% 0;
+}
+body .tp-home.tp-ph-on .tp-page .tp-ph-pillwrap .tp-hero-box .tp-input,
+body .tp-home.tp-ph-on .tp-page .tp-ph-pillwrap .tp-hero-box .tp-input:hover,
+body .tp-home.tp-ph-on .tp-page .tp-ph-pillwrap .tp-hero-box .tp-input:focus {
+  font: var(--tp-type-field-size) var(--tp-f-look-body);
+  color: var(--tp-l2-cream);
+}
+body .tp-home.tp-ph-on .tp-page .tp-ph-pillwrap .tp-hero-box .tp-input::placeholder {
+  color: var(--tp-l2-cream);
+}
+/* caught: the field leaves room for the filter icon */
+body .tp-home.tp-ph-on .tp-page .tp-ph-pillwrap.is-caught .tp-hero-box .tp-input {
+  padding-right: 40px;
+}
+
+/* catching: one tiny squash of the pill (transform only); letting go has no motion */
+body .tp-home.tp-ph-on .tp-ph-pillwrap.is-caught .tp-hero-box {
+  animation: tp-ph-catch 0.25s ease-out;
+}
+@keyframes tp-ph-catch {
+  from {
+    transform: scaleY(0.9);
+  }
+  60% {
+    transform: scaleY(1.04);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* the filter icon at the pill's right end (where the up-caret used to be): out of sight (scale 0) until the pill is caught,
+   then it pops in with the caret's own spring; a tap opens the topic list. It is ochre while a topic is picked. */
+body .tp-home.tp-ph-on .tp-page .tp-ph-pillwrap button.tp-ph-filter {
+  position: absolute;
+  right: 4px;
+  top: 14px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  color: var(--tp-l2-ink);
+  pointer-events: none;
+  transform: rotate(-90deg) scale(0);
+}
+body .tp-home.tp-ph-on .tp-page .tp-ph-pillwrap button.tp-ph-filter:hover {
+  filter: none;
+}
+/* a topic is picked: the funnel is solid (the card ink, readable on the rust) and wears a small ochre dot with a rust ring;
+   with Everything it is the plain outline. The label names the topic (home-tag-filter-view.ts tagFilterSync). */
+body .tp-home.tp-ph-on .tp-page .tp-ph-pillwrap button.tp-ph-filter.is-on svg polygon {
+  fill: currentColor;
+}
+body .tp-home.tp-ph-on .tp-page .tp-ph-pillwrap button.tp-ph-filter.is-on::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--tp-l2-rust);
+  border-radius: 50%;
+  background: var(--tp-l2-ochre);
+  box-sizing: content-box;
+}
+body .tp-home.tp-ph-on .tp-ph-filter::after {
+  content: '';
+  position: absolute;
+  inset: -2px; /* 44 px to tap */
+}
+body .tp-home.tp-ph-on .tp-page .tp-ph-pillwrap.is-caught button.tp-ph-filter {
+  pointer-events: auto;
+  transform: none;
+  transition: transform 0.45s var(--tp-ph-spring) 0.12s;
+}
+
+/* the topic list: a plain dropdown under the pill, the in-card "..." list's look (210 wide at the right, a 1px edge, 16 px
+   corners, 48 px rows); closed unless the filter icon opened it. The marked row is the current topic (an ochre dot). */
+body .tp-home.tp-ph-on .tp-page .tp-ph-pillwrap .tp-ph-topics {
+  display: none;
+  position: absolute;
+  top: 62px;
+  right: 0;
+  z-index: 8;
+  width: 210px;
+  max-height: min(60vh, 480px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  border: 1px solid var(--tp-l2-cream-dim);
+  border-radius: 16px;
+  background: var(--tp-l2-s2);
+  color: var(--tp-l2-ink);
+  box-shadow: none;
+}
+body .tp-home.tp-ph-on .tp-page .tp-ph-pillwrap .tp-ph-topics.is-open {
+  display: block;
+}
+body .tp-home.tp-ph-on .tp-page .tp-ph-pillwrap button.tp-ph-topic-item,
+body .tp-home.tp-ph-on .tp-page .tp-ph-pillwrap button.tp-ph-topic-item:hover,
+body .tp-home.tp-ph-on .tp-page .tp-ph-pillwrap button.tp-ph-topic-item:active {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  padding: 0 18px;
+  border: 0;
+  border-bottom: 1px solid var(--tp-l2-edge);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: var(--tp-type-phone-control-weight) var(--tp-type-phone-control-size)/var(--tp-type-phone-control-line)
+    var(--tp-f-look-body);
+  text-align: left;
+  filter: none;
+  transform: none;
+  box-shadow: none;
+}
+body .tp-home.tp-ph-on .tp-page .tp-ph-pillwrap button.tp-ph-topic-item:last-child {
+  border-bottom: 0;
+}
+/* the picked row (the mock's mark): its words in ochre and a check mark at the row's right end */
+body .tp-home.tp-ph-on .tp-page .tp-ph-pillwrap button.tp-ph-topic-item.is-current {
+  color: var(--tp-l2-ochre);
+}
+body .tp-home.tp-ph-on .tp-page .tp-ph-pillwrap button.tp-ph-topic-item.is-current::after {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 10px;
+  margin: -3px 3px 0 auto;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* a finished topic with no card says so, quietly */
+body .tp-home.tp-ph-on .tp-ph-empty {
+  padding: 24px 0 0;
+  font: var(--tp-type-phone-body-weight) var(--tp-type-phone-body-size)/var(--tp-type-phone-body-line)
+    var(--tp-f-look-body);
+  color: var(--tp-l2-mute);
+}
+
+/* the back-to-top button: round, at the bottom right above the bar (or the safe area), only while the pill is caught.
+   The dock is the page's last child and sticks to the scroll area's foot (24 px, the page's own bottom padding, so it
+   does not move at the end of the page); the button hangs off the dock and is lifted by what covers the foot
+   (--tp-ph-cover, read at run time). It pops in with the caret's own spring, and goes back to the top as it always did. */
+body .tp-home.tp-ph-on .tp-page .tp-ph-topdock {
+  --tp-ph-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  position: sticky;
+  bottom: 24px;
+  z-index: 7;
+  flex: none;
+  height: 0;
+}
+body .tp-home.tp-ph-on .tp-page .tp-ph-topdock button.tp-ph-up {
+  position: absolute;
+  right: -24px; /* (4 px clear of a card's "…" and 4 px from the screen edge) */
+  bottom: calc(var(--tp-ph-cover, 0px) - 4px); /* (20 px above the covered foot, less the dock's 24) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--tp-l2-s3); /* (the mock's look: a dark surface, a 1 px edge, the drawn arrow in the brand ochre) */
+  border: 1px solid var(--tp-l2-edge);
+  box-shadow: none;
+  color: var(--tp-l2-ochre); /* (the arrow strokes with currentColor: home-top-arrow-icon.ts) */
+  pointer-events: none;
+  transform: rotate(-90deg) scale(0);
+}
+body .tp-home.tp-ph-on .tp-page .tp-ph-topdock button.tp-ph-up:hover {
+  filter: none;
+}
+body .tp-home.tp-ph-on .tp-page .tp-ph-topdock.is-caught button.tp-ph-up {
+  pointer-events: auto;
+  transform: none;
+  transition: transform 0.45s var(--tp-ph-spring) 0.12s;
+}
+
+/* the results of Find / Ask / Park drop directly under the pill; the panel's height animates 0.28 s. A tall answer scrolls
+   inside itself, so the sticky wrapper never grows past the screen. */
+body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-drop {
+  margin: 0;
+  transition: grid-template-rows 280ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-drop:not(.is-empty) .tp-drop-in {
+  max-height: 55vh;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+/* the Ask answer card: one card gap (28 px) under the pill, shown whole (no height cap, no clip), and every line wraps inside
+   the card's padding (flex children may shrink; long words and dates break; the source chip ellipsises its text inside the pill) */
+body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-drop:not(.is-empty) .tp-drop-in.tp-has-answer {
+  max-height: none;
+  overflow: visible;
+}
+body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-drop .tp-answer {
+  margin-top: 28px;
+}
+body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-answer-main,
+body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-answer-guess {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-answer-main {
+  padding-top: 28px;
+  padding-bottom: 28px;
+}
+body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-answer-quote > div,
+body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-answer-quote blockquote,
+body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-answer-quote figcaption {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-answer-mark {
+  flex: none;
+}
+body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-source {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-source > span:not(.tp-source-icon) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-source-icon {
+  flex: none;
+}
+/* the parked strip sits a few px under the pill, not touching it (inside the dropping row, so opening and closing do not jump) */
+body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-drop .tp-parked {
+  margin-top: 8px;
+  border-radius: 28px; /* (the results list's own corner radius and side inset; desktop keeps its pill) */
+  padding: 14px 56px 14px 24px;
+}
+body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-ph-results {
+  margin-top: 4px;
+}
+
+/* reduced motion (Obsidian's own setting marks the root tp-l2-still; the system setting is the media query): no squash, no
+   caret pop, no transitions */
+body .tp-home.tp-l2-still.tp-ph-on .tp-ph-pillwrap .tp-hero-box,
+body .tp-home.tp-l2-still.tp-ph-on .tp-ph-pillwrap.is-caught .tp-hero-box {
+  animation: none;
+}
+/* (the transition stops win by specificity, not !important: the class written nine times on the root puts them above every
+   transition rule of the pill and the top button; no transition is set inline on them, and less-motion-stops-all-animation.css
+   holds the !important stop for the whole of Home) */
+body
+  .tp-home.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-ph-on
+  .tp-ph-pillwrap
+  *,
+body
+  .tp-home.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-ph-on
+  .tp-ph-pillwrap
+  .tp-drop,
+body
+  .tp-home.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-ph-on
+  .tp-page
+  .tp-ph-topdock.is-caught
+  button.tp-ph-up {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-hero-box,
+  body .tp-home.tp-ph-on .tp-ph-pillwrap.is-caught .tp-hero-box {
+    animation: none;
+  }
+  body .tp-home.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on .tp-ph-pillwrap *,
+  body
+    .tp-home.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on
+    .tp-ph-pillwrap
+    .tp-drop,
+  body
+    .tp-home.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on.tp-ph-on
+    .tp-page
+    .tp-ph-topdock.is-caught
+    button.tp-ph-up {
+    transition: none;
+  }
+}

@@ -1,0 +1,276 @@
+/* home-look: project covers */
+
+/* ---------- the Projects row: one row of narrow cards that scrolls sideways (desktop and phone) ----------
+   Only a row with a project (a cover, or the dotted "Add more projects" card) scrolls; with none the board's empty
+   covers stay. The cards keep their size and gap, never wrap, and the page never moves sideways. Scrolling is the
+   browser's own: no arrows, no dots, no wheel handling. The row's stage carries .tp-l2-covers once a cover or the dotted card is
+   drawn into it (the drawers set it; the :is() repeats it only to keep the selector as strong as the old :has()). */
+.tp-home.tp-look .tp-l2-row[data-row='projects'] > .tp-l2-stage.tp-l2-covers:is(.tp-l2-covers) {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+}
+/* (the cards arrive with their row: a scrolling stage would otherwise be the scroller their entry timeline follows,
+   and they would arrive by how far along the row they sit) */
+.tp-home.tp-look .tp-l2-row[data-row='projects'] > .tp-l2-stage.tp-l2-covers:is(.tp-l2-covers) > .tp-l2-part {
+  animation-timeline: --tp-row;
+}
+/* (desktop: the browser's own thin scrollbar in the quiet colour, only while the cards overflow. Its room, 16 px under
+   the cards, is always kept (padding on the stage), so the bar never covers a card's foot or moves the layout) */
+.tp-home.tp-look:not(.tp-ph-on) .tp-l2-row[data-row='projects'] > .tp-l2-stage.tp-l2-covers:is(.tp-l2-covers) {
+  box-sizing: content-box;
+  padding-bottom: 16px;
+}
+/* (the bar is drawn thin, in the quiet colour, with no arrow buttons) */
+.tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-row[data-row='projects']
+  > .tp-l2-stage.tp-l2-covers:is(.tp-l2-covers)::-webkit-scrollbar {
+  height: 4px;
+}
+.tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-row[data-row='projects']
+  > .tp-l2-stage.tp-l2-covers:is(.tp-l2-covers)::-webkit-scrollbar-thumb {
+  background: var(--tp-l2-edge);
+  border-radius: 2px;
+}
+.tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-row[data-row='projects']
+  > .tp-l2-stage.tp-l2-covers:is(.tp-l2-covers)::-webkit-scrollbar-button {
+  display: none;
+}
+/* (phone: swipe; no scrollbar) */
+.tp-home.tp-look.tp-ph-on .tp-l2-row[data-row='projects'] > .tp-l2-stage.tp-l2-covers:is(.tp-l2-covers) {
+  scrollbar-width: none;
+}
+.tp-home.tp-look.tp-ph-on
+  .tp-l2-row[data-row='projects']
+  > .tp-l2-stage.tp-l2-covers:is(.tp-l2-covers)::-webkit-scrollbar {
+  display: none;
+}
+/* (the phone and the narrow one-column page keep the small low name; the desktop row's covers are five across and
+   tall enough for the 24 px title role and its label, so they use the card defaults) */
+.tp-home.tp-look.tp-ph-on
+  .tp-l2-row[data-row='projects']
+  > .tp-l2-stage
+  > .tp-l2-part:is([data-cover], [data-add-project]),
+.tp-home.tp-look
+  .tp-l2-narrow
+  .tp-l2-row[data-row='projects']
+  > .tp-l2-stage
+  > .tp-l2-part:is([data-cover], [data-add-project]) {
+  --tp-type-card-title-size: var(--tp-type-body-size);
+}
+.tp-home.tp-look.tp-ph-on .tp-l2-row[data-row='projects'] > .tp-l2-stage > .tp-l2-part button.tp-l2-cover-name,
+.tp-home.tp-look .tp-l2-narrow .tp-l2-row[data-row='projects'] > .tp-l2-stage > .tp-l2-part button.tp-l2-cover-name {
+  bottom: 21px; /* (21: the label's text box runs 1 px past its line, so 20 left 19 px of edge room) */
+}
+.tp-home.tp-look.tp-ph-on .tp-l2-row[data-row='projects'] > .tp-l2-stage > .tp-l2-part button.tp-l2-add-project,
+.tp-home.tp-look .tp-l2-narrow .tp-l2-row[data-row='projects'] > .tp-l2-stage > .tp-l2-part button.tp-l2-add-project {
+  padding-bottom: 21px;
+}
+.tp-home.tp-look.tp-ph-on .tp-l2-row[data-row='projects'] .tp-l2-add-words,
+.tp-home.tp-look .tp-l2-narrow .tp-l2-row[data-row='projects'] .tp-l2-add-words {
+  width: min(100%, 100px);
+}
+/* (every platform: the circle is dots, spaced wide, 24 round dots; the same at rest and on hover) */
+.tp-home.tp-look .tp-l2-add-plus svg .tp-l2-plus-ring circle {
+  stroke-dasharray: 0.1 11.52;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+/* the plus: line art in the line-art accent, centred in the room above the words and 20 px clear of them (the phone
+   and the narrow page; the desktop row sizes and places it below) */
+.tp-home.tp-look .tp-l2-add-plus {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tp-l2-ochre);
+}
+.tp-home.tp-look .tp-l2-add-plus svg {
+  display: block;
+  height: 100%;
+  max-height: 96px;
+  width: auto;
+}
+/* (phone and narrow page: the plus is 20% smaller, about its own centre, so it stays centred above the words) */
+.tp-home.tp-look.tp-ph-on .tp-l2-row[data-row='projects'] .tp-l2-add-plus svg,
+.tp-home.tp-look .tp-l2-narrow .tp-l2-row[data-row='projects'] .tp-l2-add-plus svg {
+  scale: 0.8;
+}
+/* (desktop row: the words sit 24 px from the foot; the plus is on the same centre line as a cover's symbol, 36% down.
+   Its size is worked out from the card, the same way look-cover-scale.ts works out the cover's: --tp-plus-ring is the
+   diameter of the solid ring on the cover beside it (the halo's, 124 board px x the cover's scale: on a card under
+   300 px tall the smaller of (width - 64) / 156 and (height - 161.6) / 252, from 300 px up the smallest of 0.76 x
+   width / 156, 0.29 x height / 126 and (0.64 x height - 129.6) / 126). The svg is drawn so its ring is that wide at
+   scale 1 (88 of its 96 units). That is the fallback (--tp-plus-fit): the cover to the left sets the real ring
+   (--tp-plus-ring-cover, from its own symbol, home-look-glyph.ts), and it wins when there is one. The card is a size container so the plus can be sized by its width and height; the
+   container is the card inside its 1.6 px border, so 3.2 px less than the card the cover is sized from, and the
+   numbers below add that back) */
+.tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-feed:not(.tp-l2-narrow)
+  .tp-l2-row[data-row='projects']
+  .tp-l2-part:is([data-cover], [data-add-project]) {
+  container-type: size;
+}
+.tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-feed:not(.tp-l2-narrow)
+  .tp-l2-row[data-row='projects']
+  .tp-l2-part
+  button.tp-l2-cover-name {
+  bottom: 24px;
+}
+.tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-feed:not(.tp-l2-narrow)
+  .tp-l2-row[data-row='projects']
+  .tp-l2-part
+  button.tp-l2-add-project {
+  padding-bottom: 24px;
+}
+.tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed:not(.tp-l2-narrow) .tp-l2-row[data-row='projects'] .tp-l2-add-plus {
+  position: absolute;
+  left: 50%;
+  /* (the cover's own middle line when there is a cover to the left, measured from the card's outer edge, so 1.6 px
+     more than from inside the border; else 36% down) */
+  top: calc(var(--tp-plus-centre-cover, 36cqh + 1.6px) - 1.6px);
+  --tp-plus-fit: min(calc(0.7949 * (100cqw - 60.8px)), calc(0.4921 * (100cqh - 158.4px)));
+  --tp-plus-ring: var(--tp-plus-ring-cover, var(--tp-plus-fit));
+  width: calc(var(--tp-plus-ring) * 96 / 88);
+  margin: 0;
+  display: block;
+  transform: translate(-50%, -50%);
+}
+@container (min-height: 296.8px) {
+  .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed:not(.tp-l2-narrow) .tp-l2-row[data-row='projects'] .tp-l2-add-plus {
+    --tp-plus-fit: min(
+      calc(0.6041 * 100cqw + 1.93px),
+      calc(0.2854 * 100cqh + 0.91px),
+      calc(0.6298 * 100cqh - 125.52px)
+    );
+  }
+}
+.tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed:not(.tp-l2-narrow) .tp-l2-row[data-row='projects'] .tp-l2-add-plus svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+}
+/* (desktop row: every cover after the first has its picture sunk back, dark and quiet (user's reference, 2026-11-24:
+   brightness .45, saturation .6; the tonal rule's faint teal wash stays over it). Only the picture dims: the symbol,
+   the name and the line under it keep their full brightness. The first cover is not tonal and stays full bright) */
+.tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-feed:not(.tp-l2-narrow)
+  .tp-l2-row[data-row='projects']
+  .tp-l2-part[data-cover].tp-l2-t-tonal
+  .tp-pic-img {
+  filter: saturate(0.6) brightness(0.45);
+}
+/* (desktop row: the line under a name sits 8 px under it, whatever the name's lines, instead of at the foot of the
+   words block; the name stays where it was, at the block's top) */
+.tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-feed:not(.tp-l2-narrow)
+  .tp-l2-row[data-row='projects']
+  .tp-l2-cover-name
+  .tp-chip {
+  margin-top: 8px;
+}
+/* (desktop row, the plus: on hover its circle is exactly the size of the solid ring round the star on the cover beside it
+   (the ring measured, not the svg box; the svg is sized to that ring, see --tp-plus-ring, so hover is scale 1); at rest
+   it is 80% of that (scale 0.8). The cover does not change on hover. The cross scales with it and the centre stays on
+   the covers' symbol line. On
+   hover the circle also glows a little in the plus's own ochre, turns dotted and turns slowly round, the cross
+   standing still) */
+.tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed:not(.tp-l2-narrow) .tp-l2-row[data-row='projects'] .tp-l2-add-plus svg {
+  scale: 0.8;
+  filter: drop-shadow(0 0 1px transparent) drop-shadow(0 0 4px transparent);
+  transition:
+    scale 0.5s ease-in-out,
+    filter 0.5s ease-in-out;
+}
+.tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-feed:not(.tp-l2-narrow)
+  .tp-l2-row[data-row='projects']
+  .tp-l2-add-plus
+  svg
+  .tp-l2-plus-ring
+  circle {
+  stroke-dasharray: 0.1 11.52;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  transition:
+    stroke-dasharray 0.5s ease-in-out,
+    stroke-width 0.5s ease-in-out;
+}
+/* (the ring turns all the time, held still unless hovered, so it leaves a hover at the angle it had and the dots do not
+   jump while they fade back to a line) */
+.tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-feed:not(.tp-l2-narrow)
+  .tp-l2-row[data-row='projects']
+  .tp-l2-add-plus
+  svg
+  .tp-l2-plus-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tp-l2-plus-turn 24s linear infinite paused;
+}
+.tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-feed:not(.tp-l2-narrow)
+  .tp-l2-row[data-row='projects']
+  .tp-l2-part[data-add-project]:hover
+  .tp-l2-add-plus
+  svg {
+  scale: 1;
+  filter: drop-shadow(0 0 1px color-mix(in srgb, var(--tp-l2-ochre) 60%, transparent))
+    drop-shadow(0 0 5px color-mix(in srgb, var(--tp-l2-ochre) 45%, transparent));
+}
+.tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-feed:not(.tp-l2-narrow)
+  .tp-l2-row[data-row='projects']
+  .tp-l2-part[data-add-project]:hover
+  .tp-l2-add-plus
+  svg
+  .tp-l2-plus-ring {
+  animation-play-state: running;
+}
+.tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-feed:not(.tp-l2-narrow)
+  .tp-l2-row[data-row='projects']
+  .tp-l2-part[data-add-project]:hover
+  .tp-l2-add-plus
+  svg
+  .tp-l2-plus-ring
+  circle {
+  stroke-dasharray: 0.1 11.52;
+  stroke-width: 2.2;
+}
+@keyframes tp-l2-plus-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* (phone: a row of 300 x 448 cards, 28 px apart) */
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-l2-row[data-row='projects']
+  > .tp-ph-stage.tp-l2-covers:is(.tp-l2-covers) {
+  flex-direction: row;
+  align-items: flex-start;
+}
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-l2-row[data-row='projects']
+  > .tp-ph-stage
+  > .tp-ph-part:is([data-cover], [data-add-project]) {
+  flex: none;
+  width: 300px; /* (double the old 150 x 224; the row is a carousel, so cards wider than the screen scroll sideways inside it) */
+  height: 448px;
+}
+/* (phone, the cards are double size: the plus has room to be twice as big too) */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-row[data-row='projects'] .tp-l2-add-plus svg {
+  max-height: 192px;
+}

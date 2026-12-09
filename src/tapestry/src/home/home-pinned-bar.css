@@ -1,0 +1,143 @@
+/* Desktop Home: find / ask / park catches at the top of the feed when the hero's own field reaches it. Written with tp- ;
+   the build renames it. It is the phone's caught pill (home-hero-phone.css): a rust pill 48 px tall with 24 px corners, on a ground-colour
+   strip with 10 px above and 8 px below (the phone wrapper's padding), the width of the feed. The pill enters with a short soft slide
+   down and fade (tp-pin-enter, below) and leaves at once; never tied to the scroll. The classes: is-pinned (shown), is-seated (the
+   strip is on, from the first frame). Palette variables only. Not on the phone, which has its own pill. */
+
+.tp-home .tp-pinbar {
+  display: none;
+}
+body .tp-home:not(.tp-ph-on) .tp-pinbar.is-pinned {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: 0;
+  margin-bottom: calc(
+    var(--tp-gap) * -1
+  ); /* (it takes no room in the page: the gap that would follow it is taken back) */
+}
+.tp-home .tp-pinbar-strip {
+  position: absolute;
+  top: 0;
+  left: -8px;
+  right: -8px;
+  padding: 10px 8px 9px;
+}
+/* seated: cards (and the hero, scrolling away) that go under the strip never show beside the round corners. The strip is 8 px
+   wider than the pill each side and 1 px taller, with no outline: the faint light line the outline drew round it on a dark ground
+   was the edge of what slides under it (the hero panel is a few px wider than the feed) peeking out past it; the ground colour
+   itself now covers that */
+.tp-home .tp-pinbar.is-seated .tp-pinbar-strip {
+  background: var(--tp-l2-ground);
+}
+/* while the pill stands in for the hero's own field that field is hidden, its space kept: the two never show together */
+.tp-home .tp-hero-box.is-lifted {
+  visibility: hidden;
+}
+.tp-home .tp-pinbar-pill {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  box-sizing: border-box;
+  padding: 0 20px;
+  border-radius: 24px;
+  background: var(--tp-l2-rust);
+  color: var(--tp-l2-cream);
+}
+/* the entrance: 14 px down into the seat over 360 ms, fading in, with about a pixel of overshoot; transform and opacity only,
+   no scale. The numbers are PINNED_ENTER in home-pinned-bar-state.ts (a test keeps the two in step). */
+.tp-home .tp-pinbar.is-pinned .tp-pinbar-pill {
+  animation: tp-pin-enter 360ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+@keyframes tp-pin-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.tp-home .tp-page .tp-pinbar-pill .tp-input,
+.tp-home .tp-page .tp-pinbar-pill .tp-input:hover,
+.tp-home .tp-page .tp-pinbar-pill .tp-input:focus {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+  color: var(--tp-l2-cream);
+  font: var(--tp-type-field-size) var(--tp-f-look-body);
+}
+.tp-home .tp-page .tp-pinbar-pill .tp-input::placeholder {
+  color: var(--tp-l2-cream-dim);
+  opacity: 1;
+}
+
+/* what Find / Ask / Park answer: the same list as under the hero's field, dropped under the strip, solid and on top of the cards */
+.tp-home .tp-pinbar .tp-drop {
+  position: absolute;
+  top: 66px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  max-height: 60vh;
+}
+.tp-home .tp-pinbar .tp-drop.is-empty {
+  margin: 0;
+}
+.tp-home .tp-pinbar .tp-drop-in {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+.tp-home .tp-pinbar .tp-results,
+.tp-home .tp-pinbar .tp-parked,
+.tp-home .tp-pinbar .tp-answer-main,
+.tp-home .tp-pinbar .tp-answer-guess {
+  border-radius: 20px;
+  background: var(--tp-l2-s2);
+  color: var(--tp-l2-ink);
+  padding: 16px 18px;
+}
+.tp-home .tp-pinbar .tp-parked {
+  padding-right: 56px;
+}
+.tp-home .tp-pinbar .tp-answer {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tp-home .tp-pinbar .tp-answer-text,
+.tp-home .tp-pinbar .tp-answer-guess-text {
+  font-size: var(--tp-type-answer-size);
+}
+.tp-home .tp-pinbar .tp-label,
+.tp-home .tp-pinbar .tp-row-when,
+.tp-home .tp-pinbar .tp-results-none,
+.tp-home .tp-pinbar .tp-results-keys {
+  color: var(--tp-l2-mute);
+}
+
+/* a row label that is scrolled to stops below the strip, never under it */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-head {
+  scroll-margin-top: 66px;
+}
+
+/* reduced motion (the page's still class, Obsidian's setting or the system's): the pill is just there */
+body .tp-home.tp-l2-still .tp-pinbar.is-pinned .tp-pinbar-pill,
+body.is-reduced-motion .tp-home .tp-pinbar.is-pinned .tp-pinbar-pill {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tp-home .tp-pinbar.is-pinned .tp-pinbar-pill {
+    animation: none;
+  }
+}
+
+/* (the pill holds the clear "×", home-hero.css, placed against it) */
+.tp-home .tp-pinbar-pill {
+  position: relative;
+}

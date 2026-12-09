@@ -1,0 +1,20 @@
+/* ---------- banner art layer (settings > Look picks the image) ---------- */
+.tp-art-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* (.tp-home in front: Obsidian's own img rule sets height: auto and would shrink the picture) */
+.tp-home .tp-own-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  image-rendering: auto;
+  pointer-events: none;
+}
+.tp-learn-art-wrap {
+  color: var(--tp-stone);
+}

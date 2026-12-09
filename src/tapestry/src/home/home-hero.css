@@ -1,0 +1,757 @@
+/* Work Home, the Look 2 hero. Written with tp- ; the build renames it to wh-. The Motion board is the spec: design-pack\look2\make-look.js
+   (rowStart and the HERO rules). The hero is never scroll-linked: .is-first is the landing, no .is-first is collapsed, and
+   the change between them is a timed 0.6 s transition (home-hero.ts swaps the class once, past 40 px of scroll).
+   Everything is drawn at 1480 px and scaled by --tp-hero-zoom; the children are placed in the board's own numbers. */
+
+.tp-home .tp-hero-row {
+  position: relative;
+  width: 1480px;
+  height: 688px;
+  align-self: center;
+  flex-shrink: 0;
+  zoom: var(--tp-hero-zoom, 1);
+  margin-bottom: 44px;
+}
+/* the shared Look 2 row gives its head 88 px of padding; the hero's head sits inside the pin, so none here. The top gap is the
+   mock's 40 px at this scale (page padding 20 + 12). */
+.tp-home.tp-look .tp-page .tp-hero-row {
+  padding-top: 0;
+  margin-top: calc(12px / var(--tp-hero-zoom, 1));
+}
+.tp-home .tp-hero-pin {
+  position: sticky;
+  top: 0;
+  height: 688px;
+}
+.tp-home .tp-hero-pin > * {
+  position: absolute;
+}
+.tp-home .tp-hero-head {
+  left: 0;
+  top: 0;
+  width: 1480px;
+  height: 64px;
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+}
+
+/* the picture window (art from settings / the Art folder) with the line art riding it */
+.tp-home .tp-hero-win {
+  left: 520px;
+  top: 88px;
+  width: 960px;
+  height: 560px;
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--tp-l2-s2);
+}
+/* parallax: while the page scrolls, the whole picture layer drifts up at 40 % of the scroll speed (256 px over the hero's
+   640 px hold = 160 px per 400 px), transform only, on the page's own scroll timeline (no script). The layer is grown from
+   its top edge by the most it drifts (256 / 560), so the window (overflow hidden) never shows an edge or a gap. The row is
+   zoomed, so both are divided by the zoom. Not on the static hero, not under reduced motion. */
+@supports (animation-timeline: scroll()) {
+  /* the page that scrolls is the Home host (the window is overflow hidden and never scrolls), so the host names the timeline */
+  .view-content.tp-host {
+    scroll-timeline: --tp-home-page block;
+  }
+  .tp-home:not(.is-static, .tp-l2-still) .tp-hero-win > .tp-art-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transform-origin: 50% 0;
+    will-change: transform;
+    animation-timeline: --tp-home-page;
+    animation-range: 0 calc(640px / var(--tp-hero-zoom, 1));
+  }
+  /* the layer's own box and the drift only where motion is allowed: under reduced motion the layer stays a plain filled box
+     (art-banner.css) with no animation, which the old reduced-motion override forced */
+  @media (prefers-reduced-motion: no-preference) {
+    .tp-home:not(.is-static, .tp-l2-still) .tp-hero-win > .tp-art-layer {
+      display: block;
+      animation: tp-hero-art-drift linear both;
+      animation-timeline: --tp-home-page;
+      animation-range: 0 calc(640px / var(--tp-hero-zoom, 1));
+    }
+  }
+}
+@keyframes tp-hero-art-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(calc(1 + 0.4572 / var(--tp-hero-zoom, 1)));
+  }
+  to {
+    transform: translate3d(0, calc(-256px / var(--tp-hero-zoom, 1)), 0) scale(calc(1 + 0.4572 / var(--tp-hero-zoom, 1)));
+  }
+}
+.tp-home .tp-hero-ride,
+.tp-home .tp-hero-ride svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 960px;
+  height: 560px;
+  pointer-events: none;
+}
+.tp-home .tp-hero-ride svg {
+  color: var(--tp-on-picture);
+  stroke: var(--tp-on-picture);
+  stroke-width: 1.1;
+  fill: none;
+}
+/* light palette, no picture in the window: the window is the palette's panel (cream), so the cream-over-picture line art
+   vanished on it (1.1:1). It takes the mute role, the line colour of an empty light tile (2026-11-21, plan step 4). */
+.tp-home:is(.tp-l2-light, .tp-light-palette) .tp-hero-win.tp-no-own-img .tp-hero-ride svg {
+  color: var(--tp-l2-mute);
+  stroke: var(--tp-l2-mute);
+}
+.tp-home .tp-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* the rust panel: the search box, its mode pills and hint, and what Find / Ask / Park answer */
+.tp-home .tp-hero-panel {
+  left: 0;
+  top: 88px;
+  width: 500px;
+  height: 560px;
+  border-radius: 28px;
+  background: var(--tp-l2-rust);
+  color: var(--tp-l2-cream);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+.tp-home .tp-hero-grow {
+  flex: 1;
+  min-height: 0;
+}
+.tp-home .tp-hero-panel .tp-drop {
+  margin: 0 0 14px;
+  max-height: 250px;
+}
+.tp-home .tp-hero-panel .tp-drop.is-empty {
+  margin-bottom: 0;
+}
+.tp-home .tp-hero-panel .tp-drop-in {
+  overflow-y: auto;
+}
+.tp-home .tp-hero-panel .tp-results,
+.tp-home .tp-hero-panel .tp-parked,
+.tp-home .tp-hero-panel .tp-answer-main,
+.tp-home .tp-hero-panel .tp-answer-guess {
+  border-radius: 20px;
+  background: var(--tp-l2-s2);
+  color: var(--tp-l2-ink);
+  padding: 16px 18px;
+}
+.tp-home .tp-hero-panel .tp-parked {
+  padding-right: 56px;
+}
+/* the hero is drawn at 1480 px and zoomed down: the parked line's detail undoes that zoom (as the edit bar does) so it reads at the 13 px detail size */
+.tp-home .tp-hero-panel .tp-parked-where {
+  zoom: calc(1 / var(--tp-hero-zoom, 1));
+}
+/* what the search shows is solid and on top: the greeting steps aside while it is open. The hide wins by specificity: the root class
+   is written twelve times, which puts it above the opening's visibility: visible on the greeting's word slots (home-opening.css)
+   and above the less-motion stops (the highest is twelve classes). No inline style reaches these elements. */
+.tp-home .tp-hero-panel .tp-drop {
+  position: relative;
+  z-index: 4;
+}
+.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-drop-open .tp-greet,
+.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-drop-open
+  .tp-greet
+  * {
+  visibility: hidden;
+}
+/* the results drop below the hero (user's pick, N1 mock option 1 "below hero"): one panel the full width of the hero row, its
+   zoom undone so the rows read at their own 15 px, hung from the pin's foot. The drop's own lengths are real screen px (the
+   row zoom and the undo cancel), so 40 * zoom puts it flush under the pin. The feed is pushed down by the panel's height:
+   the rows are a fixed 48 px, so the height is known from how many rows there are (--tp-drop-hits and --tp-drop-extra) and whether the
+   matches' label and key line are drawn (--tp-drop-base); anything else (an answer, a parked line) is capped and scrolls. */
+.tp-home .tp-hero-panel .tp-drop {
+  position: absolute;
+  zoom: calc(1 / var(--tp-hero-zoom, 1));
+  left: 0;
+  top: 100%;
+  width: calc(1480px * var(--tp-hero-zoom, 1));
+  margin: calc(40px * var(--tp-hero-zoom, 1)) 0 0;
+  max-height: var(--tp-drop-cap);
+}
+.tp-home .tp-hero-panel .tp-drop.is-empty {
+  display: none;
+}
+.tp-home {
+  --tp-drop-cap: 480px;
+  --tp-drop-base: 42px;
+  --tp-drop-hits: 0;
+  --tp-drop-extra: 0;
+}
+/* the drop's state is written on the root by home-hero-marks.ts (it replaced a descendant-state selector the store scanner flags): the class
+   tp-drop-open while the hero's drop is not empty, and --tp-drop-base / --tp-drop-hits / --tp-drop-extra as inline values
+   (96 px with the key line, the cap when it is not a find list, the match and extra row counts); all are cleared when the drop closes */
+.tp-home.tp-drop-open .tp-hero-row {
+  margin-bottom: calc(
+    (var(--tp-drop-base) + 48px * (var(--tp-drop-hits) + var(--tp-drop-extra))) / var(--tp-hero-zoom, 1)
+  );
+}
+.tp-home .tp-hero-panel .tp-answer {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tp-home .tp-hero-panel .tp-answer-text,
+.tp-home .tp-hero-panel .tp-answer-guess-text {
+  font-size: var(--tp-type-answer-size);
+}
+/* the words drawn on the results panel are the look's ink and mute roles (the panel is the palette's s2, light or dark);
+   cream stays only on the rust itself */
+.tp-home .tp-hero-panel .tp-row,
+.tp-home .tp-hero-panel .tp-source {
+  color: var(--tp-l2-ink);
+  border-color: var(--tp-l2-mute);
+}
+.tp-home .tp-hero-panel .tp-label,
+.tp-home .tp-hero-panel .tp-row-when,
+.tp-home .tp-hero-panel .tp-results-none,
+.tp-home .tp-hero-panel .tp-results-keys {
+  color: var(--tp-l2-mute);
+}
+.tp-home .tp-hero-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 64px;
+  box-sizing: border-box;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: var(--tp-l2-stone); /* (the phone pill is filled; the desktop box takes the hero's colour just below) */
+  padding: 0 28px;
+  flex-shrink: 0;
+}
+/* desktop: the box wears the hero's own colour (the panel's palette role) and is told apart by a light outline */
+.tp-home:not(.tp-ph-on) .tp-hero-box {
+  background: var(--tp-l2-rust);
+  border-color: var(--tp-l2-cream-dim);
+}
+/* the focus ring: the palette's outline role (--tp-outline, from getWhPaletteVars; no shadow, no motion); the input
+   inside draws none */
+.tp-home:not(.tp-ph-on) .tp-hero-box:focus-within {
+  outline: 2px solid var(--tp-outline);
+  outline-offset: 3px;
+}
+.tp-home .tp-page .tp-hero-box .tp-input,
+.tp-home .tp-page .tp-hero-box .tp-input:hover,
+.tp-home .tp-page .tp-hero-box .tp-input:focus {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+  color: var(--tp-l2-cream);
+  font: var(--tp-type-field-size) var(--tp-f-look-body);
+}
+/* the hint is the page's main action: Home's input size (20px, home-base.css) in the brightest cream, hint text only;
+   the hero is drawn at 1480 px and zoomed down to the pane, so in a narrow pane it never shows smaller than 12 px
+   (the same divide-by-zoom the hero uses at line 19). The field is a fixed 64 px box, so nothing moves; the phone pill
+   keeps its own (home-hero-phone.css). */
+.tp-home .tp-page .tp-hero-row .tp-hero-box .tp-input {
+  --tp-hint-size: max(
+    20px,
+    calc(12px / var(--tp-hero-zoom, 1))
+  ); /* (was 24px; user, 2026-11-24: smaller text in the box) */
+  align-self: stretch; /* the invisible input fills the box, so a bigger hint is not clipped by it */
+  font-size: var(--tp-hint-size); /* the words typed read at the hint's size, not the shrunk field size */
+  line-height: var(--tp-type-hint-line);
+}
+.tp-home:not(.tp-ph-on) .tp-page .tp-hero-row .tp-hero-box .tp-input,
+.tp-home:not(.tp-ph-on) .tp-page .tp-hero-row .tp-hero-box .tp-input:hover,
+.tp-home:not(.tp-ph-on) .tp-page .tp-hero-row .tp-hero-box .tp-input:focus {
+  color: var(--tp-l2-cream);
+}
+.tp-home .tp-page .tp-hero-row .tp-hero-box .tp-input::placeholder {
+  color: var(--tp-l2-cream);
+  font-size: var(--tp-hint-size);
+  line-height: var(--tp-type-hint-line);
+  opacity: 1;
+}
+
+/* the clock disc: a ring in the ground colour round it, so the gutter moves and scales with it (no bite in the panel) */
+.tp-home .tp-hero-disc {
+  /* (its ring is part of the shape: disc plus 20 px ends on the panel's top and right edges, never past them) */
+  left: 160px;
+  top: 108px;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  overflow: hidden;
+  z-index: 2;
+  box-shadow: 0 0 0 20px var(--tp-l2-ground);
+  outline: 1px solid var(--tp-l2-ground);
+  outline-offset: -1px;
+  transform-origin: 100% 0;
+  background: var(--tp-l2-ground);
+}
+.tp-home:is(.tp-l2-light, .tp-light-palette) .tp-hero-frame {
+  color: var(--tp-l2-on-stone);
+  stroke: var(--tp-l2-on-stone);
+}
+.tp-home:is(.tp-l2-light, .tp-light-palette) .tp-hero-clock {
+  color: var(--tp-l2-on-stone);
+}
+.tp-home:is(.tp-l2-light, .tp-light-palette) .tp-hero-dayline {
+  color: color-mix(in srgb, var(--tp-l2-on-stone) 78%, transparent);
+}
+.tp-home .tp-hero-frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 320px;
+  height: 320px;
+  color: var(--tp-on-picture);
+  stroke: var(--tp-on-picture);
+  stroke-width: 0.9;
+  fill: none;
+  pointer-events: none;
+}
+/* the ring and its star turn slowly as one round the clock (user, 2026-11-24): one full turn in 120 s, linear, only transform
+   animates, on the 320 px box (the svg inside is the same size, so the centre is the same); off under reduced motion (here and in the still rule below) */
+.tp-home .tp-hero-frame {
+  transform-origin: 50% 50%;
+  animation: tp-hero-ring-turn 120s linear infinite;
+}
+@keyframes tp-hero-ring-turn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+body .tp-home.tp-l2-still .tp-hero-frame {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  body .tp-home .tp-hero-frame {
+    animation: none;
+  }
+}
+.tp-home .tp-hero-clock {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--tp-l2-cream);
+  text-shadow: none;
+}
+.tp-home .tp-hero-time {
+  font: var(--tp-type-clock-weight) var(--tp-hero-clock, var(--tp-type-clock-size))/var(--tp-type-clock-line)
+    var(--tp-f-look-body);
+  letter-spacing: var(--tp-type-clock-track);
+  font-variant-numeric: tabular-nums;
+} /* (Inter: Cinzel's 1 reads as I) */
+.tp-home .tp-hero-period,
+.tp-home .tp-hero-dayline {
+  font: var(--tp-type-hero-label-weight) var(--tp-type-hero-label-size)/var(--tp-type-hero-label-line)
+    var(--tp-f-look-body);
+  letter-spacing: var(--tp-type-hero-label-track);
+  text-transform: uppercase;
+}
+.tp-home .tp-hero-period {
+  margin-top: 6px;
+}
+.tp-home .tp-hero-dayline {
+  font-size: var(--tp-type-hero-dayline-size);
+  margin-top: 14px;
+  color: var(--tp-l2-cream-dim);
+}
+.tp-home .tp-hero-clock > div {
+  text-align: center;
+}
+
+/* the greeting is the panel's own child, in the column just above the search box: 24 px over it when collapsed (the board's
+   404 px top), 44 px on the landing (664). Its size moves too: 64 px on the landing, 44 px collapsed. Both move on the same 0.6 s ease-in-out curve and the same
+   (layout) clock as the panel's height and top, so the two keep their distance at every frame of the shrink. */
+.tp-home .tp-greet {
+  position: relative;
+  flex: none;
+  align-self: flex-start;
+  margin: 0 0 24px;
+  transition:
+    margin-bottom 600ms cubic-bezier(0.65, 0, 0.35, 1),
+    font-size 600ms cubic-bezier(0.65, 0, 0.35, 1);
+  z-index: 3;
+  font: var(--tp-type-greeting-weight) var(--tp-type-hero-greeting-collapsed-size)/var(--tp-type-greeting-line)
+    var(--tp-f-look-display);
+  letter-spacing: var(--tp-type-greeting-track);
+  color: var(--tp-l2-cream);
+  white-space: nowrap;
+  text-shadow: none;
+}
+
+.tp-home .tp-hero-corner {
+  left: 0;
+  top: 88px;
+  width: 200px;
+  height: 200px;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  stroke: var(--tp-l2-cream);
+  color: var(--tp-l2-cream);
+  stroke-width: 0.9;
+  fill: none;
+}
+.tp-home .tp-hero-vig {
+  left: 0;
+  top: 88px;
+  width: 500px;
+  height: 560px;
+  border-radius: 28px;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse 70% 80% at 40% 45%, rgba(40, 8, 3, 0) 35%, rgba(40, 8, 3, 0.6) 100%);
+}
+
+/* the scroll cue (it is the "show the rest" button): near the foot of the window while the collapsed hero holds */
+.tp-home .tp-page button.tp-cue,
+.tp-home .tp-page button.tp-cue:hover {
+  left: 0;
+  top: calc(880px * var(--tp-hero-vh, 1000px) / 1000px / var(--tp-hero-zoom, 1));
+  width: 1480px;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  background: none;
+  color: var(--tp-l2-mute);
+  filter: none;
+  transition: opacity 0.3s ease;
+}
+.tp-home .tp-cue-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* the hero row is drawn at 1480 px and zoomed down, which left the word at 7.8 px on a 1400 px window (the floor is 12 px):
+   the word and the line undo the zoom, as the parked line's words do */
+.tp-home .tp-cue-k,
+.tp-home .tp-cue-line {
+  zoom: calc(1 / var(--tp-hero-zoom, 1));
+}
+.tp-home .tp-cue-k {
+  font: var(--tp-type-hero-label-weight) var(--tp-type-hero-label-size)/var(--tp-type-hero-label-line)
+    var(--tp-f-look-body);
+  letter-spacing: var(--tp-type-hero-label-track);
+  text-transform: uppercase;
+}
+.tp-home .tp-cue-line {
+  position: relative;
+  width: 1px;
+  height: 40px;
+  margin-top: 12px;
+  background: var(--tp-l2-edge);
+}
+.tp-home .tp-cue-dot {
+  position: absolute;
+  left: -2px;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--tp-l2-ink);
+  animation: tp-cue-drop 1.8s ease-in-out 3; /* three drops, then it rests (never an endless loop) */
+}
+@keyframes tp-cue-drop {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    top: 36px;
+    opacity: 0;
+  }
+}
+@keyframes tp-cue-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------- the change between landing and collapsed: a timed transition, picture delayed .125 s ---------- */
+.tp-home .tp-hero-pin,
+.tp-home .tp-hero-pin > * {
+  transition:
+    height 600ms cubic-bezier(0.65, 0, 0.35, 1),
+    width 600ms cubic-bezier(0.65, 0, 0.35, 1),
+    translate 600ms cubic-bezier(0.65, 0, 0.35, 1),
+    scale 600ms cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 600ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.tp-home:not(.is-first) .tp-hero-pin > .tp-hero-win {
+  transition-delay: 0.125s;
+}
+.tp-home.is-first .tp-hero-pin {
+  height: 928px;
+}
+.tp-home.is-first .tp-hero-pin > .tp-hero-win {
+  opacity: 0;
+  translate: 40px 0;
+}
+/* the landing has no row header: the panel (with the disc and corner) rises 88 px into its space and grows to fill it */
+.tp-home.is-first .tp-hero-pin > .tp-hero-panel,
+.tp-home.is-first .tp-hero-pin > .tp-hero-vig {
+  width: 1480px;
+  height: 928px;
+  translate: 0 -88px;
+}
+.tp-home.is-first .tp-hero-pin > .tp-hero-disc {
+  translate: 970px -78px; /* (disc and its 30 px ring end on the panel's top and right edges: 1480 wide, top at 0) */
+  scale: 1.5;
+}
+.tp-home.is-first .tp-hero-panel .tp-greet {
+  margin-bottom: 44px;
+  font-size: var(--tp-type-greeting-size);
+} /* (the panel's foot stays at 928, so the greeting stays above the box) */
+.tp-home.is-first .tp-hero-pin > .tp-hero-corner {
+  translate: 0 -88px;
+}
+.tp-home.is-first .tp-hero-pin > .tp-hero-corner,
+.tp-home.is-first .tp-hero-pin > .tp-hero-vig {
+  opacity: 1;
+}
+/* the corner lines (a whole drawing, inside the panel) fade out in .3 s as the panel collapses: the 1.2 s fade left them as a
+   faint ghost over the red while it shrank. They come back after the panel has grown. */
+.tp-home .tp-hero-pin > .tp-hero-corner {
+  transition:
+    translate 600ms cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 0.3s ease-out;
+}
+.tp-home.is-first .tp-hero-pin > .tp-hero-corner {
+  transition-delay: 0s, 0.45s;
+}
+
+/* the row header (WELCOME BACK and its rule) comes in with the collapse, as the other rows' headers do (tp-l2-enter, tp-l2-draw in
+   home-look-motion.css): it settles 10 px down into place, scales .96 to 1 and fades in once the panel has come down clear of it
+   (the panel needs about .8 s to leave the heading's strip, so the heading starts then and never travels through the panel: the old
+   90 px rise went up through the panel and was cut by its top edge); the rule draws left to right. Timed, never scroll-linked.
+   On the landing it is not shown: it goes at once (.08 s), before the panel rises back over its strip. */
+.tp-home .tp-hero-pin > .tp-hero-head {
+  transition:
+    opacity 0.6s ease-out 0.4s,
+    translate 0.6s ease-out 0.4s,
+    scale 0.6s ease-out 0.4s;
+}
+.tp-home .tp-hero-head .tp-l2-rule {
+  transform-origin: 0 50%;
+  transition: transform 0.7s ease-out 0.5s;
+}
+.tp-home.is-first .tp-hero-pin > .tp-hero-head {
+  opacity: 0;
+  translate: 0 -10px;
+  scale: 0.96;
+  pointer-events: none;
+  transition-duration: 0.08s;
+  transition-delay: 0s;
+}
+.tp-home.is-first .tp-hero-head .tp-l2-rule {
+  transform: scaleX(0);
+  transition-delay: 0s;
+}
+.tp-home:not(.is-first) .tp-hero-pin > .tp-cue,
+.tp-home.is-first .tp-hero-pin > .tp-cue.tp-cue-first {
+  pointer-events: auto;
+  transition: opacity 0.7s ease 0.45s;
+}
+/* the cue shows over the hovered base rule (button.tp-cue:hover, opacity 0): body and the button type lift it past that */
+body .tp-home:not(.is-first) .tp-page .tp-hero-pin > button.tp-cue,
+body .tp-home.is-first .tp-page .tp-hero-pin > button.tp-cue.tp-cue-first {
+  opacity: 1;
+}
+
+/* the held hero: the row is tall and the pin sticks while there are scroll timelines. The cue stays for as long as the band under
+   the hero is empty and fades as the feed arrives (it never sits over a card): the feed (.tp-rest) has a view timeline, and the
+   cue fades from 0.12 x window - 24 px to 0.12 x window + 48 px after the feed's top edge enters the window (the cue, 43 px
+   tall, stands at 88 % of the window). Measured every 10 px of scroll at 1400x1000 and 1920x1080: never a frame with the cue
+   gone and nothing of the feed showing, never a frame with the cue over a heading or card. Lengths inside the zoomed row
+   shrink by the zoom, so they are divided by it. */
+@supports (animation-timeline: scroll()) {
+  /* the hold is 608 REAL px (the mock holds the collapsed hero until scroll 640 at 1:1), so it is divided by the zoom */
+  .tp-home:not(.is-static) .tp-hero-row {
+    height: calc(688px + 608px / var(--tp-hero-zoom, 1));
+  }
+  .tp-home:not(.is-static) .tp-page {
+    timeline-scope: --tp-feed;
+  }
+  .tp-home:not(.is-static) .tp-rest {
+    view-timeline: --tp-feed block;
+  }
+  .tp-home:not(.is-static) .tp-cue-in {
+    animation: tp-cue-out linear both;
+    animation-timeline: --tp-feed;
+    animation-range: entry calc((0.12 * var(--tp-hero-vh, 1000px) - 24px) / var(--tp-hero-zoom, 1)) entry
+      calc((0.12 * var(--tp-hero-vh, 1000px) + 48px) / var(--tp-hero-zoom, 1));
+  }
+}
+/* the end state with no motion: phones, and browsers without scroll timelines */
+.tp-home.is-static .tp-hero-pin,
+.tp-home.is-static .tp-hero-pin > *,
+.tp-home.is-static .tp-greet {
+  transition: none;
+}
+.tp-home.is-static .tp-cue {
+  display: none;
+}
+/* Obsidian's own reduced-motion setting (the root is marked .tp-l2-still): the header is just shown or hidden, no fade */
+body .tp-home.tp-l2-still .tp-hero-pin > .tp-hero-head,
+body .tp-home.tp-l2-still .tp-greet,
+body .tp-home.tp-l2-still .tp-hero-head .tp-l2-rule {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tp-home .tp-hero-pin,
+  .tp-home .tp-hero-pin > *,
+  .tp-home .tp-greet,
+  .tp-home .tp-page button.tp-cue,
+  .tp-home .tp-hero-head .tp-l2-rule {
+    transition: none;
+  }
+  .tp-home .tp-cue-dot,
+  .tp-home .tp-cue-in {
+    animation: none;
+  }
+}
+
+/* ---------- the phone hero: type on the ground. Its rules live in home-hero-phone.css (.tp-ph-on only). ---------- */
+body .tp-home.tp-ph-on .tp-ph-results {
+  display: flex;
+  flex-direction: column;
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--tp-panel);
+}
+body .tp-home.tp-ph-on .tp-ph-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: var(--tp-type-phone-row-size) var(--tp-f-look-body);
+  text-align: left;
+  animation: tp-ph-row-in 320ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+body .tp-home.tp-ph-on .tp-ph-row-title {
+  flex: none;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body .tp-home.tp-ph-on .tp-ph-row-sub {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--tp-type-phone-row-sub-size);
+  opacity: 0.6;
+}
+@keyframes tp-ph-row-in {
+  from {
+    transform: translateY(-14px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+/* the keyboard ring is drawn inside the row: the list clips at its rounded edge, so an outside ring was cut off */
+body .tp-home.tp-ph-on .tp-ph-row:focus-visible {
+  outline-offset: -2px;
+}
+/* the first and last rows take the list's own rounded corners while focused, so the ring is one whole closed shape
+   inside the clip (the outline follows the row's radius) */
+body .tp-home.tp-ph-on .tp-ph-row:first-child:focus-visible {
+  border-top-left-radius: 28px;
+  border-top-right-radius: 28px;
+}
+body .tp-home.tp-ph-on .tp-ph-row:last-child:focus-visible {
+  border-bottom-left-radius: 28px;
+  border-bottom-right-radius: 28px;
+}
+/* reduced motion (the system setting, or Obsidian's own tp-l2-still): the rows just appear */
+body .tp-home.tp-l2-still.tp-ph-on .tp-ph-row {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  body .tp-home.tp-ph-on .tp-ph-row {
+    animation: none;
+  }
+}
+
+/* the clear "×" at the pill's right inside: out of sight until the box has text (has-text, set in syncBox), a 44 px tap area,
+   no background; the field keeps room so its text never runs under it. The caught phone pill sits it left of the filter icon. */
+.tp-home .tp-page .tp-box-clear {
+  display: none;
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  transform: translateY(-50%);
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  color: var(--tp-l2-cream);
+  font: var(--tp-type-post-more-weight) var(--tp-type-post-more-size)/var(--tp-type-post-more-line)
+    var(--tp-f-look-body);
+  cursor: pointer;
+}
+.tp-home .tp-page .tp-hero-box.has-text .tp-box-clear,
+.tp-home .tp-page .tp-pinbar-pill.has-text .tp-box-clear {
+  display: flex;
+}
+.tp-home .tp-page .tp-hero-box.has-text .tp-input,
+.tp-home .tp-page .tp-pinbar-pill.has-text .tp-input {
+  padding-right: 44px;
+}
+body .tp-home.tp-ph-on .tp-page .tp-ph-pillwrap.is-caught .tp-hero-box .tp-box-clear {
+  right: 44px;
+}
+body .tp-home.tp-ph-on .tp-page .tp-ph-pillwrap.is-caught .tp-hero-box.has-text .tp-input {
+  padding-right: 88px;
+}

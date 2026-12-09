@@ -1,0 +1,44 @@
+/* The Next event card's rows (home-next-event-rows.ts). Written with tp- ; the build spells it lp-.
+   Desktop: under the detail text, one event per row, the time over the name (one left edge): the time or day dim (the card's own dim, as its detail
+   line: opacity .7), the name in the card's ink, a long name cut with "...". Type is the card's roles (body for the name,
+   credit for the time), nothing new. The block is a direct child of the card, so the clear-of-curves pass moves it as one
+   block (20 px off every curve); rows that do not fit above the button row are hidden by the fit (never overflow).
+   The phone draws the same rows as its recap rows (home-phone-rows.css: kind in mute, name in ink, 44 px, one line); the
+   last row shown has no rule under it. Flat: no shadows, no hover lifts, no motion; colours inherit or come from palette
+   variables. */
+
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-card .tp-next-rows {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  margin: 14px 0 0;
+  max-width: 34em;
+  font: var(--tp-type-body-weight) var(--tp-type-body-size)/var(--tp-type-body-line) var(--tp-f-look-body);
+  color: inherit;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-card .tp-next-row {
+  /* the time stands over its name, so every word of the card starts on the card's one left edge (user, 2026-11-24:
+     "Next event text 71 px right": a second column put the names 66 px in) */
+  display: block;
+  flex: none;
+  min-width: 0;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-card .tp-next-when {
+  display: block;
+  font-size: var(--tp-type-credit-size);
+  line-height: var(--tp-type-credit-line);
+  opacity: 0.7;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-card .tp-next-name {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* phone: the last row shown has no rule under it (the recap's own rule is for its third row) */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-next-rows > .tp-next-row-end {
+  border-bottom: 0;
+}

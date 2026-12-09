@@ -1,0 +1,172 @@
+/* ---------- the phone cards' micro-animations (every rule hangs off .tp-ph-on; written with tp- , the build renames it) ----------
+   Short, in answer to the user or once on entry. Only transform, opacity, clip-path and stroke-dashoffset move; colours are the
+   palette's variables; no shadows; no hover rules (a press answer is :active). OFF under reduced motion: the media query
+   (the system setting), the root class tp-l2-still (Obsidian's own, and the JS checks) and home-look-motion.css's blanket rule
+   all see to it, with every piece at its end state. The JS side: home-card-close.ts, home-card-flip.ts,
+   home-phone-menu.ts; the times are in home-close-kind.ts (keep both in step). */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 1-2. the card closes up: its bottom edge rises to its top (clip-path, one easing), a small fade at the end; Later slides
+     24 px right as it folds (set aside), Never and Done fold in place. The part is held folded until the redraw removes it.
+     (the entry rule in home-look-motion.css drives its animation by the view timeline: this one is on the clock.) */
+  body .tp-home.tp-look.tp-ph-on:not(.tp-l2-still) .tp-ph-feed .tp-l2-part.tp-ph-part.tp-ph-closing {
+    animation:
+      tp-ph-fold 300ms cubic-bezier(0.65, 0, 0.35, 1) both,
+      tp-ph-fade 300ms linear both;
+    animation-timeline: auto;
+    animation-range: normal;
+    pointer-events: none;
+  }
+  body .tp-home.tp-look.tp-ph-on:not(.tp-l2-still) .tp-ph-feed .tp-l2-part.tp-ph-part.tp-ph-closing.tp-ph-close-later {
+    animation:
+      tp-ph-fold 300ms cubic-bezier(0.65, 0, 0.35, 1) both,
+      tp-ph-fade 300ms linear both,
+      tp-ph-aside 300ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+  @keyframes tp-ph-fold {
+    from {
+      clip-path: inset(0 0 0 0);
+    }
+    to {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+  @keyframes tp-ph-fade {
+    0%,
+    70% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes tp-ph-aside {
+    from {
+      transform: none;
+    }
+    to {
+      transform: translateX(24px);
+    }
+  }
+
+  /* 3. the Done tick: it draws on the button in the button's own ink (the solid button is ochre, so an ochre tick would
+     vanish on it), the label fading under it */
+  body .tp-home.tp-look.tp-ph-on:not(.tp-l2-still) .tp-ph-feed button.tp-btn.tp-ph-ticking {
+    position: relative;
+    -webkit-text-fill-color: transparent;
+    transition: -webkit-text-fill-color 120ms ease-out;
+  }
+  body .tp-home.tp-look.tp-ph-on:not(.tp-l2-still) .tp-ph-feed button.tp-btn.tp-ph-ticking > svg.tp-ph-tick {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  body .tp-home.tp-look.tp-ph-on:not(.tp-l2-still) .tp-ph-feed button.tp-btn.tp-ph-ticking > svg.tp-ph-tick path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: tp-ph-tick 220ms ease-out forwards;
+  }
+  @keyframes tp-ph-tick {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* 4. a button dips under the thumb for a tenth of a second (a press answer, not a hover effect) */
+  body .tp-home.tp-look.tp-ph-on:not(.tp-l2-still) .tp-ph-feed :is(button.tp-btn, button.tp-ph-row) {
+    transition: transform 100ms ease-out;
+  }
+  body .tp-home.tp-look.tp-ph-on:not(.tp-l2-still) .tp-ph-feed button.tp-ph-menu-item {
+    transition: transform 100ms ease-out;
+  }
+  body
+    .tp-home.tp-look.tp-ph-on:not(.tp-l2-still)
+    .tp-ph-feed
+    :is(button.tp-btn, button.tp-ph-row, button.tp-ph-menu-item):active {
+    transform: scale(0.96);
+  }
+
+  /* 5. the "..." list grows out of its button (the origin is set in JS to the button's corner), and goes back into it */
+  body .tp-home.tp-look.tp-ph-on:not(.tp-l2-still) .tp-ph-feed .tp-ph-part .tp-ph-menu {
+    animation: tp-ph-menu-in 180ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  body .tp-home.tp-look.tp-ph-on:not(.tp-l2-still) .tp-ph-feed .tp-ph-part .tp-ph-menu.is-closing {
+    animation: tp-ph-menu-out 120ms ease-in both;
+    pointer-events: none;
+  }
+  @keyframes tp-ph-menu-in {
+    from {
+      transform: scale(0.6);
+      opacity: 0;
+      clip-path: inset(0 0 55% 0);
+    }
+    to {
+      transform: none;
+      opacity: 1;
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes tp-ph-menu-out {
+    from {
+      transform: none;
+      opacity: 1;
+      clip-path: inset(0 0 0 0);
+    }
+    to {
+      transform: scale(0.6);
+      opacity: 0;
+      clip-path: inset(0 0 55% 0);
+    }
+  }
+
+  /* 6. Keep on a screenshot: the thumbnail tucks into the card (smaller, toward the pill, fading) before the card closes */
+  body .tp-home.tp-look.tp-ph-on:not(.tp-l2-still) .tp-ph-feed .tp-ph-part.tp-ph-tuck .tp-shot-thumb {
+    animation: tp-ph-tuck 260ms cubic-bezier(0.5, 0, 0.75, 0) both;
+    animation-timeline: auto;
+    animation-range: normal;
+  }
+  @keyframes tp-ph-tuck {
+    from {
+      transform: none;
+      opacity: 1;
+    }
+    to {
+      transform: translate(-28px, -56px) scale(0.6);
+      opacity: 0;
+    }
+  }
+
+  /* 9. our own: the extra rows of a recap unfold one by one when "See all" opens (each rises 10 px, 40 ms after the one above) */
+  body .tp-home.tp-look.tp-ph-on:not(.tp-l2-still) .tp-ph-feed .tp-ph-rows:not(.tp-ph-rows-short) > .tp-ph-row-more {
+    animation: tp-ph-row-up 200ms ease-out backwards;
+    animation-delay: calc(var(--tp-ph-n, 0) * 40ms);
+  }
+  @keyframes tp-ph-row-up {
+    from {
+      transform: translateY(10px);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+}
+
+/* 8. a tall card's picture sits still: the frame's own size (placeLook sets the desktop drift's oversize inline, top and height, so those two stay !important; left and width are never set inline), so
+   no strip or gap shows at either end. No motion on dates or pictures of the phone cards. */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.tp-ph-tall :is(.tp-pic-img, img.tp-ph-media-pic) {
+  top: 0 !important;
+  left: 0;
+  width: 100%;
+  height: 100% !important;
+}

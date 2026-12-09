@@ -1,0 +1,454 @@
+/* home-look: phone cards */
+
+/* ---------- the phone layout (.tp-ph-on: a phone, or a Home pane under 900 px) ----------
+   One column, cards are the screen width minus 28 px a side, one 28 px gap everywhere, flat cards, no shadows.
+   Type B: title 24/600 on one line, body 15, details 13. Round 7 of the phone review is the spec
+   (loom-personal\mobile-design.md, "Cards"). New classes are tp-ph-*. */
+body .tp-home.tp-look.tp-ph-on .tp-l2-feed.tp-ph-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: auto;
+  max-width: none;
+  margin: 0 var(--tp-ph-side, 0px);
+  padding: 12px 0 112px;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-row {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding-top: 0;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-row + .tp-l2-row {
+  margin-top: 0;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* the row label: Cinzel 24 in ochre, 14 px subtext. 44 px from the card above to the label (the lane's 28 px gap plus
+   the 16 px the label sits inside the heading's box; numbers.md, "Row heading") and 16 px from the card below (the 28 px gap less 12 px): it is no longer pulled towards its card.
+   A grid: the label, the divider line of the desktop row headers beside it (user, 2026-11-11) share the
+   first line; the subtext runs under them */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, auto) auto minmax(24px, 1fr);
+  gap: 0 12px; /* (no row gap: the subtext sits right under the label, as before the line) */
+  align-items: end;
+  height: auto;
+  padding: 16px 12px 0;
+  margin-bottom: -12px; /* (no top margin: the label is the lane's 28 px gap plus its 16 px padding = 44 px under the card above) */
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-head .tp-l2-rl {
+  display: block;
+  grid-column: 1;
+  grid-row: 1;
+  font: var(--tp-type-row-label-phone-weight) var(--tp-type-row-label-phone-size)/var(--tp-type-row-label-phone-line)
+    var(--tp-f-look-display);
+  letter-spacing: var(--tp-type-row-label-track);
+  color: var(--tp-l2-ochre);
+  white-space: normal;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-head .tp-l2-rsub {
+  display: block;
+  grid-column: 1 / -1;
+  margin: 0;
+  font: var(--tp-type-row-sub-phone-weight) var(--tp-type-row-sub-phone-size)/var(--tp-type-row-sub-phone-line)
+    var(--tp-f-look-body);
+  color: var(--tp-l2-mute);
+  opacity: 1;
+  white-space: normal;
+}
+/* the line: 1 px in the palette's edge colour, from the label to the right edge (or to the edge), near the label's
+   foot as on the desktop. Still: it does not draw itself in (the phone's approved motion has no such move) */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-head .tp-l2-rule {
+  grid-column: 3;
+  grid-row: 1;
+  flex: none;
+  height: 1px;
+  margin-bottom: 8px;
+  background: var(--tp-l2-edge);
+  transform: none;
+  animation: none;
+}
+/* a row label that only repeats its card's label (home-phone-row-label.ts): label and subtext are gone, and the whole head
+   with them, so no gap is left beyond the cards' own 28 px */
+/* (the same for a row whose every part is drawn at zero height: -void) */
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-head:is(.tp-ph-head-same, .tp-ph-head-void)
+  :is(.tp-l2-rl, .tp-l2-rsub, .tp-l2-rule) {
+  display: none;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-head:is(.tp-ph-head-same, .tp-ph-head-void) {
+  display: none;
+}
+
+/* a card: flat, 28 px corners, padding 32 32 30; plain cards are in the flow and grow to their words */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part {
+  position: relative;
+  flex: none;
+  width: 100%;
+  border-radius: 28px;
+  box-shadow: none;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part > .tp-l2-card:not(.tp-pic) {
+  height: auto;
+  min-height: 0;
+  padding: 32px 32px 30px;
+}
+/* the end card: the title over its button (side by side the title wrapped into the button), as tall as they are */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.tp-l2-t-sink {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 16px;
+  height: auto;
+  min-height: 0;
+  padding: 28px 32px 30px;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.tp-l2-t-sink > .tp-card-title {
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-pair {
+  position: relative;
+  flex: none;
+  width: 100%;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-pair > .tp-ph-part {
+  position: absolute;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-pair > .tp-ph-part > .tp-l2-card:not(.tp-pic) {
+  height: 100%;
+}
+/* horn: the upper card's foot runs to 276, its words end at 204 (72 px up from the foot, so the buttons stand clear of
+   the foot's curve and not on it); the lower card starts its words 32 px in */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-horn > .tp-ph-upper > .tp-l2-card:not(.tp-pic) {
+  padding-bottom: 72px;
+}
+
+/* type B */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-card .tp-chip,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-card .tp-label {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 12px;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  font: var(--tp-type-pill-weight) var(--tp-type-pill-size)/var(--tp-type-pill-line) var(--tp-f-look-body);
+  letter-spacing: var(--tp-type-pill-track);
+  text-transform: none;
+  white-space: nowrap;
+  max-width: 100%;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-card .tp-card-head {
+  display: flex;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-card .tp-card-title,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-card .tp-card-quote {
+  display: block;
+  margin: 14px 0 0;
+  font: var(--tp-type-phone-title-weight) var(--tp-type-phone-title-size)/var(--tp-type-phone-title-line)
+    var(--tp-f-look-body);
+  letter-spacing: var(--tp-type-phone-title-track);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+  -webkit-line-clamp: unset;
+}
+/* (the title rule, 24 px up to two lines, 20 px for a third, never an ellipsis: home-phone-card.css) */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-card .tp-card-text,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-card .tp-card-sub {
+  margin: 10px 0 0;
+  max-width: none;
+  font: var(--tp-type-phone-body-weight) var(--tp-type-phone-body-size)/var(--tp-type-phone-body-line)
+    var(--tp-f-look-body);
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-card .tp-card-from {
+  margin: 6px 0 0;
+  font: var(--tp-type-phone-detail-weight) var(--tp-type-phone-detail-size)/var(--tp-type-phone-detail-line)
+    var(--tp-f-look-body);
+  opacity: 1;
+  color: var(--tp-l2-mute);
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-t-sand .tp-l2-card .tp-card-from {
+  color: var(--tp-on-second-dim);
+}
+
+/* buttons: 44 tall, radius 22, padding 0 16, 15 px; the solid one is ochre */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-push {
+  margin-top: 16px;
+  padding-top: 0;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed button.tp-btn,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed button.tp-btn:hover {
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid currentColor;
+  border-radius: 22px;
+  font: var(--tp-type-phone-control-weight) var(--tp-type-phone-control-size)/var(--tp-type-phone-control-line)
+    var(--tp-f-look-body);
+  letter-spacing: var(--tp-type-phone-control-track);
+  text-transform: none;
+  box-shadow: none;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed button.tp-btn.tp-btn-solid,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed button.tp-btn.tp-btn-solid:hover,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed button.tp-btn.tp-btn-paper,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed button.tp-btn.tp-btn-on-accent {
+  background: var(--tp-l2-ochre);
+  color: var(--tp-ink);
+  border-color: var(--tp-l2-ochre);
+  font-weight: var(--tp-type-phone-control-solid-weight);
+}
+/* the ochre button's text is the ink, which is the card's colour on a dark card: the ring reads the outline role */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed button.tp-btn.tp-btn-solid:focus-visible,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed button.tp-btn.tp-btn-paper:focus-visible,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed button.tp-btn.tp-btn-on-accent:focus-visible {
+  outline-color: var(--tp-outline);
+}
+/* where the outline role is the card's own colour (a light card on a dark theme, a dark card on the light theme) the
+   ring reads the card's text colour, which always stands off the card */
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  :is(.tp-l2-t-stone, .tp-l2-t-sand)
+  button.tp-btn:is(.tp-btn-solid, .tp-btn-paper, .tp-btn-on-accent):focus-visible,
+body
+  .tp-home.tp-look.tp-l2-light.tp-ph-on
+  .tp-ph-feed
+  :is(
+    .tp-l2-t-pic,
+    .tp-l2-t-tonal,
+    .tp-l2-t-tonal-pic,
+    .tp-l2-t-tonal-soft,
+    .tp-l2-t-rust,
+    .tp-l2-t-teal,
+    .tp-l2-t-contra
+  )
+  button.tp-btn:is(.tp-btn-solid, .tp-btn-paper, .tp-btn-on-accent):focus-visible {
+  outline-color: var(--tp-card-fg);
+}
+body .tp-home.tp-look.tp-l2-light.tp-ph-on .tp-ph-feed button.tp-btn.tp-btn-solid {
+  background: #3c6a62;
+  color: #faf6ee;
+  border-color: #3c6a62;
+}
+/* light mode: the filled phone buttons (Open note and the rest) are a dark outline, not a fill: clear inside, the card's
+   text colour (the ink on a light card, cream on a dark one) for the border and the words. Hover / press: a faint tint of
+   that colour. A card that is a picture keeps the fill it has. */
+body
+  .tp-home.tp-look.tp-l2-light.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part:not(.tp-l2-t-pic, .tp-l2-t-tonal-pic, .tp-l2-arted)
+  .tp-l2-card:not(.tp-l2-t-pic, .tp-l2-t-tonal-pic, .tp-l2-arted)
+  button.tp-btn:is(.tp-btn-solid, .tp-btn-paper, .tp-btn-on-accent) {
+  background: transparent;
+  color: var(--tp-card-fg, var(--tp-l2-ink));
+  border: 1.5px solid var(--tp-card-fg, var(--tp-l2-ink));
+}
+body
+  .tp-home.tp-look.tp-l2-light.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part:not(.tp-l2-t-pic, .tp-l2-t-tonal-pic, .tp-l2-arted)
+  .tp-l2-card:not(.tp-l2-t-pic, .tp-l2-t-tonal-pic, .tp-l2-arted)
+  button.tp-btn:is(.tp-btn-solid, .tp-btn-paper, .tp-btn-on-accent):is(:hover, :active) {
+  background: color-mix(in srgb, var(--tp-card-fg, var(--tp-l2-ink)) 8%, transparent);
+  color: var(--tp-card-fg, var(--tp-l2-ink));
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed button.tp-btn.tp-btn-quiet,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed button.tp-btn.tp-btn-quiet:hover {
+  height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 0;
+  font: var(--tp-type-phone-control-weight) var(--tp-type-phone-control-size)/var(--tp-type-phone-control-line)
+    var(--tp-f-look-body);
+}
+
+/* button words: 12 px capitals with the desktop button's letter spacing (H17, 2026-11-23). The quiet links keep their
+   own words and the round "..." keeps its dots. Written after the rules above so it wins; the card foot's own rule
+   (home-phone-card.css) is out-ranked by the second selector. */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed button.tp-btn:not(.tp-btn-quiet, .tp-ph-more),
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-foot button.tp-btn:not(.tp-btn-quiet, .tp-ph-more) {
+  font-size: var(--tp-type-phone-button-size);
+  letter-spacing: var(--tp-type-button-track);
+  text-transform: uppercase;
+}
+
+/* the screenshot card in Look back's right slot (400 px tall): a shorter thumbnail, so a text line and all five
+   buttons fit inside the card */
+.tp-home.tp-look .tp-l2-card.is-shot .tp-shot-thumb {
+  max-height: 84px;
+}
+/* its big curve is at the bottom left: the button line sits on the opposite side (law 16) */
+.tp-home.tp-look .tp-l2-card.is-shot .tp-actions {
+  justify-content: flex-end;
+}
+/* the "…" list (the phone's, here too): above the button line, inside the card, at its right */
+.tp-home.tp-look .tp-l2-card.is-shot .tp-ph-shot-menu {
+  position: absolute;
+  right: 64px;
+  width: 210px;
+  z-index: 3;
+  overflow: hidden;
+  border: 1px solid var(--tp-l2-cream-dim);
+  border-radius: 16px;
+  background: var(--tp-l2-s2);
+  color: var(--tp-l2-ink);
+  box-shadow: none;
+}
+.tp-home .tp-page .tp-l2-card.is-shot button.tp-ph-shot-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-bottom: 1px solid var(--tp-l2-edge);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: var(--tp-type-phone-control-weight) var(--tp-type-phone-control-size)/var(--tp-type-phone-control-line)
+    var(--tp-f-look-body);
+  text-transform: none;
+  letter-spacing: var(--tp-type-phone-control-track);
+}
+/* a row of a "..." list that is in use (the kind, a picked topic): a check where the dot is */
+.tp-home .tp-page .tp-l2-card.is-shot button.tp-ph-shot-item.is-on::before {
+  content: '\2713';
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--tp-l2-ochre);
+  font-size: var(--tp-type-tick-size);
+}
+.tp-home .tp-page .tp-l2-card.is-shot button.tp-ph-shot-item:last-child {
+  border-bottom: 0;
+}
+.tp-home .tp-page .tp-l2-card.is-shot button.tp-ph-shot-item::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tp-l2-ochre);
+}
+
+/* the review card in Look back's slot (any width): the phone's template, as the approved mock draws it: label, title,
+   the thumbnail (64 x 84) with the lines and the guess beside it, then one row (File it, Not now, "...") */
+.tp-home.tp-look .tp-l2-card.is-shot.is-review .tp-ph-shot-row {
+  display: flex;
+  gap: 14px;
+  margin-top: 12px;
+}
+.tp-home.tp-look .tp-l2-card.is-shot.is-review .tp-shot-thumb {
+  flex: none;
+  width: 64px;
+  height: 84px;
+  max-height: none;
+  margin: 0;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.tp-home.tp-look .tp-l2-card.is-shot.is-review .tp-shot-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 0;
+}
+.tp-home.tp-look .tp-l2-card.is-shot.is-review .tp-card-text {
+  margin: 0;
+  font: var(--tp-type-phone-body-weight) var(--tp-type-phone-body-size)/var(--tp-type-phone-body-line)
+    var(--tp-f-look-body);
+}
+/* the review card's lists ("..." and its sub-lists) sit inside the card above the button row, as the mock draws them; the
+   lines step aside while one is open and a long list scrolls */
+.tp-home .tp-card.is-review.is-listing .tp-ph-shot-row,
+body .tp-home.tp-look .tp-l2-card.is-shot.is-review.is-listing .tp-ph-shot-row,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-shot.is-review.is-listing .tp-ph-shot-row {
+  display: none;
+}
+.tp-home .tp-card.is-review .tp-review-list {
+  margin: 12px 0 8px;
+  max-height: 144px;
+  overflow-y: auto;
+  border: 1px solid var(--tp-l2-cream-dim);
+  border-radius: 16px;
+  background: var(--tp-l2-s2);
+  color: var(--tp-l2-ink);
+}
+.tp-home .tp-page .tp-card.is-review button.tp-review-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-bottom: 1px solid var(--tp-l2-edge);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: var(--tp-type-phone-control-weight) var(--tp-type-phone-control-size)/var(--tp-type-phone-control-line)
+    var(--tp-f-look-body);
+  text-align: left;
+  text-transform: none;
+  letter-spacing: var(--tp-type-phone-control-track);
+  box-shadow: none;
+}
+.tp-home .tp-page .tp-card.is-review button.tp-review-item:last-child {
+  border-bottom: 0;
+}
+.tp-home .tp-page .tp-card.is-review button.tp-review-item::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tp-l2-ochre);
+}
+.tp-home .tp-page .tp-card.is-review button.tp-review-item.is-back::before {
+  display: none;
+}
+.tp-home .tp-page .tp-card.is-review button.tp-review-item.is-back {
+  font-weight: var(--tp-type-phone-control-back-weight);
+}
+.tp-home .tp-page .tp-card.is-review button.tp-review-item.is-on::before {
+  content: '\2713';
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--tp-l2-ochre);
+  font-size: var(--tp-type-tick-size);
+}
+
+/* the row's buttons keep their natural size: a row too narrow for all three gives up "Not now" (home-review-card.ts) */
+.tp-home.tp-look .tp-l2-card.is-shot.is-review .tp-actions .tp-btn {
+  flex: none;
+}
+/* the row sits at the right (the big curve is at the bottom left), as the approved mock draws it: File it, Not now, "..." */
+.tp-home.tp-look .tp-l2-card.is-shot.is-review .tp-actions {
+  justify-content: flex-end;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card.is-review .tp-actions button.tp-btn.tp-row-more {
+  margin-left: 0;
+}
+
+/* the Recent links start on the left, short or long (laws.md: a phone card is never centred): Obsidian's button
+   centres what is inside it, so a one-line title sat in the middle while a wrapped one filled the width */
+.tp-home.tp-look.tp-ph-on .tp-l2-feed [data-recent] button.tp-l2-link {
+  justify-content: flex-start;
+  text-align: left;
+}

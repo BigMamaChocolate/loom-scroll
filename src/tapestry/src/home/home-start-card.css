@@ -1,0 +1,44 @@
+/* Home: the start card (shuttle/src/home/start-card-model.ts; tapestry/src/home/home-start-card.ts). Written with tp- ;
+   the build renames it. The approved mock (design-pack/first-run/start-card.html) is drawn by Home's own stylesheets:
+   the plain card in a teal part ahead of the rows. Only its seat and padding are set here. No hover effect, no motion. */
+
+.tp-home.tp-look .tp-l2-row.tp-start-row {
+  padding-top: 0;
+} /* (no row header: the card is the first thing under the box) */
+/* the gap above the card: numbers.md says 56 px between feed groups, measured from the hero's picture. Under the picture
+   the hero pin has 40 px x zoom, the row 32 px, then the 20 px flex gap and the feed's 40 px padding (about 118 px at 1400):
+   the card is pulled up by 36 px + 40 px x zoom, so the gap is 56 px at every width */
+.tp-home.tp-look:not(.tp-ph-on) .tp-l2-row.tp-start-row {
+  margin-top: calc(-36px - 40px * var(--tp-hero-zoom, 1));
+}
+/* words and button together, no empty band between them (laws: no half-empty space); inner margin at least 32 px */
+.tp-home.tp-look:not(.tp-ph-on) .tp-start-stage {
+  height: 240px;
+  margin-bottom: 20px;
+}
+.tp-home.tp-look:not(.tp-ph-on) .tp-start-stage > .tp-l2-part {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 240px;
+  border-radius: 28px;
+}
+.tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-part > .tp-start-card {
+  padding: 32px 36px 32px;
+}
+/* phone: the card is only as tall as its words and button, not the one main height of the other cards */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part[data-part='start'] {
+  height: auto;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part[data-part='start'] > .tp-l2-card.tp-start-card {
+  height: auto;
+}
+/* the card's one button is always on show (the desktop hides other cards' buttons until hover: home-look-hover.css) */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card.tp-start-card .tp-actions,
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card.tp-start-card > .tp-push {
+  opacity: 1;
+}
+/* a Sample card's "Show me how" is on show too (the drawing shows it without a hover), with the card's own button */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card .tp-actions.tp-l2-show-how {
+  opacity: 1;
+}

@@ -1,0 +1,28 @@
+/* home-look: desktop hover */
+/* B7, desktop only (no tp-ph-on): a card's button row (solid, outline, round "...") is not shown until the pointer is on
+   that card. Opacity, not display or visibility: the row keeps its place (nothing moves) and its buttons still take Tab.
+   It shows at once and hides at once (no transition). It also shows while focus is inside the card, while the card's
+   "..." list is open, and on a device with no hover (it could never be reached there). The phone is not touched. */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card .tp-actions,
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card > .tp-push {
+  opacity: 0;
+  transition: none;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card:hover .tp-actions,
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card:hover > .tp-push,
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card:focus-within .tp-actions,
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card:focus-within > .tp-push,
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card.tp-l2-menu-open .tp-actions,
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card.tp-l2-menu-open > .tp-push,
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-part.is-menu .tp-l2-card .tp-actions,
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-part.is-menu .tp-l2-card > .tp-push {
+  opacity: 1;
+  transition: none;
+}
+@media (hover: none) {
+  body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card .tp-actions,
+  body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card > .tp-push {
+    opacity: 1;
+    transition: none;
+  }
+}

@@ -1,0 +1,300 @@
+/* Work Home: slow glyph motion for the Look symbols (written with tp- ; the build renames it to wh-). Ported unchanged from
+   the approved lab (glyph-motion.css): the selectors, keyframes, durations, delays and amplitudes are the lab's.
+   Targets <div class="tp-l2-sym tp-l2-sym-NAME tp-gm"><svg><g> parts in drawLookSymbol order </g></svg></div>. The part
+   numbers are pinned per glyph and role by tapestry/test/home/home-glyph-motion-order.test.js.
+   Only transform and opacity animate, and never the holder's own transform or translate (the scroll drift and the user's
+   glyph place live there). Parts turning about their own centre use fill-box; parts turning about the whole glyph use the
+   view-box with the glyph's centre, which home-look-glyph.ts sets on the holder (--gm-cx, --gm-cy in px: the glyph is not
+   always at the middle of its svg, see home-glyph-centre.ts).
+   The JS (home-glyph-motion.ts) puts tp-gm on a glyph only when motion is allowed and, on the phone, after its draw-in
+   (home-micro-cards.css) has finished; tp-gm-view is on while the glyph is on screen. Paused out of view and while the
+   card's picture edit is open (.tp-l2-editing). None under reduced motion. Thin rings and the lead picture's frame never
+   get tp-gm. */
+
+.tp-l2-sym.tp-gm {
+  --gm-ease: cubic-bezier(0.45, 0, 0.55, 1);
+}
+
+.tp-l2-sym.tp-gm g > * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* shared: parts that turn about the glyph centre */
+.tp-l2-sym.tp-gm.tp-l2-sym-crescent g > :nth-child(6),
+.tp-l2-sym.tp-gm.tp-l2-sym-rosette g > :nth-child(n + 3):nth-child(-n + 10),
+.tp-l2-sym.tp-gm.tp-l2-sym-sunburst g > :nth-child(3),
+.tp-l2-sym.tp-gm.tp-l2-sym-venn g > :nth-child(-n + 4) {
+  transform-box: view-box;
+  transform-origin: var(--gm-cx, 50%) var(--gm-cy, 50%);
+}
+
+/* halo: dotted ring turns, centre spark breathes */
+.tp-l2-sym.tp-gm.tp-l2-sym-halo g > :nth-child(2) {
+  animation: gm-turn 68.6s linear infinite;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-halo g > :nth-child(3) {
+  animation: gm-breathe-scale 4.6s var(--gm-ease) infinite;
+}
+
+/* orbit (the round card's rings): the two dots turn about the rings' centre (110, 110 of the 220 drawing), as the halo's ring does */
+.tp-l2-sym.tp-gm.tp-l2-sym-orbit g > :nth-child(n + 3) {
+  transform-box: view-box;
+  transform-origin: 110px 110px;
+  animation: gm-turn 68.6s linear infinite;
+}
+
+/* orbit: each dot in turn flashes into the clock's four-point spark (drawn on the dot, inside the dot's own group so it
+   turns with it) and back to a dot; the dots take turns (the second is half a cycle behind) */
+.tp-l2-sym.tp-gm.tp-l2-sym-orbit g > :nth-child(n + 3) > :nth-child(1) {
+  animation: gm-dot-flash 8s var(--gm-ease) infinite;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-orbit g > :nth-child(n + 3) > :nth-child(2) {
+  animation: gm-spark-flash 8s var(--gm-ease) infinite;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-orbit g > :nth-child(4) > :nth-child(1),
+.tp-l2-sym.tp-gm.tp-l2-sym-orbit g > :nth-child(4) > :nth-child(2) {
+  animation-delay: -4s;
+}
+
+/* crescent: dotted orbit and its dot turn together, the small star twinkles */
+.tp-l2-sym.tp-gm.tp-l2-sym-crescent g > :nth-child(5) {
+  animation: gm-turn 85.7s linear infinite;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-crescent g > :nth-child(6) {
+  animation: gm-turn 85.7s linear infinite;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-crescent g > :nth-child(2) {
+  animation: gm-twinkle 5.1s var(--gm-ease) infinite;
+}
+
+/* compass: star sways like a needle, tip sparks twinkle in turn, the middle ring's beads chase round */
+.tp-l2-sym.tp-gm.tp-l2-sym-compass g > :nth-child(24) {
+  animation: gm-sway 4.6s var(--gm-ease) infinite alternate;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-compass g > :nth-child(20) {
+  animation: gm-twinkle 2.9s var(--gm-ease) infinite;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-compass g > :nth-child(21) {
+  animation: gm-twinkle 2.9s var(--gm-ease) infinite -2.2s;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-compass g > :nth-child(22) {
+  animation: gm-twinkle 2.9s var(--gm-ease) infinite -1.5s;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-compass g > :nth-child(23) {
+  animation: gm-twinkle 2.9s var(--gm-ease) infinite -0.7s;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-compass g > :nth-child(5) {
+  animation: gm-chase 3.4s var(--gm-ease) infinite;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-compass g > :nth-child(7) {
+  animation: gm-chase 3.4s var(--gm-ease) infinite -0.4s;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-compass g > :nth-child(9) {
+  animation: gm-chase 3.4s var(--gm-ease) infinite -0.9s;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-compass g > :nth-child(11) {
+  animation: gm-chase 3.4s var(--gm-ease) infinite -1.3s;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-compass g > :nth-child(13) {
+  animation: gm-chase 3.4s var(--gm-ease) infinite -1.7s;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-compass g > :nth-child(15) {
+  animation: gm-chase 3.4s var(--gm-ease) infinite -2.1s;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-compass g > :nth-child(17) {
+  animation: gm-chase 3.4s var(--gm-ease) infinite -2.6s;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-compass g > :nth-child(19) {
+  animation: gm-chase 3.4s var(--gm-ease) infinite -3s;
+}
+
+/* sunburst: rays turn, inner ring pair breathes */
+.tp-l2-sym.tp-gm.tp-l2-sym-sunburst g > :nth-child(3) {
+  animation: gm-turn 102.9s linear infinite;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-sunburst g > :nth-child(1) {
+  animation: gm-breathe-scale 5.7s var(--gm-ease) infinite;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-sunburst g > :nth-child(2) {
+  animation: gm-breathe-scale 5.7s var(--gm-ease) infinite -0.9s;
+}
+
+/* rosette: petal rings drift round together, the outer ring pulses outward like a soft halo */
+.tp-l2-sym.tp-gm.tp-l2-sym-rosette g > :nth-child(n + 3):nth-child(-n + 10) {
+  animation: gm-turn 91.4s linear infinite;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-rosette g > :nth-child(2) {
+  animation: gm-halo-pulse 5.1s var(--gm-ease) infinite;
+}
+
+/* twin: big rings breathe in opposition, corner rings fade in turn */
+.tp-l2-sym.tp-gm.tp-l2-sym-twin g > :nth-child(1) {
+  animation: gm-breathe-big 5.1s var(--gm-ease) infinite;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-twin g > :nth-child(2) {
+  animation: gm-breathe-big 5.1s var(--gm-ease) infinite -2.6s;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-twin g > :nth-child(9) {
+  animation: gm-fade-deep 4.6s var(--gm-ease) infinite;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-twin g > :nth-child(10) {
+  animation: gm-fade-deep 4.6s var(--gm-ease) infinite -2.3s;
+}
+
+/* venn: the four lobe rings turn together as one slow wheel about the glyph centre; the small centre ring breathes */
+.tp-l2-sym.tp-gm.tp-l2-sym-venn g > :nth-child(-n + 4) {
+  animation: gm-turn 60s linear infinite;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-venn g > :nth-child(5) {
+  animation: gm-breathe-scale 5s var(--gm-ease) infinite;
+}
+
+/* gate: nothing turns; top spark twinkles, floor lines shimmer one after another */
+.tp-l2-sym.tp-gm.tp-l2-sym-gate g > :nth-child(1) {
+  animation: gm-twinkle 4s var(--gm-ease) infinite;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-gate g > :nth-child(11) {
+  animation: gm-shimmer 4.6s var(--gm-ease) infinite;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-gate g > :nth-child(12) {
+  animation: gm-shimmer 4.6s var(--gm-ease) infinite -1.5s;
+}
+.tp-l2-sym.tp-gm.tp-l2-sym-gate g > :nth-child(13) {
+  animation: gm-shimmer 4.6s var(--gm-ease) infinite -3s;
+}
+
+@keyframes gm-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes gm-sway {
+  from {
+    transform: rotate(-10deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+@keyframes gm-breathe-scale {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.86);
+    opacity: 0.6;
+  }
+}
+@keyframes gm-breathe-big {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.9);
+    opacity: 0.75;
+  }
+}
+@keyframes gm-halo-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.07);
+    opacity: 0.3;
+  }
+}
+@keyframes gm-fade-deep {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+@keyframes gm-shimmer {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+@keyframes gm-chase {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes gm-twinkle {
+  0%,
+  40%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  70% {
+    opacity: 0.15;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes gm-dot-flash {
+  0%,
+  42%,
+  58%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  46%,
+  54% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes gm-spark-flash {
+  0%,
+  42%,
+  58%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  47%,
+  53% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* running only while the glyph is on screen; steady while the card's picture edit is open (dragging the glyph) */
+.tp-l2-sym.tp-gm:not(.tp-gm-view) g > *,
+.tp-l2-editing > .tp-l2-sym.tp-gm g > * {
+  animation-play-state: paused !important;
+}
+
+/* none under reduced motion: the system setting, or Obsidian's own (the root is marked tp-l2-still) */
+/* (the system setting's stop is not !important: .tp-gm written six times beats every animation rule of a glyph, the deepest of
+   them five classes. The pause above and the still stop below stay !important: the still stop must keep winning over the
+   pause by order, so a still glyph's play state stays running as it was, and the pause must keep beating the less-motion
+   stops' !important animation shorthand, which resets the play state to running) */
+@media (prefers-reduced-motion: reduce) {
+  .tp-l2-sym.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm g > * {
+    animation: none;
+  }
+}
+.tp-l2-still .tp-l2-sym.tp-gm g > * {
+  animation: none !important;
+}

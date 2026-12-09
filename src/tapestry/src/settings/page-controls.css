@@ -1,0 +1,140 @@
+/* The plain controls of a settings page (page-controls.ts), as the approved mock: one hint line, numbered steps, rows
+   in a box, fields 36 px tall, buttons 44 px tall with at most one solid. Palette variables only. No motion. */
+
+.tp-pg-hint {
+  margin: -8px 4px 16px;
+  color: var(--tp-muted);
+  font-size: 12px;
+}
+.tp-pg-steps {
+  margin: 0 0 20px;
+  padding-left: 22px;
+}
+.tp-pg-steps li {
+  margin: 8px 0;
+}
+.tp-pg-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 24px;
+  border-top: 1px solid color-mix(in srgb, var(--tp-text) 12%, var(--tp-panel));
+}
+.tp-pg-box > .tp-pg-line:first-child {
+  border-top: 0;
+}
+.tp-set .tp-pg-line input.tp-pg-field,
+.tp-set .tp-pg-line select.tp-pg-field {
+  flex: 1;
+  min-width: 0;
+  /* looks 36 px tall, takes touches 44 px tall: clear 4 px bands above and below, the 1 px edge drawn on the inner box */
+  height: 44px;
+  margin-block: -4px;
+  padding: 0 15px;
+  border: solid transparent;
+  border-width: 4px 0;
+  border-radius: 18px / 22px;
+  background: color-mix(in srgb, var(--tp-text) 8%, var(--tp-panel));
+  background-clip: padding-box;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tp-text) 12%, var(--tp-panel));
+  color: var(--tp-text);
+  font: inherit;
+}
+/* focused, a field shows a 2 px ring in the text colour, inside its drawn edge */
+.tp-set .tp-pg-line input.tp-pg-field:focus-visible,
+.tp-set .tp-pg-line select.tp-pg-field:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--tp-text);
+}
+/* buttons are never stacked (user, 2026-11-23): the ones that belong together sit side by side in this one line, under
+   the row they belong to, at the right; a lone button sits at the right end */
+.tp-pg-btns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.tp-set button.tp-pg-btn {
+  height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--tp-muted);
+  border-radius: 22px;
+  background: none;
+  box-shadow: none;
+  color: var(--tp-text);
+  font: inherit;
+}
+.tp-set button.tp-pg-btn.is-solid {
+  border-color: var(--tp-accent);
+  background: var(--tp-accent);
+  color: var(--tp-on-accent);
+}
+.tp-set button.tp-pg-btn:hover {
+  box-shadow: none;
+}
+.tp-set button.tp-pg-btn.is-solid:hover {
+  background: var(--tp-accent);
+}
+.tp-set button.tp-pg-btn:not(.is-solid):hover {
+  background: none;
+}
+
+/* a choice list shows that it opens: a small chevron drawn in the muted palette colour */
+.tp-set .tp-pg-line select.tp-pg-field {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 37px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--tp-muted) 50%),
+    linear-gradient(135deg, var(--tp-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 21px) 50%,
+    calc(100% - 15px) 50%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+
+/* the label keeps its own width and the field takes all the free width of the row, as the mock; a row with a switch
+   instead of a field keeps the switch at the right */
+.tp-pg-line > .tp-pg-name {
+  flex: 0 0 auto;
+}
+.tp-pg-line > button {
+  margin-left: auto;
+}
+
+/* a row with a switch: the name may wrap, the switch keeps its size (a long name once pushed it off a phone) */
+.tp-pg-line.tp-pg-has-switch > .tp-pg-name {
+  flex: 1 1 0;
+}
+.tp-pg-line > .tp-set-switch {
+  flex: none;
+}
+
+/* a narrow pane (a phone): a row with a field puts its label above the field and the field takes the full width;
+   a row with a switch keeps its name and switch side by side */
+@container tpset (max-width: 620px) {
+  .tp-pg-line.tp-pg-has-field {
+    flex-wrap: wrap;
+    align-items: stretch;
+    row-gap: 6px;
+  }
+  .tp-pg-line.tp-pg-has-field > .tp-pg-name {
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+  .tp-set .tp-pg-line input.tp-pg-field,
+  .tp-set .tp-pg-line select.tp-pg-field {
+    flex: 1 1 0;
+  }
+  .tp-pg-line:not(.tp-pg-has-field) > .tp-pg-name {
+    flex: 1 1 55%;
+    min-width: 0;
+  }
+}
+
+/* a box whose names share one column, so every field starts at the same edge (law 15): the Tags page */
+.tp-pg-box.tp-pg-aligned > .tp-pg-line > .tp-pg-name {
+  flex: 0 0 9.5em;
+}

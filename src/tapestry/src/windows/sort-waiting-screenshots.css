@@ -1,0 +1,346 @@
+/* "Sort old screenshots" (fix 7.3), row layout B, from the approved mock design-pack/intake/sort-old-screenshots.html.
+   Written with tp- ; the build renames it to lp-. The window is an Obsidian modal that wears .tp-home.tp-look (and
+   .tp-l2-light) so the user's palette variables reach it; colours are those variables only. Flat and calm: no shadow,
+   no hover effect, no motion. Phone: sides 28, cards 28 apart, every pill 44 tall. */
+
+.modal.tp-sort-batch-modal {
+  width: min(980px, 94vw);
+  max-width: none;
+  height: min(720px, 90vh);
+  padding: 0;
+  background: var(--tp-l2-ground);
+  color: var(--tp-l2-ink);
+  font-family: var(--tp-f-look-body);
+}
+.tp-sort-batch-modal .modal-title {
+  display: none;
+}
+.tp-sort-batch-modal .modal-content {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+.tp-sort-batch-modal .tp-batch {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--tp-l2-ground);
+  color: var(--tp-l2-ink);
+}
+.tp-sort-batch-modal .tp-batch-head {
+  padding: 28px 32px 12px;
+}
+.tp-sort-batch-modal .tp-batch-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 400 24px/1.2 var(--tp-f-look-display);
+  color: var(--tp-l2-ochre);
+} /* the window's name is Home's row label: Cinzel 24 ochre with its 1 px line */
+.tp-sort-batch-modal .tp-batch-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--tp-l2-edge);
+}
+.tp-sort-batch-modal .tp-batch-sub {
+  margin-top: 4px;
+  min-height: 20px;
+  font: 400 15px/1.45 var(--tp-f-look-body);
+  color: var(--tp-l2-mute);
+}
+.tp-sort-batch-modal .tp-batch-rows {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  gap: 20px;
+  padding: 4px 32px 24px;
+  scrollbar-width: thin;
+}
+.tp-sort-batch-modal .tp-batch-done {
+  grid-column: 1 / -1;
+  padding: 28px 0;
+  font: 400 15px/1.5 var(--tp-f-look-body);
+  color: var(--tp-l2-mute);
+}
+.tp-sort-batch-modal .tp-batch-foot {
+  display: flex;
+  gap: 8px;
+  padding: 20px 32px;
+  border-top: 1px solid var(--tp-l2-edge);
+  background: var(--tp-l2-ground);
+}
+
+/* the card (layout B) */
+.tp-sort-batch-modal .tp-batch-row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 32px;
+  border-radius: 28px;
+  background: var(--tp-l2-s2);
+}
+.tp-sort-batch-modal .tp-batch-label {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: var(--tp-l2-ochre);
+  color: var(--tp-l2-sink);
+  font: 500 12px/1 var(--tp-f-look-body);
+} /* Home's label pill: ochre, 24 px, no number; a card set to Trash / Let go wears it */
+.tp-sort-batch-modal .tp-batch-line {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 44px;
+  font: 400 15px/1.45 var(--tp-f-look-body);
+}
+.tp-sort-batch-modal .tp-batch-line.is-skip {
+  color: var(--tp-l2-mute);
+}
+.tp-sort-batch-modal .tp-batch-line.is-out {
+  color: var(--tp-l2-mute);
+  text-decoration: line-through;
+}
+.tp-sort-batch-modal .tp-batch-hint {
+  font: 400 12px/1.4 var(--tp-f-look-body);
+  color: var(--tp-l2-mute);
+}
+.tp-sort-batch-modal .tp-batch-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.tp-sort-batch-modal button.tp-batch-kind,
+.tp-sort-batch-modal button.tp-batch-topic {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 12px;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  font: 500 12px/1 var(--tp-f-look-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tp-sort-batch-modal button.tp-batch-kind {
+  color: var(--tp-l2-ink);
+}
+.tp-sort-batch-modal button.tp-batch-topic {
+  color: var(--tp-l2-mute);
+}
+.tp-sort-batch-modal .tp-batch-kind::after,
+.tp-sort-batch-modal .tp-batch-topic::after {
+  content: '';
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: -10px;
+  bottom: -10px;
+} /* the 44 pt tap area around the 24 px pill */
+.tp-sort-batch-modal .tp-batch-acts {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.tp-sort-batch-modal button.tp-batch-act {
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid currentColor;
+  border-radius: 22px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--tp-l2-ink);
+  font: 400 15px/1 var(--tp-f-look-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tp-sort-batch-modal button.tp-batch-act.is-on {
+  background: var(--tp-l2-ochre);
+  border-color: var(--tp-l2-ochre);
+  color: var(--tp-l2-sink);
+  font-weight: 500;
+} /* the chosen answer is the one solid button of the card */
+/* light mode: the chosen answer and File these are a dark outline (ink border and words, clear inside); hover tints */
+.tp-sort-batch-modal.tp-l2-light button.tp-batch-act.is-on,
+.tp-sort-batch-modal.tp-l2-light button.tp-batch-btn.tp-batch-file {
+  background: transparent;
+  border: 1.5px solid var(--tp-l2-ink);
+  color: var(--tp-l2-ink);
+}
+.tp-sort-batch-modal.tp-l2-light button.tp-batch-act.is-on:is(:hover, :active),
+.tp-sort-batch-modal.tp-l2-light button.tp-batch-btn.tp-batch-file:is(:hover, :active) {
+  background: color-mix(in srgb, var(--tp-l2-ink) 8%, transparent);
+}
+.tp-sort-batch-modal button.tp-batch-act.is-off {
+  border-color: var(--tp-l2-mute);
+  color: var(--tp-l2-mute);
+  border-style: dashed;
+  cursor: not-allowed;
+} /* the build's "out" edge (.tp-shot-line.is-out): a dashed border */
+
+/* the foot: the standard card buttons; File these is the only solid one */
+.tp-sort-batch-modal button.tp-batch-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid currentColor;
+  border-radius: 22px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--tp-l2-ink);
+  font: 400 15px/1 var(--tp-f-look-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tp-sort-batch-modal button.tp-batch-btn.tp-batch-file {
+  background: var(--tp-l2-ochre);
+  border-color: var(--tp-l2-ochre);
+  color: var(--tp-l2-sink);
+  font-weight: 500;
+}
+
+/* the kind and topic lists: the build's "..." list look (210 px, 48 px rows, an ochre dot), opened under their chip */
+.tp-sort-batch-modal .tp-batch-menu {
+  position: absolute;
+  z-index: 4;
+  width: 210px;
+  overflow: hidden;
+  border: 1px solid var(--tp-l2-cream-dim);
+  border-radius: 16px;
+  background: var(--tp-l2-s2);
+  color: var(--tp-l2-ink);
+}
+.tp-sort-batch-modal .tp-batch-menu.tp-batch-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 300px;
+}
+.tp-sort-batch-modal button.tp-batch-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: flex-start;
+  width: 100%;
+  height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-bottom: 1px solid var(--tp-l2-edge);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: 400 15px/1 var(--tp-f-look-body);
+  text-align: left;
+  cursor: pointer;
+}
+.tp-sort-batch-modal button.tp-batch-item::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tp-l2-ochre);
+}
+
+/* the phone sheet: the phone type sizes, 44 pt tap targets, sides 28, one column, cards 28 apart; the foot stays at the bottom */
+body.is-phone .modal.tp-sort-batch-modal {
+  width: 100vw;
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+}
+body.is-phone .tp-sort-batch-modal .tp-batch-head {
+  padding: 12px 28px 8px;
+}
+body.is-phone .tp-sort-batch-modal .tp-batch-title {
+  font-size: 24px;
+}
+body.is-phone .tp-sort-batch-modal .tp-batch-sub {
+  font-size: 12px;
+}
+body.is-phone .tp-sort-batch-modal .tp-batch-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 12px 28px 28px;
+}
+body.is-phone .tp-sort-batch-modal .tp-batch-row {
+  padding: 24px 28px;
+}
+body.is-phone .tp-sort-batch-modal .tp-batch-chips {
+  min-height: 44px;
+}
+body.is-phone .tp-sort-batch-modal .tp-batch-acts {
+  width: 100%;
+}
+body.is-phone .tp-sort-batch-modal button.tp-batch-act {
+  flex: 1;
+  padding: 0 8px;
+}
+body.is-phone .tp-sort-batch-modal .tp-batch-foot {
+  padding: 16px 28px 20px;
+}
+body.is-phone .tp-sort-batch-modal button.tp-batch-btn {
+  flex: 1;
+  justify-content: center;
+}
+
+/* the review window's Title / Name field and People chips on a row (the approved mock's row state); the field's own
+   class names are tp-shot-* (the build renames them to lp-shot-*) */
+.tp-sort-batch-modal .tp-shot-namerow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tp-sort-batch-modal .tp-shot-name {
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--tp-l2-edge);
+  border-radius: 8px;
+  background: var(--tp-l2-ground);
+  color: var(--tp-l2-ink);
+  font: 400 15px/1 var(--tp-f-look-body);
+}
+.tp-sort-batch-modal .tp-shot-name-hint {
+  font: 400 12px/1.4 var(--tp-f-look-body);
+  color: var(--tp-l2-mute);
+}
+.tp-sort-batch-modal .tp-shot-person {
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--tp-l2-edge);
+  border-radius: 18px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--tp-l2-mute);
+  font: 400 15px/1 var(--tp-f-look-body);
+  white-space: nowrap;
+}
+.tp-sort-batch-modal .tp-shot-person.is-selected {
+  color: var(--tp-l2-ink);
+  border-color: var(--tp-l2-ink);
+  background: var(--tp-l2-s3);
+}
+body.is-phone .tp-sort-batch-modal .tp-shot-name,
+body.is-phone .tp-sort-batch-modal .tp-shot-person {
+  height: 44px;
+}
+body.is-phone .tp-sort-batch-modal .tp-shot-person {
+  border-radius: 22px;
+}

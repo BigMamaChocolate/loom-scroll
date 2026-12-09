@@ -1,0 +1,56 @@
+/* Desktop Home: the back-to-top button (home-desktop-top-button.ts). Written with tp- ; the build renames it. The phone's button
+   (home-hero-phone.css, .tp-ph-up): round 48 px, the s3 surface with a 1 px edge, the drawn arrow in the brand ochre, out of sight (scale 0) until the pinned
+   pill shows, then it pops in with the same spring. The dock is a child of the Home root after the page, as wide as the pane and 0 high;
+   it sticks 20 px above the foot of the scroll area, and the button hangs off it 20 px from the right edge. The dock is 10 px high with
+   a -10 px bottom margin, so at the end of the page it rests 20 px above the foot too and adds nothing to the page's height. It stands
+   above the cards (z 25, below the pinned pill's 30). Palette variables only. Not on the phone (which draws its own). */
+
+body .tp-home .tp-dk-topdock {
+  --tp-dk-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  position: sticky;
+  bottom: 20px;
+  z-index: 25;
+  height: 10px;
+  margin-bottom: -10px;
+  pointer-events: none;
+}
+body .tp-home.tp-ph-on .tp-dk-topdock {
+  display: none;
+}
+body .tp-home .tp-dk-topdock button.tp-dk-up {
+  position: absolute;
+  right: 20px;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--tp-l2-s3);
+  border: 1px solid var(--tp-l2-edge);
+  box-shadow: none;
+  color: var(--tp-l2-ochre); /* (the drawn arrow strokes with currentColor: home-top-arrow-icon.ts) */
+  pointer-events: none;
+  transform: rotate(-90deg) scale(0);
+}
+body .tp-home .tp-dk-topdock button.tp-dk-up:hover {
+  filter: none;
+}
+body .tp-home .tp-dk-topdock.is-pinned button.tp-dk-up {
+  pointer-events: auto;
+  transform: none;
+  transition: transform 0.45s var(--tp-dk-spring) 0.12s;
+}
+
+/* reduced motion: no pop (it is shown and hidden at once) */
+body .tp-home.tp-l2-still .tp-dk-topdock.is-pinned button.tp-dk-up {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  body .tp-home .tp-dk-topdock.is-pinned button.tp-dk-up {
+    transition: none;
+  }
+}

@@ -1,0 +1,187 @@
+/* The Behind the scenes pages (engine-*-page.ts): the engine board of What is happening and the knobs of Tuning wear
+   the chosen palette, as the mock: related things share a 28 px panel, labels in Cinzel, buttons 44 px with the one
+   solid button in the accent, nothing that moves and no hover change. Palette variables only: the engine's error
+   text and its state dot use the palette's own tones, not Obsidian's red, green and yellow. */
+
+.tp-set {
+  --text-error: var(--tp-accent);
+  --text-warning: var(--tp-muted);
+  --color-green: var(--tp-teal);
+  --color-yellow: var(--tp-second);
+  --color-red: var(--tp-accent);
+}
+.tp-set .tp-en-error,
+.tp-set .tp-en-line-error {
+  color: var(--tp-accent);
+}
+
+/* ---- What is happening: the board ---- */
+.tp-set .tp-pg-board.tp-en-dash {
+  padding: 0;
+  font-size: 15px;
+  color: var(--tp-text);
+}
+.tp-pg-board .tp-en-head,
+.tp-pg-board .tp-en-section {
+  margin: 0 0 20px;
+  padding: 14px 24px;
+  border-radius: 28px;
+  background: var(--tp-panel);
+}
+.tp-pg-board .tp-en-head {
+  align-items: center;
+}
+.tp-pg-board .tp-en-row {
+  margin: 0 0 20px;
+}
+.tp-pg-board .tp-en-section .tp-en-row {
+  margin: 10px 0 0;
+}
+.tp-pg-board .tp-en-dash h4,
+.tp-pg-board h4 {
+  margin: 0 0 8px;
+  color: var(--tp-stone);
+  font:
+    700 15px/1.2 'Look Cinzel',
+    Georgia,
+    serif;
+  letter-spacing: 1px;
+}
+.tp-pg-board .tp-en-hint {
+  color: var(--tp-muted);
+  font-size: 12px;
+}
+.tp-pg-board .tp-en-feed {
+  border: 0;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--tp-text) 8%, var(--tp-panel));
+  color: var(--tp-text);
+}
+.tp-pg-board .tp-en-time {
+  color: var(--tp-dim);
+}
+.tp-pg-board .tp-en-more > summary {
+  color: var(--tp-muted);
+}
+
+/* ---- Tuning: the knobs ---- */
+.tp-set .tp-pg-tuning.tp-en-tuning {
+  margin-bottom: 20px;
+  padding: 8px 24px;
+  border-radius: 28px;
+  background: var(--tp-panel);
+  color: var(--tp-text);
+}
+
+/* Obsidian draws a second value beside each slider (the engine's own value text is the one kept); the slider wears
+   the palette's teal, not Obsidian's purple */
+.tp-set .tp-pg-tuning .slider-value {
+  display: none;
+}
+.tp-set .tp-pg-tuning {
+  --color-accent: var(--tp-teal);
+  --color-accent-1: var(--tp-teal);
+  --slider-progress-color: var(--tp-teal);
+}
+.tp-set .tp-pg-tuning input[type='range'],
+.tp-set .tp-pg-tuning .slider {
+  --color-accent: var(--tp-teal);
+  --interactive-accent: var(--tp-teal);
+  --slider-progress-color: var(--tp-teal);
+  accent-color: var(--tp-teal);
+}
+
+/* ---- buttons on both: 44 px, outline, the first call-to-action solid ---- */
+.tp-set .tp-pg-board button,
+.tp-set .tp-pg-tuning button {
+  height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--tp-muted);
+  border-radius: 22px;
+  background: none;
+  box-shadow: none;
+  color: var(--tp-text);
+  font: inherit;
+}
+.tp-set .tp-pg-board button.mod-cta,
+.tp-set .tp-pg-tuning button.mod-cta {
+  border-color: var(--tp-accent);
+  background: var(--tp-accent);
+  color: var(--tp-on-accent);
+}
+.tp-set .tp-pg-board button:hover,
+.tp-set .tp-pg-tuning button:hover {
+  box-shadow: none;
+  background: none;
+}
+.tp-set .tp-pg-board button.mod-cta:hover,
+.tp-set .tp-pg-tuning button.mod-cta:hover {
+  background: var(--tp-accent);
+}
+
+/* a tap row (the maintenance jobs: page-controls.ts drawTapRows) is a plain row of the Folders / Tuning look, not one of
+   the board's pill buttons */
+.tp-set .tp-pg-board button.tp-pg-row,
+.tp-set .tp-pg-board button.tp-pg-row:hover {
+  height: auto;
+  min-height: 56px;
+  padding: 8px 24px;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--tp-text) 12%, var(--tp-panel));
+  border-radius: 0;
+  background: none;
+}
+.tp-set .tp-pg-board .tp-pg-box > button.tp-pg-row:first-child {
+  border-top: 0;
+}
+
+/* the filled part of a slider's track is the palette's teal (Obsidian fills it with its own accent) */
+.tp-set .tp-pg-tuning input[type='range']::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    var(--tp-teal) calc(var(--slider-fill-ratio, 0.5) * 100%),
+    color-mix(in srgb, var(--tp-text) 20%, var(--tp-panel)) calc(var(--slider-fill-ratio, 0.5) * 100%)
+  );
+}
+
+/* ---- the knobs as flat rows (no card inside the panel), readable in light as well as dark ---- */
+.tp-set .tp-pg-tuning .setting-item {
+  padding: 14px 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--tp-text) 12%, var(--tp-panel));
+  background: none;
+  color: var(--tp-text);
+}
+.tp-set .tp-pg-tuning .setting-item:first-of-type {
+  border-top: 0;
+}
+.tp-set .tp-pg-tuning .setting-item-description {
+  color: var(--tp-muted);
+}
+.tp-set .tp-pg-tuning select.dropdown {
+  height: 36px;
+  border: 1px solid color-mix(in srgb, var(--tp-text) 12%, var(--tp-panel));
+  border-radius: 18px;
+  background-color: color-mix(in srgb, var(--tp-text) 8%, var(--tp-panel));
+  box-shadow: none;
+  color: var(--tp-text);
+}
+
+/* ---- the error line reads in the text colour (the accent is too faint on some panels); the dot keeps the accent ---- */
+.tp-set .tp-pg-board .tp-en-error,
+.tp-set .tp-pg-board .tp-en-line-error {
+  color: var(--tp-text);
+}
+
+/* ---- one solid button a page: Start the engine is an outline beside Search with the engine ---- */
+.tp-set .tp-pg-board .tp-en-head button.mod-cta {
+  border-color: var(--tp-muted);
+  background: none;
+  color: var(--tp-text);
+}
+.tp-set .tp-pg-board .tp-en-head button.mod-cta:hover {
+  background: none;
+}
+.tp-set .tp-pg-tuning .setting-item-name {
+  color: var(--tp-text);
+}

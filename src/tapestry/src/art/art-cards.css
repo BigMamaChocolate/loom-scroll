@@ -1,0 +1,143 @@
+/* ---------- pictures (step 3b): a picture card is the image, plus an edge strip (a vertical label and the card number). No body, no buttons. ---------- */
+.tp-card.tp-pic {
+  padding: 0;
+  flex-direction: row;
+  min-height: 220px;
+  cursor: pointer;
+  background: var(--tp-t-coral);
+  color: var(--tp-t-on-coral);
+  --tp-pic-tone: var(--tp-t-coral);
+}
+.tp-card.tp-pic-teal {
+  background: var(--tp-t-teal);
+  color: var(--tp-t-on-teal);
+  --tp-pic-tone: var(--tp-t-teal);
+}
+.tp-card.tp-pic-shell {
+  background: var(--tp-t-shell);
+  color: var(--tp-t-on-shell);
+  --tp-pic-tone: var(--tp-t-shell);
+}
+.tp-card.tp-pic-stone {
+  background: var(--tp-t-stone);
+  color: var(--tp-t-on-stone);
+  --tp-pic-tone: var(--tp-t-stone);
+}
+.tp-card.tp-pic > * {
+  align-self: stretch;
+} /* (a round or arched slot centres its children: the picture must still fill it) */
+.tp-pic-frame {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.tp-pic-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: saturate(0.7);
+}
+.tp-pic-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--tp-pic-tone);
+  mix-blend-mode: multiply;
+  opacity: 0.35;
+  pointer-events: none;
+} /* the tone wash: the picture sits in the palette */
+/* a picture carries no label; the only thing that may sit on one is this quote-style overlay (bottom scrim, italic serif line, kept inside the curve) */
+.tp-pic-quote {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  padding: 72px 32px 32px;
+  background: linear-gradient(to top, rgba(20, 19, 18, 0.86), rgba(20, 19, 18, 0.5) 55%, rgba(20, 19, 18, 0));
+  color: #f4efe8;
+  pointer-events: none;
+} /* a fixed light ink: the scrim is dark in both themes */
+.tp-pic-quote q {
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.2;
+  quotes: '\201C' '\201D';
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.tp-pic-quote span {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: rgba(244, 239, 232, 0.72);
+}
+
+/* (a stadium's ends curve like a circle's foot, so the quote stays inside the chord, but it reads from the left as in the mock) */
+
+.tp-pic-img {
+  transition: transform 160ms ease-out;
+}
+
+.tp-pic:focus-visible {
+  outline: 2px solid var(--tp-accent);
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-pic-img {
+    transition: none;
+  }
+}
+
+/* settings > Your feed: one chip per card type that may show a picture */
+
+/* ---------- a word card (step 3b): one big word in the italic serif inside a frilled ring, its meaning beside it ---------- */
+.tp-word-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+  position: relative;
+}
+.tp-word-frame {
+  position: relative;
+  flex: none;
+  margin: 10px 12px 10px 10px;
+  padding: 8px 22px 10px;
+  font-size: 44px;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.tp-word-t {
+  position: relative;
+}
+.tp-word-ring {
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 16px);
+  pointer-events: none;
+  opacity: 0.75;
+}
+.tp-word-ring svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.tp-word-ring svg * {
+  vector-effect: non-scaling-stroke;
+}
+.tp-card .tp-word-mean {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-top: 0;
+}

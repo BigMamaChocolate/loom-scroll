@@ -1,0 +1,391 @@
+/* home-look: phone extras */
+
+/* the sign-of-life line (no review card waiting): in the card's seat, no background; a dot (never a number) and one quiet
+   line, one more line for each reason something is stuck (approved mock, .life in intake-review.css) */
+.tp-home.tp-look .tp-l2-part.tp-l2-life,
+.tp-home .tp-ph-feed .tp-l2-part.tp-l2-life {
+  background: none;
+  border: 0;
+  padding: 0;
+  border-radius: 0 !important; /* (the seat's corners are an inline style from home-look-rows.ts) */
+  overflow: visible;
+  justify-content: flex-start;
+}
+.tp-home .tp-life-line {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  background: none;
+}
+/* (the Look layer lays a card's inline padding on whatever fills a seat; the line has none, as the mock draws it) */
+body .tp-home.tp-look .tp-l2-part.tp-l2-life > .tp-life-line.tp-l2-card {
+  padding: 0 !important; /* (the padding is an inline style from home-look-rows.ts) */
+  /* (a card's rounded corners would clip the dot at the left edge) */
+  border-radius: 0;
+  overflow: visible;
+}
+/* (the phone's post heading and the seat's art button are for cards; the line is only the line) */
+body .tp-home.tp-look .tp-l2-part.tp-l2-life.tp-l2-life .tp-life-line > .tp-ph-post-head,
+.tp-home .tp-l2-part.tp-l2-life > .tp-l2-artbtn {
+  display: none;
+}
+.tp-home .tp-life-line .tp-life {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font: var(--tp-type-phone-detail-weight) var(--tp-type-phone-detail-size)/var(--tp-type-phone-detail-line)
+    var(--tp-f-look-body);
+  color: var(--tp-l2-mute);
+}
+.tp-home .tp-life-line .tp-life i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tp-l2-ochre);
+}
+.tp-home .tp-life-line .tp-life.is-stuck {
+  font-weight: var(--tp-type-phone-detail-weight);
+  color: var(--tp-l2-ink);
+}
+.tp-home.tp-ph-on .tp-life-line .tp-life {
+  position: relative;
+  min-height: 36px;
+}
+/* the line keeps its 36 px look; a clear area above and below makes it a 44 px target */
+.tp-home.tp-ph-on .tp-life-line .tp-life::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+/* the screenshot card (Look back's slot): label, title above the thumbnail (64 x 84), lines beside it; Keep, Trim
+   lines, "..." */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-card.is-shot.tp-ph-shot {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  padding: 32px 32px 30px;
+  border-radius: 28px;
+  box-shadow: none;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-shot .tp-card-title {
+  font: var(--tp-type-phone-title-weight) var(--tp-type-phone-title-size)/var(--tp-type-phone-title-line)
+    var(--tp-f-look-body);
+  margin: 14px 0 0;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-shot .tp-ph-shot-row {
+  display: flex;
+  gap: 14px;
+  margin-top: 12px;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-shot .tp-shot-thumb {
+  flex: none;
+  width: 64px;
+  height: 84px;
+  max-height: none;
+  margin: 0;
+  border-radius: 10px;
+  object-fit: cover;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-shot .tp-shot-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 0;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-shot .tp-card-text {
+  margin: 0;
+  font: var(--tp-type-phone-body-weight) var(--tp-type-phone-body-size)/var(--tp-type-phone-body-line)
+    var(--tp-f-look-body);
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-shot .tp-actions {
+  margin-top: 16px;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-shot .tp-actions .tp-ph-shot-more {
+  margin-left: auto;
+}
+/* Trim lines: 44 px rows, tap to mark */
+body .tp-home.tp-ph-on .tp-page .tp-ph-shot .tp-shot-line {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--tp-on-picture-dim) 25%, transparent);
+  border-radius: 0;
+  font: var(--tp-type-shot-line-weight) var(--tp-type-shot-line-size)/var(--tp-type-shot-line-line)
+    var(--tp-f-look-body);
+}
+body .tp-home.tp-ph-on .tp-page .tp-ph-shot .tp-shot-line.is-out {
+  border-style: solid;
+}
+/* (the "..." list of the phone, shot card included: home-phone-card.css) */
+
+/* every card is a plain 28 px rectangle: the desktop arch (a thin note) is built as a shape but on no phone card yet,
+   and line art over plain cards covered their words; the circles keep their own picture */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-card.tp-shape-arch {
+  min-height: 0;
+  padding: 32px 32px 30px;
+  border-radius: 28px;
+  align-items: stretch;
+  text-align: left;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-card.tp-shape-arch .tp-card-title {
+  font-size: var(--tp-type-phone-title-size);
+}
+/* the thin note's centred words and bottom-pinned button are the arch's: on the phone they flow like any card */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-card[data-l2='thin'] {
+  align-items: stretch;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 32px 32px 30px;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-card[data-l2='thin'] .tp-card-head {
+  align-self: flex-start;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-card[data-l2='thin'] .tp-push {
+  position: static;
+  margin-top: 16px;
+  justify-content: flex-start;
+}
+/* buttons and the Best guess card read from the left like the rest */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-card[data-l2='guess'] {
+  align-items: stretch;
+  text-align: left;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part:not(.tp-ph-circle) .tp-l2-card .tp-push,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part:not(.tp-ph-circle) .tp-l2-card[data-l2='guess'] .tp-push {
+  padding-left: 0;
+  justify-content: flex-start;
+}
+/* a phone card shows its glyph in the card's own text colour (the part's colour: cream on the dark tones, the on-colours
+   of the red and beige fills, ink on the outline), so it reads on every fill */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part:not(.tp-l2-arted) > .tp-l2-sym:not(.tp-l2-frame) {
+  color: inherit;
+}
+/* a media card whose picture or player shows has no glyph (a pictureless one keeps its glyph) */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.tp-ph-shows-pic > .tp-l2-sym {
+  display: none;
+}
+/* a phone card whose picture shows has no line art over it (a card without a picture shows its glyph, centred above its
+   words: home-glyph-clear.ts) */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.tp-l2-arted:not(.tp-l2-art-off):not(.tp-ph-circle) > .tp-l2-sym {
+  display: none;
+}
+
+/* the fixed word (the word card): Cinzel, one line, sized for a phone column */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-card .tp-word-t,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-card[data-l2='panel'] .tp-word-t {
+  margin-top: 10px; /* (14 px as before: 4 px of it is the padding below) */
+  margin-bottom: -4px;
+  padding: 4px 0; /* (the clipping box is as tall as the line: letters keep their tops and tails) */
+  font-size: var(--tp-type-word-phone-size);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-card .tp-word-mean,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-l2-card[data-l2='panel'] .tp-word-mean {
+  margin-top: 10px;
+  max-width: none;
+}
+
+/* a card's own picture, place and glyph (home-card-art.ts): the ⚙ in the corner, then the edit layer over the card */
+.tp-home.tp-look .tp-l2-artbtn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* (a 44 px round target; the margin keeps the dots' centre where the old 28 px button's was) */
+  width: 44px;
+  height: 44px;
+  margin: -8px;
+  padding: 0;
+  border: 0;
+  /* (three drawn dots, no disc and no ring: user, 2026-11-08; the card's own ink, a soft shadow so it reads on a picture) */
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  color: var(--tp-l2-ink);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tp-l2-sink) 35%, transparent));
+  opacity: 0;
+  cursor: pointer;
+}
+/* (on a picture the ⋯ is cream, as the words on it are, with the same slight cream glow as the line art there) */
+.tp-home.tp-look .tp-l2-part.tp-l2-has-pic > .tp-l2-artbtn {
+  color: var(--tp-l2-cream);
+  filter: var(--tp-l2-line-glow);
+}
+/* on a phone the dots are quiet: no disc, no ring, the card's muted ink; the same 44 px round button (its centre stays
+   where the old 36 by 28 one's was) */
+body .tp-home.tp-look.tp-ph-on .tp-l2-artbtn {
+  margin: -8px -4px;
+  background: none;
+  box-shadow: none;
+  color: var(--tp-l2-mute);
+}
+/* (only a slot with a picture or a glyph has one; its spot comes from its shape: home-card-art-spot.ts) */
+.tp-home.tp-look .tp-l2-part:not(.tp-l2-artable) > .tp-l2-artbtn {
+  display: none;
+}
+.tp-home.tp-look .tp-l2-part.tp-l2-artable > .tp-l2-artbtn {
+  right: auto;
+}
+.tp-home.tp-look .tp-l2-part:hover > .tp-l2-artbtn,
+.tp-home.tp-look .tp-l2-artbtn:hover,
+.tp-home.tp-look .tp-l2-artbtn:focus-visible {
+  opacity: 1;
+}
+/* (the hero's ⚙ only while the pointer is on its picture: the clock disc on the landing, the picture window once
+   folded; anywhere else on the hero it stays hidden. It stays 0.8 s after the pointer leaves, so it can be reached;
+   no fade; the delay is set in its place rule below) */
+.tp-home.tp-look:not(.is-first) .tp-hero-pin > .tp-hero-win:hover ~ .tp-hero-artbtn {
+  opacity: 1;
+  transition: none;
+}
+/* the hero's ⚙ (on the hero, in its 1480 px board numbers): at the picture window's top right once the hero is folded,
+   in the open rust left of the clock on the landing (the window is hidden there). The hero's 1.2 s moves are not its.
+   Its own zoom undoes the hero's (below), so its place is the board number times the hero's zoom, in real px. */
+.tp-home.tp-look .tp-hero-pin > .tp-hero-artbtn {
+  left: calc(1464px * var(--tp-hero-zoom, 1) - 28px);
+  right: auto;
+  top: calc(104px * var(--tp-hero-zoom, 1));
+  z-index: 9;
+  transition: opacity 0s linear 0.8s;
+}
+/* (the hero is scaled to the page by --tp-hero-zoom; its ⚙ and edit bar keep their own size so they stay reachable) */
+.tp-home.tp-look .tp-hero-pin > .tp-hero-artbtn,
+.tp-home.tp-look .tp-hero-win .tp-l2-artbar {
+  zoom: calc(1 / var(--tp-hero-zoom, 1));
+}
+/* (none on the landing: it sat in the middle of the hero, user, 2026-11-07: "stop showing me this gear"; the picture
+   is still set from the folded hero's picture window) */
+.tp-home.tp-look.is-first .tp-hero-pin > .tp-hero-artbtn {
+  display: none;
+}
+.tp-home.tp-look .tp-hero-pin.tp-hero-editing > .tp-hero-artbtn {
+  display: none;
+}
+.tp-home.tp-look .tp-l2-editing > .tp-l2-artbtn {
+  display: none;
+}
+/* (while a card is edited its curved shape is lifted, over its neighbours, so the whole bar and picture can be reached;
+   the shape is an inline style from home-look-rows.ts, hence !important) */
+.tp-home.tp-look .tp-l2-editing {
+  clip-path: none !important;
+  overflow: visible;
+  z-index: 8;
+}
+/* (room to scroll the last card's bar clear of Obsidian's status bar) */
+.tp-home.tp-look.tp-art-editing .tp-page {
+  padding-bottom: 120px;
+}
+/* (a picture the user chose for this card shows in its own colours: no grey, no wash) */
+.tp-home.tp-look .tp-l2-own-art .tp-pic-img {
+  filter: none;
+}
+.tp-home.tp-look .tp-l2-own-art .tp-pic-frame::before,
+.tp-home.tp-look .tp-l2-own-art:not(.tp-l2-arted) .tp-pic-frame::after {
+  display: none;
+}
+.tp-home.tp-look .tp-l2-artedit {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  cursor: grab;
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: -2px;
+  touch-action: none;
+}
+.tp-home.tp-look .tp-l2-artedit.is-dragging {
+  cursor: grabbing;
+}
+/* (over the glyph a drag moves the glyph, not the picture) */
+.tp-home.tp-look .tp-l2-artedit.is-on-glyph {
+  cursor: move;
+}
+/* (centred and as wide as its controls, so on a small bubble it overhangs the card instead of stacking out of reach) */
+.tp-home.tp-look .tp-l2-artbar {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  width: max-content;
+  max-width: 340px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tp-fade) 82%, transparent);
+  cursor: default;
+}
+.tp-home.tp-look .tp-l2-artbar-btn,
+.tp-home.tp-look .tp-l2-artbar-glyph {
+  height: 26px;
+  padding: 0 10px;
+  font-size: var(--tp-type-art-bar-size);
+  box-shadow: none;
+}
+.tp-home.tp-look .tp-l2-artbar-zoom {
+  width: 26px;
+  padding: 0;
+}
+
+/* The Note field (home-card-note.ts): one 44 px line inside a card, above its buttons. Not new motion, not a new look:
+   the approved mock's field (design-pack/intake/mock.css .tp-ph-note-field) on the palette variables. */
+.tp-home.tp-look .tp-l2-card .tp-note-field {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin-top: 16px;
+  padding: 0 16px;
+  border: 1px solid var(--tp-l2-cream-dim);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--tp-l2-ink);
+  font: var(--tp-type-phone-control-weight) var(--tp-type-phone-control-size)/var(--tp-type-phone-control-line)
+    var(--tp-f-look-body);
+  box-sizing: border-box;
+}
+.tp-home.tp-look .tp-l2-card .tp-note-field::placeholder {
+  color: var(--tp-l2-mute);
+}
+.tp-home.tp-look .tp-l2-card .tp-note-field:focus {
+  outline: 0;
+  border-color: var(--tp-l2-ochre);
+}
+
+/* ---------- the empty Projects card on the narrow column: its chip starts where its line does ---------- */
+.tp-home.tp-look .tp-l2-narrow .tp-l2-card[data-l2^='cover'] > .tp-card-head[data-wh-l2-shift] {
+  padding-left: 0 !important;
+}
+
+/* a row button that cannot keep its clearances waits in the "..." list (home-look-clear.ts hideLookButtons) */
+body .tp-home.tp-look .tp-actions > button[data-wh-held] {
+  display: none;
+}
+
+/* a picture still loading (from the internet, or its small copy being made) holds its space as a flat block of the
+   palette; it is gone when the picture arrives (home-picture-wait.ts). No shimmer, fade, icon or motion. */
+.tp-home.tp-look img[data-pic-loading] {
+  background: color-mix(in srgb, var(--tp-l2-teal) 45%, var(--tp-l2-ground));
+  transition: none;
+}
+
+/* ---------- AI Off: a tag card that has no note ("Needs a #tag tag") is quiet words, on desktop and phone ---------- */
+.tp-home.tp-look .tp-l2-card.tp-l2-needs .tp-card-text {
+  opacity: 0.7; /* the card's own ink, quieter: readable on the stone card and on the dark one */
+}
+
+/* the phone's Person is a card like the rest: no gap (the desktop circle's 4 px gap put its "Sample" pill 4 px lower) */
+body .tp-home.tp-look.tp-ph-on .tp-l2-feed .tp-l2-card[data-l2='person'] {
+  gap: 0;
+}

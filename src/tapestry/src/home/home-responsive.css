@@ -1,0 +1,133 @@
+/* ---------- 900-1240 px: two zone columns, the smaller clock ---------- */
+@container tphome (max-width: 1239px) {
+  .tp-shape-pill {
+    padding: 40px 72px 34px;
+  }
+  .tp-card-quote {
+    font-size: 24px;
+  }
+}
+
+/* ---------- below 900 px: one column (board 3) ---------- */
+@container tphome (max-width: 899px) {
+  .tp-page {
+    padding: 16px 16px 24px;
+  } /* the container can't restyle itself: set it one level down */
+
+  .tp-zone {
+    padding: 32px;
+  }
+
+  .tp-lines {
+    margin-top: 12px;
+    gap: 6px;
+    font-size: 15px;
+    line-height: 21px;
+  }
+
+  .tp-card {
+    padding: 32px;
+    min-height: 0;
+  }
+  .tp-card-quote {
+    font-size: 24px;
+  }
+  .tp-pair {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .tp-shape-teal .tp-card-quote {
+    font-size: 24px;
+  }
+  .tp-shape-swept {
+    border-radius: 28px 28px 28px 120px;
+  }
+  .tp-shape-leaf {
+    border-radius: 28px 110px 28px 110px;
+  }
+  .tp-learn-art-wrap {
+    display: none;
+  } /* a narrow card is all text from edge to edge: no corner clear of the title, so no learn art (same rule as the wide quarter/plain slots) */
+  .tp-word-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .tp-word-frame {
+    margin-left: 0;
+  }
+  .tp-shape-leaf .tp-push {
+    padding-left: 0;
+  }
+  .tp-card.tp-shape-swept {
+    --tp-bite: 44px;
+    padding-bottom: calc(var(--tp-in, 32px) + var(--tp-bite));
+  } /* the lower-left curve's share (0.36 of its 120 px radius), counted like a bite (placeSets does the same in the wide layout): the buttons stay left and 20 px clear of it */
+  .tp-card.tp-shape-leaf {
+    --tp-bite: 40px;
+    padding-bottom: calc(var(--tp-in, 32px) + var(--tp-bite));
+  }
+  .tp-shape-arch {
+    min-height: 300px;
+    padding: 112px 32px 32px;
+    border-radius: 50% 50% 28px 28px / 152px 152px 28px 28px;
+    align-items: stretch;
+    text-align: left;
+  }
+  .tp-shape-arch .tp-actions {
+    justify-content: flex-start;
+  }
+  .tp-shape-arch .tp-card-title {
+    font-size: 24px;
+  }
+  .tp-shape-pill {
+    border-radius: 120px 120px 28px 28px;
+    padding: 76px 32px 32px;
+    min-height: 240px;
+  } /* a porthole like the wide layout's recap: its round top holds the text 20 px clear, the flat bottom keeps the one bottom inset */
+  .tp-card-text {
+    font-size: 15px;
+    line-height: 25px;
+  }
+  .tp-size-circle {
+    flex: none;
+    align-self: center;
+  }
+  .tp-shape-circle {
+    width: 300px;
+    height: 300px;
+    padding: 48px 40px 40px;
+  }
+  .tp-answer {
+    grid-template-columns: 1fr;
+  }
+  .tp-answer-main {
+    padding: 26px 28px;
+  }
+  .tp-answer-text {
+    font-size: 24px;
+  }
+}
+
+/* ---------- below 600 px (a side pane open on a laptop): a smaller clock, clear of the moon ---------- */
+@container tphome (max-width: 599px) {
+  .tp-shape-pill {
+    padding: 76px 32px 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* (not !important: each class written nine times puts it above every transition rule of these elements, the phone's
+     deepest seven classes; every !important transition of the page is also none) */
+  .tp-rest.tp-rest.tp-rest.tp-rest.tp-rest.tp-rest.tp-rest.tp-rest.tp-rest,
+  .tp-drop.tp-drop.tp-drop.tp-drop.tp-drop.tp-drop.tp-drop.tp-drop.tp-drop,
+  .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-page button {
+    transition: none;
+  }
+
+  .tp-home .tp-page .tp-card:hover,
+  .tp-home .tp-page .tp-zone:hover,
+  .tp-home .tp-page .tp-cover:hover {
+    transform: none;
+  }
+}

@@ -1,0 +1,29 @@
+/* The phone's picture parallax (home-phone-parallax.ts sets --tp-ph-par on the picture while the page scrolls): the picture of
+   a picture card or a Motif's media part is grown to 1.15 of its card (the card's own overflow hidden and rounded corners clip
+   it) and drifts up and down inside it. Only the picture moves, never the words or buttons. Under reduced motion it stays put,
+   still grown, centred. */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part :is(.tp-pic-img, img.tp-ph-media-pic) {
+  transition: none;
+  transform: translate3d(0, var(--tp-ph-par, 0px), 0) scale(1.15);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part :is(.tp-pic-img, img.tp-ph-media-pic) {
+    transform: none;
+    will-change: auto;
+  }
+}
+
+/* C1: a project cover sits in a row that scrolls sideways, inside the card's rounded clip. A picture promoted to its own
+   layer and moved again on every page scroll there flickers (the layer and the clip disagree for a frame), so the
+   cover's picture keeps the grown size (the look stays) but holds still: no will-change, no drift. */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part[data-cover] .tp-pic-img {
+  transform: scale(1.15);
+  will-change: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part[data-cover] .tp-pic-img {
+    transform: none;
+  }
+}

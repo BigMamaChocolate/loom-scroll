@@ -1,0 +1,23 @@
+/* The picture slot of the settings frame (picture-slot.ts): a small picture of what the page changes, one caption line
+   under it. Nothing in the frame can be clicked. Palette variables only. No motion. */
+
+.tp-pg-pic {
+  /* the page's palette, read here so a picture drawn inside it can use it whatever it sets for itself */
+  --tp-pg-ground: var(--tp-ground);
+  --tp-pg-panel: var(--tp-panel);
+  --tp-pg-text: var(--tp-text);
+  --tp-pg-muted: var(--tp-muted);
+  --tp-pg-teal: var(--tp-teal);
+  --tp-pg-accent: var(--tp-accent);
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--tp-text) 12%, var(--tp-panel));
+  border-radius: 28px;
+  background: var(--tp-ground);
+  color: var(--tp-text);
+  pointer-events: none;
+}
+.tp-pg-cap {
+  margin: 0 8px;
+  color: var(--tp-muted);
+  font-size: 12px;
+}

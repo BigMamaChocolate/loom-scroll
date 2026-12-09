@@ -1,0 +1,106 @@
+/* home-look: card buttons */
+
+/* ---------- buttons: pills 44 px, quiet ones underlined ---------- */
+.tp-home.tp-look .tp-l2-feed .tp-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  position: relative;
+}
+.tp-home.tp-look .tp-l2-feed .tp-push {
+  margin-top: auto;
+  padding-top: 12px;
+}
+/* a roomy desktop card that took the phone card's look (home-look-foot-words.ts: Next event, Best guess, Now, Word and a
+   liked video's card in a tall slot): its glyph is drawn in the card's own text colour, as the phone's is, so it reads on
+   every fill */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-part.tp-l2-roomy > .tp-l2-sym:not(.tp-l2-frame) {
+  color: inherit;
+}
+/* the one card that can lose data (One Note or Two?): Merge and Separate sit 16 px apart, each 44 px tall */
+body .tp-home.tp-look .tp-l2-card[data-l2='contra'] .tp-actions,
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-l2-card[data-l2='contra'] > .tp-ph-foot {
+  gap: 16px;
+}
+body .tp-home.tp-look .tp-l2-card[data-l2='contra'] .tp-actions button.tp-btn {
+  min-height: 44px;
+}
+.tp-home.tp-look .tp-l2-feed button.tp-btn,
+.tp-home.tp-look .tp-l2-feed button.tp-btn:hover {
+  height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  filter: none;
+  font: var(--tp-type-button-weight) var(--tp-type-button-size)/var(--tp-type-button-line) var(--tp-f-look-body);
+  letter-spacing: var(--tp-type-button-track);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tp-home.tp-look .tp-l2-feed button.tp-btn.tp-btn-solid,
+.tp-home.tp-look .tp-l2-feed button.tp-btn.tp-btn-paper,
+.tp-home.tp-look .tp-l2-feed button.tp-btn.tp-btn-ink,
+.tp-home.tp-look .tp-l2-feed button.tp-btn.tp-btn-on-accent {
+  background: var(--tp-card-fg);
+  color: var(--tp-card-bg);
+  border-color: var(--tp-card-fg);
+}
+.tp-home.tp-look .tp-l2-feed button.tp-btn.tp-btn-quiet,
+.tp-home.tp-look .tp-l2-feed button.tp-btn.tp-btn-quiet:hover {
+  height: 44px;
+  padding: 0 6px;
+  margin-left: -6px; /* (its 6 px of padding hangs out: the link's words stand on the card's words edge) */
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: var(--tp-type-pill-weight) var(--tp-type-pill-size)/var(--tp-type-pill-line) var(--tp-f-look-body);
+  letter-spacing: var(--tp-type-pill-track);
+  text-transform: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* (a card that centres its words keeps its links centred: nothing hangs out) */
+.tp-home.tp-look .tp-l2-feed .tp-l2-card:is([data-l2='thin'], [data-l2='person']) button.tp-btn.tp-btn-quiet {
+  margin-left: 0;
+}
+/* "Got it" (the Since you looked card's only button) has the standard pill padding, not a link's 6 px */
+.tp-home.tp-look .tp-l2-feed .tp-l2-card[data-l2='since'] button.tp-btn.tp-btn-quiet {
+  padding: 0 16px;
+}
+.tp-home.tp-look .tp-l2-feed button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+/* a solid button's text is the card's own colour, so a ring in currentColor vanishes into the card: the ring is the
+   palette's outline role (--tp-outline), which stands off the card. Colour only; the button design is unchanged. */
+.tp-home.tp-look .tp-l2-feed button.tp-btn.tp-btn-solid:focus-visible,
+.tp-home.tp-look .tp-l2-feed button.tp-btn.tp-btn-paper:focus-visible,
+.tp-home.tp-look .tp-l2-feed button.tp-btn.tp-btn-ink:focus-visible,
+.tp-home.tp-look .tp-l2-feed button.tp-btn.tp-btn-on-accent:focus-visible {
+  outline-color: var(--tp-outline);
+}
+/* where the outline role is the card's own colour (a light card on a dark theme, a dark card on the light theme) the
+   ring reads the card's text colour, which always stands off the card */
+.tp-home.tp-look
+  .tp-l2-feed
+  :is(.tp-l2-t-stone, .tp-l2-t-sand)
+  button.tp-btn:is(.tp-btn-solid, .tp-btn-paper, .tp-btn-ink, .tp-btn-on-accent):focus-visible,
+.tp-home.tp-look.tp-l2-light
+  .tp-l2-feed
+  :is(
+    .tp-l2-t-pic,
+    .tp-l2-t-tonal,
+    .tp-l2-t-tonal-pic,
+    .tp-l2-t-tonal-soft,
+    .tp-l2-t-rust,
+    .tp-l2-t-teal,
+    .tp-l2-t-contra
+  )
+  button.tp-btn:is(.tp-btn-solid, .tp-btn-paper, .tp-btn-ink, .tp-btn-on-accent):focus-visible {
+  outline-color: var(--tp-card-fg);
+}

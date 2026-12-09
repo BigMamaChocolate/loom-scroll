@@ -1,0 +1,29 @@
+/* home-look: palette */
+/* Work Home, Look 2 (Settings > Your feed > Card look). Written with tp- ; the build renames it to wh-. Every rule hangs off
+   .tp-home.tp-look, so Classic (no tp-look on the root) is untouched. The Feed board is the spec: design-pack\look2\make-look.js
+   (dark = .look, light = .look.tropical). Positions and sizes are set inline by placeLook (home-look-rows.ts); this file is colour,
+   type and the inside of each part. Hero and motion belong to L6 / L7. */
+
+.tp-home.tp-look {
+  /* the look's colours are the user's palette (settings > Look); Coral Shell and Tropical are the boards' own */
+  --tp-l2-ground: var(--tp-ground);
+  --tp-l2-s1: var(--tp-banner);
+  --tp-l2-s2: var(--tp-panel);
+  --tp-l2-s3: var(--tp-inner);
+  --tp-l2-edge: var(--tp-line);
+  --tp-l2-ink: var(--tp-text);
+  --tp-l2-mute: var(--tp-muted);
+  --tp-l2-teal: var(--tp-teal);
+  --tp-l2-rust: var(--tp-accent);
+  --tp-l2-stone: var(--tp-paper);
+  --tp-l2-on-stone: var(--tp-ink);
+  --tp-l2-sand: var(--tp-second);
+  --tp-l2-ochre: var(--tp-ochre);
+  --tp-l2-sink: var(--tp-sink);
+  --tp-l2-cream: #faf6ee;
+  --tp-l2-cream-dim: var(--tp-on-picture-dim);
+  background: var(--tp-l2-ground);
+  color: var(--tp-l2-ink);
+  font-family: var(--tp-f-look-body);
+}
+/* the light board (.look.tropical): its ochre and sink come from the palette's roles (--tp-ochre, --tp-sink) */

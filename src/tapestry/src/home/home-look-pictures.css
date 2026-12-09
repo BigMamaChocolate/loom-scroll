@@ -1,0 +1,640 @@
+/* home-look: pictures */
+
+/* ---------- pictures inside a part: the picture fills the shape, no tone wash ---------- */
+.tp-home.tp-look .tp-l2-part > .tp-pic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--tp-l2-cream);
+  cursor: pointer;
+}
+.tp-home.tp-look .tp-l2-part .tp-pic-frame {
+  position: absolute;
+  inset: 0;
+}
+.tp-home.tp-look .tp-l2-part .tp-pic-img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  filter: none;
+  transition: none;
+}
+.tp-home.tp-look .tp-l2-part .tp-pic-frame::after {
+  content: none;
+}
+.tp-home.tp-look .tp-l2-part > .tp-pic:hover .tp-pic-img {
+  transform: none;
+}
+/* no hover lift in this look: cards stay where they are */
+.tp-home.tp-look .tp-page .tp-card,
+.tp-home.tp-look .tp-page .tp-zone,
+.tp-home.tp-look .tp-page .tp-cover {
+  transition: none;
+  will-change: auto;
+}
+.tp-home.tp-look .tp-page .tp-card:hover,
+.tp-home.tp-look .tp-page .tp-zone:hover,
+.tp-home.tp-look .tp-page .tp-cover:hover {
+  transform: none;
+  box-shadow: none;
+}
+.tp-home.tp-look .tp-l2-part .tp-pic-quote {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  padding: 140px 32px 30px;
+  text-align: left;
+  color: var(--tp-l2-cream);
+  background: none;
+}
+/* the scrim stays on the frame: the words rise with scroll, a scrim that rose with them would leave the picture's foot bare */
+.tp-home.tp-look .tp-l2-part .tp-pic-frame.tp-has-quote::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    200deg,
+    color-mix(in srgb, var(--tp-fade) 0%, transparent) 20%,
+    color-mix(in srgb, var(--tp-fade) 78%, transparent) 50%,
+    color-mix(in srgb, var(--tp-fade) 94%, transparent) 78%
+  );
+}
+.tp-home.tp-look .tp-l2-part[data-part='port'] .tp-pic-frame.tp-has-quote::after {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--tp-fade) 0%, transparent) 26%,
+    color-mix(in srgb, var(--tp-fade) 66%, transparent) 54%,
+    color-mix(in srgb, var(--tp-fade) 94%, transparent) 84%
+  );
+}
+.tp-home.tp-look .tp-l2-part .tp-pic-quote q {
+  font: var(--tp-type-card-title-weight) var(--tp-type-picture-quote-size)/var(--tp-type-picture-quote-line)
+    var(--tp-f-look-body);
+  letter-spacing: var(--tp-type-card-title-track);
+  display: block;
+  quotes: '\201C' '\201D';
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-part .tp-pic-quote q {
+  text-wrap: balance;
+}
+body .tp-home.tp-look.tp-ph-on .tp-l2-part .tp-pic-quote q {
+  font-size: var(--tp-type-phone-picture-quote-size);
+  line-height: var(--tp-type-phone-picture-quote-line);
+} /* (the phone draws this quote too and keeps its own values) */
+.tp-home.tp-look .tp-l2-part .tp-pic-quote span {
+  margin-top: 8px;
+  font: var(--tp-type-label-weight) var(--tp-type-label-size)/var(--tp-type-label-line) var(--tp-f-look-body);
+  letter-spacing: var(--tp-type-label-track);
+  text-transform: uppercase;
+  color: var(--tp-l2-cream-dim);
+}
+body .tp-home.tp-look.tp-ph-on .tp-l2-part .tp-pic-quote span {
+  font-size: var(--tp-type-label-size);
+  line-height: var(--tp-type-label-line);
+  letter-spacing: var(--tp-type-phone-label-track);
+}
+/* the porthole's 72 px sides were too narrow for a phone (user, 2026-11-23: "give them a bit more space horizontally"):
+   the quote and its credit line both take the card's 32 px sides (the credit has no outdent of its own any more), so the
+   credit sits on one line unless it is longer than the card */
+body .tp-home.tp-look.tp-ph-on .tp-l2-part[data-part='port'] .tp-pic-quote {
+  padding-inline: 32px;
+}
+body .tp-home.tp-look.tp-ph-on .tp-l2-part[data-part='port'] .tp-pic-quote span {
+  margin-inline: 0;
+}
+.tp-home.tp-look .tp-l2-part[data-part='port'] .tp-pic-quote {
+  padding: 150px 72px 74px;
+  text-align: center;
+}
+.tp-home.tp-look .tp-l2-part[data-part='sync'] .tp-pic-quote {
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* (the words stand in the middle of the card: as much empty space above as below, user, 2026-11-24) */
+  padding: var(--tp-l2-quote-rise, 0px) 20px 0 var(--tp-l2-quote-left, 32px); /* (the card rose by the rise: its words stay where they stood) */
+} /* (the left and the foot clear the picture's bottom-left curve so every line starts on the 32 px margin: the left is
+     set by placeLook, the foot by home-look-quote-fit.ts, both from art/look-quote-place.ts. The picture is three grid
+     columns wide and 216 px tall: a 90 px right side and 140 px on top left the words a lane of 75 px, and they ran
+     216 px up out of the card) */
+/* the opening mark hangs in the margin (its width taken back), so the first line's words start where every other line
+   does */
+.tp-home.tp-look .tp-l2-part[data-part='sync'] .tp-pic-quote q::before {
+  margin-left: -0.4167em;
+}
+/* five lines of the quote and its credit fill the 216 px card; a longer note line ends in "..." and is never cut off at
+   the card's top */
+.tp-home.tp-look .tp-l2-part[data-part='sync'] .tp-pic-quote q {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+}
+/* the quote picture beside Next event is dimmed the way Thin notes' picture is (user, 2026-11-24): the same filter, teal
+   wash and flat scrim; its own quote scrim stays under the flat one, and the quote (z-index 3) stays above both */
+.tp-home.tp-look .tp-l2-part[data-part='sync'] .tp-pic-img {
+  filter: saturate(0.85) brightness(0.85);
+}
+.tp-home.tp-look .tp-l2-part[data-part='sync'] .tp-pic-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--tp-l2-teal);
+  mix-blend-mode: multiply;
+  opacity: 0.3;
+}
+.tp-home.tp-look .tp-l2-part[data-part='sync'] .tp-pic-frame.tp-has-quote::after {
+  background:
+    color-mix(in srgb, var(--tp-fade) 55%, transparent),
+    linear-gradient(
+      200deg,
+      color-mix(in srgb, var(--tp-fade) 0%, transparent) 20%,
+      color-mix(in srgb, var(--tp-fade) 78%, transparent) 50%,
+      color-mix(in srgb, var(--tp-fade) 94%, transparent) 78%
+    );
+}
+.tp-home.tp-look .tp-l2-part[data-part='circle'] .tp-pic-quote,
+.tp-home.tp-look .tp-l2-part[data-part='foot'] .tp-pic-quote,
+.tp-home.tp-look .tp-l2-part[data-part='lead'] .tp-pic-quote,
+.tp-home.tp-look .tp-l2-part[data-part='tonal'] .tp-pic-quote,
+.tp-home.tp-look .tp-l2-part[data-part^='cover'] .tp-pic-quote {
+  display: none;
+} /* (one quote overlay per picture row: the board carries it on the sync and the porthole) */
+/* tonal pictures (the support): a little quieter than the lead and a light teal wash, but in their own colours (user,
+   2026-11-07: they were "completely greyed out" at grayscale .82 / brightness .6 under a 50% wash) */
+.tp-home.tp-look .tp-l2-t-tonal-pic .tp-pic-img,
+.tp-home.tp-look .tp-l2-t-tonal .tp-pic-img {
+  filter: saturate(0.85) brightness(0.88);
+}
+.tp-home.tp-look .tp-l2-t-tonal-soft .tp-pic-img {
+  filter: saturate(0.9) brightness(0.92);
+}
+.tp-home.tp-look .tp-l2-t-tonal-pic .tp-pic-frame::after,
+.tp-home.tp-look .tp-l2-t-tonal-soft .tp-pic-frame::after,
+.tp-home.tp-look .tp-l2-t-tonal .tp-pic-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--tp-l2-teal);
+  mix-blend-mode: multiply;
+  opacity: 0.18;
+  pointer-events: none;
+}
+.tp-home.tp-look .tp-l2-t-tonal-soft .tp-pic-frame::after {
+  opacity: 0.1;
+}
+.tp-home.tp-look .tp-l2-t-contra .tp-pic-img {
+  filter: saturate(0.85) brightness(0.85);
+}
+
+/* contradictions: the art is the card (soft picture, teal wash, a scrim under the words) when the card carries one; text is cream */
+.tp-home.tp-look .tp-l2-t-contra .tp-l2-card {
+  justify-content: flex-end;
+}
+.tp-home.tp-look .tp-l2-t-contra .tp-actions {
+  padding-top: 30px;
+}
+
+/* a card on spare art (the board's Contradictions and Thin notes): a soft picture, a teal wash, a scrim under the words */
+.tp-home.tp-look .tp-l2-arted .tp-pic-frame {
+  z-index: 0;
+}
+.tp-home.tp-look .tp-l2-arted .tp-pic-img {
+  filter: saturate(0.85) brightness(0.85);
+}
+.tp-home.tp-look .tp-l2-arted .tp-pic-frame::before,
+.tp-home.tp-look .tp-l2-arted .tp-pic-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tp-home.tp-look .tp-l2-arted .tp-pic-frame::before {
+  background: var(--tp-l2-teal);
+  mix-blend-mode: multiply;
+  opacity: 0.3;
+}
+/* (user, 2026-11-24, D11: "Get rid of the dark vignette circle in the middle": the picture is dimmed evenly instead) */
+.tp-home.tp-look .tp-l2-arted .tp-pic-frame::after {
+  mix-blend-mode: normal;
+  opacity: 1;
+  background: color-mix(in srgb, var(--tp-fade) 55%, transparent);
+}
+/* phone picture cards (user, 2026-11-23: "I hate this stupid shadow in the middle of the card, and I hate this white
+   outline"): the dark round patch over the picture is gone, and in its place the picture is dimmed evenly, black at 40%.
+   Cards that carry their own foot scrim (the merge-style contra tone, the recap and screenshot leaves, a quote's
+   overlay, a tide's art card) keep it: theirs is a foot fade for the words, not the round patch. */
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-l2-arted:not(.tp-l2-art-off, .tp-l2-t-contra, [data-part='recap'], [data-part='shot'])
+  .tp-pic-frame:not(.tp-has-quote)::after {
+  background: rgba(0, 0, 0, 0.4);
+}
+/* ... and the thin line round the card's edge (the arch's classic outline) is gone on a card that shows its picture */
+body .tp-home.tp-look.tp-ph-on .tp-l2-arted:not(.tp-l2-art-off) > .tp-l2-card.tp-shape-arch {
+  border: 0;
+}
+.tp-home.tp-look .tp-l2-card[data-l2='thin'] .tp-chip {
+  color: var(--tp-on-picture-dim);
+} /* (the Thin card is dark in both themes, on art or tonal: the light theme's dark mute was unreadable) */
+.tp-home.tp-look .tp-l2-arted.tp-l2-t-contra .tp-pic-frame::before {
+  opacity: 0.8;
+}
+.tp-home.tp-look .tp-l2-arted.tp-l2-t-contra .tp-pic-frame::after {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, color-mix(in srgb, var(--tp-second-deep) 66%, black) 0%, transparent) 50%,
+    color-mix(in srgb, color-mix(in srgb, var(--tp-second-deep) 85%, black) 90%, transparent) 72%
+  );
+}
+
+/* Look back's two leaves on spare art (user, 2026-11-07): the recap is the row's one full-colour picture, the
+   screenshot leaf is tonal like the other tonal pictures (law 18 / 63). The fade under the words is the theme's own
+   ground, so the theme's ink reads on it in light and dark (law 9 / 49: a palette colour, never fixed black). */
+.tp-home.tp-look .tp-l2-arted:is([data-part='recap'], [data-part='shot']) .tp-pic-frame::after {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--tp-l2-ground) 90%, transparent) 0,
+    color-mix(in srgb, var(--tp-l2-ground) 82%, transparent) 34%,
+    color-mix(in srgb, var(--tp-l2-ground) 15%, transparent) 54%,
+    color-mix(in srgb, var(--tp-l2-ground) 30%, transparent) 68%,
+    color-mix(in srgb, var(--tp-l2-ground) 88%, transparent) 100%
+  );
+}
+/* the recap's fade is at the foot and its words sit on it (user, 2026-11-12: "swap the shadow to be on the bottom
+   (mobile too) and the text as well"); the same fade as a tide's art card (home-tides.css). The screenshot leaf keeps
+   the fade above. */
+.tp-home.tp-look .tp-l2-arted[data-part='recap'] .tp-pic-frame::after {
+  background: linear-gradient(
+    180deg,
+    transparent 0,
+    color-mix(in srgb, var(--tp-l2-ground) 10%, transparent) 25%,
+    color-mix(in srgb, var(--tp-l2-ground) 60%, transparent) 50%,
+    color-mix(in srgb, var(--tp-l2-ground) 90%, transparent) 72%,
+    color-mix(in srgb, var(--tp-l2-ground) 95%, transparent) 100%
+  );
+}
+/* desktop: the words start low, and the button row stands to their right on the row's button line (34 px up,
+   the screenshot leaf's line), its button 20 px clear of the leaf's 140 px curve at the bottom right (20 px clear of curves: the
+   button's corner is 88 px in at 34 px up; the row carries 8 px of its own right padding). The words stop 20 px short
+   of the button. */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-arted[data-part='recap'] > .tp-l2-card > .tp-card-head {
+  margin-top: auto;
+}
+body
+  .tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-arted[data-part='recap']
+  > .tp-l2-card
+  > :is(.tp-card-head, .tp-card-title, .tp-card-text, .tp-card-sub) {
+  margin-right: 96px;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-arted[data-part='recap'] > .tp-l2-card > .tp-push {
+  position: absolute;
+  right: 80px;
+  bottom: 34px;
+  margin: 0;
+}
+.tp-home.tp-look .tp-l2-arted[data-part='recap'] .tp-pic-img {
+  filter: none;
+}
+.tp-home.tp-look .tp-l2-arted[data-part='recap'] .tp-pic-frame::before {
+  display: none;
+}
+.tp-home.tp-look .tp-l2-arted[data-part='shot'] .tp-pic-img {
+  filter: saturate(0.85) brightness(0.88);
+}
+.tp-home.tp-look .tp-l2-arted[data-part='shot'] .tp-pic-frame::before {
+  opacity: 0.18;
+}
+
+/* ---------- the one motif of a part: line art over the picture or the card ---------- */
+.tp-home.tp-look .tp-l2-sym {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  pointer-events: none;
+  color: var(--tp-on-picture);
+}
+.tp-home.tp-look .tp-l2-sym svg {
+  display: block;
+  overflow: visible;
+}
+/* glyph shadows, a named exception to "no shadows"; colour from the palette, a filter on the glyph alone (never the
+   picture or the card). Two looks (user, 2026-11-11: "The large dark shadows on glyphs dont look good. IF its dark, can
+   you make it subtle, but if its white, lets keep that as it is, but an intentional white glow"):
+   - dark palette (dark sink): subtle. One thin, half-clear pass on a drawn glyph; */
+.tp-home.tp-look .tp-l2-sym:not(.tp-l2-frame) {
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--tp-l2-sink) 45%, transparent));
+}
+/*   line art over a picture (user, 2026-11-24: "All glyphs and line art over images need a slight white glow") */
+.tp-home.tp-look {
+  --tp-l2-line-glow: drop-shadow(0 0 1px color-mix(in srgb, var(--tp-l2-cream) 55%, transparent))
+    drop-shadow(0 0 4px color-mix(in srgb, var(--tp-l2-cream) 35%, transparent));
+}
+.tp-home.tp-look :is(.tp-l2-t-pic, .tp-l2-t-tonal-pic, .tp-l2-arted) > .tp-l2-sym,
+.tp-home.tp-look .tp-l2-part[data-cover].tp-l2-has-pic > .tp-l2-sym,
+.tp-home.tp-look .tp-l2-frame {
+  filter: var(--tp-l2-line-glow);
+}
+/* - light palette (light sink): the glow, on purpose. Two full passes of the sink round every glyph, picture or not
+     (the look the user liked: "I like what you did with the glow on the left most glyph, do the same with the rest"). */
+.tp-home.tp-look.tp-l2-light .tp-l2-sym:not(.tp-l2-frame) {
+  filter: drop-shadow(0 0 2px var(--tp-l2-sink)) drop-shadow(0 1px 3px var(--tp-l2-sink));
+}
+.tp-home.tp-look.tp-l2-light :is(.tp-l2-t-pic, .tp-l2-t-tonal-pic, .tp-l2-arted) > .tp-l2-sym,
+.tp-home.tp-look.tp-l2-light .tp-l2-part[data-cover].tp-l2-has-pic > .tp-l2-sym {
+  filter: var(--tp-l2-line-glow);
+}
+.tp-home.tp-look .tp-l2-t-s2 > .tp-l2-sym-gate {
+  color: var(--tp-l2-ochre);
+}
+.tp-home.tp-look .tp-l2-t-s2 > .tp-l2-sym-compass {
+  color: var(--tp-l2-mute);
+}
+.tp-home.tp-look .tp-l2-frame {
+  color: var(--tp-on-picture);
+  z-index: 3;
+}
+
+/* ---------- project covers ---------- */
+.tp-home.tp-look .tp-l2-part[data-cover] .tp-pic-frame {
+  z-index: 0;
+}
+.tp-home.tp-look .tp-l2-part[data-cover]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--tp-ink) 0%, transparent) 52%,
+    color-mix(in srgb, var(--tp-ink) 88%, transparent) 80%
+  );
+}
+.tp-home.tp-look .tp-l2-part button.tp-l2-cover-name,
+.tp-home.tp-look .tp-l2-part button.tp-l2-cover-name:hover {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 56px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: auto;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--tp-l2-cream);
+  text-align: center;
+  cursor: pointer;
+  filter: none;
+}
+.tp-home.tp-look .tp-l2-cover-name .tp-card-title {
+  margin: 0;
+  font: var(--tp-type-card-title-weight) var(--tp-type-card-title-size)/var(--tp-type-cover-title-line)
+    var(--tp-f-look-body);
+  letter-spacing: var(--tp-type-card-title-track);
+  color: var(--tp-l2-cream);
+  white-space: normal;
+}
+.tp-home.tp-look .tp-l2-cover-name .tp-chip {
+  align-self: center;
+  text-align: center;
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  height: auto;
+  font: var(--tp-type-label-weight) var(--tp-type-label-size)/var(--tp-type-label-line) var(--tp-f-look-body);
+  letter-spacing: var(--tp-type-label-track);
+  text-transform: uppercase;
+  color: var(--tp-l2-cream-dim);
+}
+body .tp-home.tp-look.tp-ph-on .tp-l2-cover-name .tp-chip {
+  font-size: var(--tp-type-phone-label-size);
+  letter-spacing: var(--tp-type-phone-label-track);
+}
+/* every cover's words line up across the row: the words block always has room for two title lines, the gap and the
+   line under them, and the title starts at its top, so a title begins at the same height whatever the cards beside
+   it say; the line under it sits at the bottom of the block */
+.tp-home.tp-look .tp-l2-part button.tp-l2-cover-name,
+.tp-home.tp-look .tp-l2-part button.tp-l2-cover-name:hover,
+.tp-home.tp-look .tp-l2-add-words {
+  height: calc(
+    2 * var(--tp-type-card-title-size) * var(--tp-type-cover-title-line) + 8px + var(--tp-type-label-size) *
+      var(--tp-type-label-line)
+  );
+  justify-content: flex-start;
+}
+.tp-home.tp-look :is(.tp-l2-cover-name, .tp-l2-add-words) .tp-chip {
+  margin-top: auto;
+  min-height: calc(var(--tp-type-label-size) * var(--tp-type-label-line));
+}
+
+/* ---------- the dotted "Add more projects" card: the whole card is one button, its words where a cover's sit ---------- */
+.tp-home.tp-look .tp-l2-part[data-add-project] {
+  /* no border: the dotted edge is an svg drawn to the card's own corners (home-look-add-outline.ts), so it takes the
+     curve of the covers beside it, the dots a whole number of steps round and 10 px apart */
+  border: 0;
+}
+.tp-home.tp-look .tp-l2-part[data-add-project] > .tp-l2-dot-outline {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  color: var(--tp-l2-mute);
+  pointer-events: none;
+}
+.tp-home.tp-look .tp-l2-part[data-add-project] > .tp-l2-dot-outline svg {
+  display: block;
+}
+/* (the phone draws the outline tone as an inset shadow: the dotted edge replaces it) */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.tp-l2-t-outline[data-add-project] {
+  border: 0;
+  box-shadow: none;
+}
+.tp-home.tp-look .tp-l2-part button.tp-l2-add-project,
+.tp-home.tp-look .tp-l2-part button.tp-l2-add-project:hover {
+  position: absolute;
+  inset: 2px; /* (the words and plus sit where the old 2 px edge left them) */
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: auto;
+  padding: 0 12px 54px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--tp-l2-ink);
+  text-align: center;
+  cursor: pointer;
+  filter: none;
+}
+.tp-home.tp-look .tp-l2-part button.tp-l2-add-project:focus-visible {
+  outline: 2px solid var(--tp-l2-mute);
+  outline-offset: -8px;
+}
+.tp-home.tp-look .tp-l2-add-project .tp-card-title {
+  margin: 0;
+  font: var(--tp-type-card-title-weight) var(--tp-type-card-title-size)/var(--tp-type-cover-title-line)
+    var(--tp-f-look-body);
+  letter-spacing: var(--tp-type-card-title-track);
+  color: var(--tp-l2-ink);
+  white-space: normal;
+}
+.tp-home.tp-look .tp-l2-add-words {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+.tp-home.tp-look .tp-l2-add-project .tp-chip {
+  padding: 0;
+  border: 0;
+  height: auto;
+}
+
+/* ---------- the recent zone's note links, the end card ---------- */
+.tp-home.tp-look .tp-l2-feed button.tp-l2-link,
+.tp-home.tp-look .tp-l2-feed button.tp-l2-link:hover {
+  display: inline-flex;
+  align-items: center;
+  height: auto;
+  min-height: 44px; /* the tap area (numbers.md: 44 px tall); the words keep their size */
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+  filter: none;
+}
+/* the Recent card shows only the links that fit at 44 px (home-look-recent-fit.ts): a cut link and its dot are gone */
+/* (not !important: .tp-look written nine times on the root puts it above every display rule of a link, a dot or the phone's
+   flex lines; no rule of the page is !important on display for them and no code sets a display inline on them) */
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look .tp-l2-feed .tp-l2-cut {
+  display: none;
+}
+/* the phone: each Recent link is on its own line and the dots go, so no line ends in a dot */
+.tp-home.tp-look.tp-ph-on .tp-l2-feed .tp-l2-dot {
+  display: none;
+}
+.tp-home.tp-look.tp-ph-on .tp-l2-feed .tp-card-text > button.tp-l2-link {
+  display: flex;
+}
+.tp-home.tp-look .tp-l2-feed button.tp-l2-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tp-home.tp-look .tp-l2-t-sink > .tp-card-title {
+  margin: 0;
+  font: var(--tp-type-card-title-weight) var(--tp-type-card-title-sink-size)/var(--tp-type-sink-title-line)
+    var(--tp-f-look-body);
+  letter-spacing: var(--tp-type-card-title-track);
+  color: var(--tp-l2-ink);
+}
+
+/* ---------- long words (pa3): the type size never changes; a title is cut at a set line count with an ellipsis
+   (the phone relaxes this: its titles wrap into the card's free room, and one that still cannot fit shrinks a step at a
+   time before it loses a line: home-snapshot.ts) ---------- */
+.tp-home.tp-look .tp-l2-card .tp-card-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--tp-l2-lines, 2);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+/* a title that is a note link (the Recent card): the button's own words are cut at the same line count (desktop only) */
+.tp-home.tp-look:not(.tp-ph-on) .tp-l2-card .tp-card-title > button.tp-l2-link,
+.tp-home.tp-look:not(.tp-ph-on) .tp-l2-card .tp-card-title > button.tp-l2-link:hover {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--tp-l2-lines, 2);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+/* a role with a set body line count (Contradictions: two lines of title, two of body, so every word stays in the shade) */
+.tp-home.tp-look .tp-l2-card[data-text-lines] .tp-card-text,
+.tp-home.tp-look .tp-l2-card[data-text-lines] .tp-card-sub {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--tp-l2-text-lines, 2);
+  overflow: hidden;
+}
+/* (a project's name takes up to three lines before it is cut: the card has the room, and the phone shows it whole) */
+.tp-home.tp-look .tp-l2-cover-name .tp-card-title {
+  -webkit-line-clamp: 3;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.tp-home.tp-look .tp-l2-card .tp-card-text,
+.tp-home.tp-look .tp-l2-card .tp-card-sub {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- no art (pa3): a picture that is missing or too small is a tonal card with its motif, never line art over nothing ---------- */
+.tp-home.tp-look .tp-l2-noart {
+  background: color-mix(in srgb, var(--tp-l2-teal) 60%, var(--tp-fade));
+  color: var(--tp-l2-cream);
+}
+.tp-home.tp-look .tp-l2-noart .tp-pic-frame {
+  display: none;
+}
+
+/* ---------- the narrow recipe (pa3): one column, text cards grow to their words ---------- */
+.tp-home.tp-look .tp-l2-narrow .tp-l2-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.tp-home.tp-look .tp-l2-narrow .tp-l2-part {
+  position: relative;
+  flex: none;
+}
+.tp-home.tp-look .tp-l2-narrow .tp-l2-grow {
+  display: flex;
+  flex-direction: column;
+}
+.tp-home.tp-look .tp-l2-narrow .tp-l2-grow > .tp-l2-card:not(.tp-pic) {
+  flex: 1 1 auto;
+  height: auto;
+}
+.tp-home.tp-look .tp-l2-narrow .tp-l2-head {
+  gap: 12px;
+}
+.tp-home.tp-look .tp-l2-narrow .tp-l2-rl {
+  font-size: var(--tp-type-row-label-narrow-size);
+}
+.tp-home.tp-look .tp-l2-narrow .tp-l2-rsub {
+  display: none;
+}

@@ -1,0 +1,955 @@
+/* ---------- settings: Look and Your feed. Neutral parts use Obsidian's own variables; the previews use Work Home's (--tp-) ---------- */
+.tp-set {
+  container: tpset / inline-size;
+}
+.tp-set button {
+  appearance: none;
+  -webkit-appearance: none;
+  box-shadow: none;
+  height: auto;
+  margin: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+/* the ring is drawn inside the control's own box, so a clipping parent never cuts it */
+.tp-set button:focus-visible {
+  outline: 2px solid var(--tp-text);
+  outline-offset: -2px;
+}
+.tp-set-note {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--text-muted);
+  max-width: 640px;
+}
+.tp-set-row {
+  margin-top: 16px;
+  padding: 12px 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-top: 1px solid var(--background-modifier-border);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.tp-set-row-title {
+  font-size: 15px;
+  color: var(--text-normal);
+}
+.tp-set-row-note {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+/* Draft an answer (the modal; Answer Bank's ab- styles) */
+.tp-dr-field {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.tp-dr-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.tp-dr-len {
+  width: 70px;
+}
+.tp-dr-out {
+  min-height: 200px;
+  font-family: var(--font-text);
+}
+.tp-dr-src {
+  font-size: var(--font-smaller);
+  color: var(--text-muted);
+  margin-top: 6px;
+  white-space: pre-line;
+}
+.tp-dr-src.is-warn {
+  color: var(--text-error);
+}
+.tp-dr-hint {
+  color: var(--text-muted);
+  font-size: var(--font-smaller);
+}
+/* Sorting check window */
+.tp-sorting-modal {
+  max-width: 560px;
+}
+.tp-sort-head {
+  margin: 14px 0 6px;
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+  text-transform: none;
+}
+.tp-sort-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px;
+  border-radius: var(--radius-s);
+}
+.tp-sort-row:hover {
+  background: var(--background-modifier-hover);
+}
+.tp-sort-title {
+  font-weight: var(--font-medium);
+}
+.tp-sort-missing,
+.tp-sort-none {
+  color: var(--text-muted);
+  font-size: var(--font-smaller);
+}
+/* Screenshot review window: it wears Home's sheet now (windows/loom-window.css). The window takes the focus for its keys,
+   so it draws no focus ring. No hover or motion rules. */
+.tp-shot-review:focus {
+  outline: none;
+}
+/* Behind the scenes (ZK Pipeline's zk- styles, now tp-en-; they sit in settings > Parts under the switch) */
+.tp-en-hit {
+  padding-block: 2px;
+}
+.tp-en-hit-title {
+  font-weight: var(--font-semibold);
+}
+.tp-en-hit-snippet {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  line-height: 1.4;
+}
+.tp-en-hit-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+}
+.tp-en-tag {
+  padding: 0 6px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+}
+.tp-en-tag-weak {
+  color: var(--text-warning);
+  border-color: currentColor;
+}
+.tp-en-textarea {
+  width: 100%;
+  margin-bottom: var(--size-4-2);
+  resize: vertical;
+  font-family: var(--font-text);
+  font-size: var(--font-text-size);
+  line-height: 1.5;
+}
+.tp-en-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-4-3);
+}
+.tp-en-foot .tp-en-hint {
+  flex: 1 1 auto;
+}
+.tp-en-foot button {
+  flex: none;
+  white-space: nowrap;
+}
+.tp-en-hint {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.tp-en-error {
+  color: var(--text-error);
+  font-size: var(--font-ui-small);
+}
+.tp-en-compare {
+  margin-top: var(--size-4-4);
+}
+.tp-en-compare-verdict {
+  margin-bottom: 2px;
+  font-size: var(--font-ui-large);
+  font-weight: var(--font-semibold);
+}
+.tp-en-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: var(--size-4-3) 0 0;
+  font-size: var(--font-ui-small);
+}
+.tp-en-facts dt {
+  color: var(--text-muted);
+}
+.tp-en-facts dd {
+  margin: 0;
+}
+.tp-en-value {
+  min-width: 2.6em;
+  color: var(--text-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.tp-en-dash {
+  padding: var(--size-4-3) 0 var(--size-4-4) 16px;
+  font-size: var(--font-ui-small);
+  line-height: 1.45;
+}
+.tp-en-dash h4 {
+  margin: 0 0 var(--size-4-2);
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-semibold);
+}
+/* the board's headings are Obsidian heading rows now: same size and weight, no extra row padding or rule */
+.tp-en-dash .setting-item-heading {
+  margin: 0 0 var(--size-4-2);
+  padding: 0;
+  border: 0;
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-semibold);
+}
+.tp-en-tuning {
+  padding: 0 0 var(--size-4-4) 16px;
+}
+.tp-en-section {
+  margin-top: var(--size-4-6);
+}
+.tp-en-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--size-4-2);
+}
+.tp-en-list {
+  margin: var(--size-4-1) 0;
+  padding-left: 1.2em;
+}
+/* a Filed lately row: a real button that wears the plain row's look (the board's button style is undone here) */
+.tp-set .tp-pg-board .tp-en-list button.tp-en-pick {
+  display: inline;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-align: left;
+  cursor: inherit;
+}
+/* the ring sits outside the words */
+.tp-set .tp-pg-board .tp-en-list button.tp-en-pick:focus-visible {
+  outline-offset: 2px;
+}
+/* the phone: the row is 44 px tall (rows touch, so a hit area cannot overlap them); the words keep their look */
+body.is-mobile .tp-set .tp-pg-board .tp-en-list button.tp-en-pick {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 0;
+}
+body.is-mobile .tp-set .tp-pg-board .tp-en-list li.tp-en-pick-more {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 11px 0;
+}
+.tp-en-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+.tp-en-head-text {
+  flex: 1 1 12em;
+}
+.tp-en-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: 0.4em;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+/* the palette's teal role, 74% mixed with its text colour: the bare teal is a deep card fill (about 2:1 on the dark
+   panels); the mix reads 3:1 or more on every one of the ten palettes' panels (Earth is the weakest, 3.03:1) */
+.tp-en-dot-ok {
+  background: color-mix(in srgb, var(--tp-teal) 74%, var(--tp-text));
+}
+/* the word beside the dot (On / Off), so colour is not alone */
+.tp-en-state {
+  flex: none;
+  margin-top: 0.1em;
+  font-weight: var(--font-semibold);
+}
+.tp-en-dot-idle {
+  background: var(--text-faint);
+}
+.tp-en-dot-busy {
+  background: var(--color-yellow);
+}
+.tp-en-dot-rec {
+  background: var(--color-red);
+  animation: wh-en-pulse 1.4s ease-in-out infinite;
+}
+.tp-en-recording {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: var(--font-semibold);
+}
+.tp-en-recording .tp-en-dot {
+  margin-top: 0;
+}
+@keyframes wh-en-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tp-en-dot-rec {
+    animation: none;
+  }
+}
+.tp-en-source {
+  padding: var(--size-4-2) 0;
+}
+.tp-en-source + .tp-en-source {
+  border-top: 1px solid var(--background-modifier-border);
+}
+.tp-en-source-title {
+  font-weight: var(--font-semibold);
+  cursor: pointer;
+}
+.tp-en-source-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  cursor: pointer;
+  list-style: none;
+}
+.tp-en-source-head::-webkit-details-marker {
+  display: none;
+}
+.tp-en-source-head::before {
+  content: '\25B8';
+  width: 1em;
+  color: var(--text-faint);
+}
+.tp-en-source[open] > .tp-en-source-head::before {
+  content: '\25BE';
+}
+.tp-en-source-count {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.tp-en-source[open] > .tp-en-hint,
+.tp-en-source[open] > .tp-en-slips {
+  margin-left: 1em;
+}
+.tp-en-slips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+a.tp-en-slip {
+  display: inline-block;
+  max-width: 100%;
+  padding: 2px 8px 3px;
+  overflow: hidden;
+  border: 1px solid var(--background-modifier-border);
+  border-top: 2px solid var(--interactive-accent);
+  border-radius: 2px;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+a.tp-en-slip.tp-en-slip-updated {
+  border-top-color: var(--text-faint);
+}
+a.tp-en-slip:hover {
+  background: var(--background-modifier-hover);
+  text-decoration: none;
+}
+.tp-en-feed {
+  max-height: 260px;
+  padding: 6px 8px;
+  overflow-y: auto;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  background: var(--background-primary);
+  font-size: var(--font-ui-smaller);
+  line-height: 1.5;
+}
+.tp-en-line {
+  display: flex;
+  gap: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tp-en-time {
+  flex: none;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.tp-en-line-error {
+  color: var(--text-error);
+}
+.tp-en-more > summary {
+  color: var(--text-muted);
+  cursor: pointer;
+}
+/* phone: the look stays; a clear area makes the Details row a 44 px target */
+body.is-mobile .tp-set .tp-en-more > summary {
+  position: relative;
+}
+body.is-mobile .tp-set .tp-en-more > summary::before {
+  content: '';
+  position: absolute;
+  inset: -15px 0;
+}
+.tp-set-head {
+  margin-top: 22px;
+  font-size: 15px;
+  color: var(--text-normal);
+}
+.tp-set button.tp-set-switch {
+  width: 48px;
+  height: 28px;
+  flex-shrink: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--background-modifier-border-hover);
+  display: flex;
+  justify-content: flex-start;
+  position: relative;
+}
+/* the switch keeps its look; a clear area round it makes it a 44 px target */
+.tp-set button.tp-set-switch::after {
+  content: '';
+  position: absolute;
+  inset: -8px 0;
+}
+.tp-set button.tp-set-switch.is-on {
+  background: var(--interactive-accent);
+  justify-content: flex-end;
+}
+.tp-set-knob {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: block;
+}
+/* Picture placement (Look tab): thumbnails, and the placement editor modal (it sits outside .tp-set, so its rules stand alone) */
+.tp-set-places {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 8px;
+}
+.tp-set button.tp-set-place {
+  position: relative;
+  padding: 0;
+  height: 56px;
+  overflow: hidden;
+  border: 2px solid var(--background-modifier-border);
+  border-radius: 10px;
+  background: var(--background-secondary);
+}
+.tp-set button.tp-set-place:hover {
+  border-color: var(--text-muted);
+}
+.tp-set-place-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tp-set-place-mark {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-normal);
+  box-shadow: 0 0 0 2px var(--background-primary);
+}
+.tp-place-note {
+  font-size: 12px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.tp-place-body {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+.tp-place-stage {
+  position: relative;
+  flex: 0 0 auto;
+  max-width: 100%;
+  line-height: 0;
+  cursor: crosshair;
+  touch-action: none;
+  border-radius: 8px;
+  overflow: hidden;
+  outline-offset: 2px;
+}
+.tp-place-full {
+  display: block;
+  max-width: min(420px, 80vw);
+  max-height: 50vh;
+  width: auto;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.tp-place-marker {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+.tp-place-crops {
+  flex: 1 1 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 160px;
+}
+.tp-place-crop-frame {
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid var(--background-modifier-border);
+}
+.tp-place-wide .tp-place-crop-frame {
+  aspect-ratio: 16 / 5;
+}
+.tp-place-tall .tp-place-crop-frame {
+  aspect-ratio: 3 / 4;
+  max-width: 110px;
+}
+.tp-place-crop-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tp-place-crop-label {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.tp-place-zoom {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.tp-place-zoom input {
+  flex-grow: 1;
+}
+.tp-place-caption {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.tp-place-buttons {
+  margin-top: 14px;
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+.tp-set-seg {
+  display: flex;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--background-modifier-hover);
+}
+.tp-set button.tp-set-seg-b {
+  position: relative;
+  min-height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+/* the look stays; a clear area makes each of these two a 44 px target */
+.tp-set button.tp-set-seg-b::before {
+  content: '';
+  position: absolute;
+  inset: -7px 0;
+}
+.tp-set-tagseg button.tp-set-seg-b::before {
+  inset: 0;
+}
+.tp-set button.tp-set-seg-b.is-on {
+  background: var(--background-modifier-border-hover);
+  color: var(--text-normal);
+}
+
+/* the feed list */
+.tp-set-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+.tp-set button.tp-set-icon {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-normal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tp-set-colours {
+  display: flex;
+  align-items: center;
+}
+/* the Tags table under the feed list: a handle, the tag's name, where it shows (the order is the priority) */
+.tp-set-tags {
+  margin-top: 28px;
+}
+.tp-set-taglist {
+  margin-top: 10px;
+}
+.tp-set-tagli {
+  position: relative;
+  min-height: 54px;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.tp-set button.tp-set-grip {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-faint);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+.tp-set-tagname {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--text-normal);
+}
+.tp-set-tagname-title,
+.tp-set-tagname-raw {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tp-set-tagname-raw {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.tp-set-tagli.is-muted .tp-set-tagname {
+  opacity: 0.5;
+}
+.tp-set-tagseg button.tp-set-seg-b {
+  min-height: 44px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+.tp-set-tagli.is-lifted {
+  z-index: 1;
+  background: var(--background-primary);
+}
+/* the small motions answer the reader: the held row lifts and follows, the rows it passes slide aside, it settles on
+   drop, and a muted name dims. Nothing moves under reduced motion (the end state shows at once). */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.is-reduced-motion) .tp-set-tagli {
+    transition: transform 160ms ease-out;
+  }
+  body:not(.is-reduced-motion) .tp-set-tagli.is-lifted,
+  body:not(.is-reduced-motion) .tp-set-taglist.is-dropping .tp-set-tagli {
+    transition: none;
+  }
+  body:not(.is-reduced-motion) .tp-set-tagname {
+    transition: opacity 200ms ease-out;
+  }
+}
+@container tpset (max-width: 620px) {
+  .tp-set-colours {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    flex-wrap: wrap;
+  }
+  .tp-set-tagli {
+    grid-template-columns: 44px minmax(0, 1fr);
+    padding-bottom: 6px;
+  }
+  .tp-set-tagseg {
+    grid-column: 1 / -1;
+  }
+  .tp-set-tagseg button.tp-set-seg-b {
+    flex: 1 1 0;
+    padding: 0 6px;
+  }
+}
+/* the previews: Work Home's own colours, drawn small */
+.tp-pv {
+  background: var(--tp-ground);
+  border-radius: 14px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+  color: var(--tp-text);
+}
+.tp-pv-note {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.tp-pv-hero {
+  display: flex;
+  gap: 6px;
+  height: 170px;
+  flex-shrink: 0;
+}
+.tp-pv-strip {
+  width: 20px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--tp-paper);
+}
+.tp-pv-banner {
+  flex-grow: 1;
+  min-width: 0;
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--tp-banner);
+}
+.tp-pv-own {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.5;
+}
+.tp-pv-own-slot {
+  position: absolute;
+  inset: 6px;
+  border: 1px dashed var(--tp-edge2);
+  border-radius: 8px;
+  padding: 8px 10px;
+  text-align: right;
+  font-family: var(--tp-f-look-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--tp-muted);
+}
+.tp-pv-clock {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  font-family: var(--tp-f-look-body);
+  font-weight: 100;
+  font-size: 24px;
+  line-height: 0.95;
+  color: var(--tp-text);
+}
+.tp-pv-dim {
+  opacity: 0.5;
+}
+.tp-pv-greet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 62px;
+  text-align: center;
+  font-family: var(--tp-f-look-body);
+  font-size: 15px;
+  color: var(--tp-text);
+}
+.tp-pv-box {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  top: 98px;
+  height: 28px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  border: 1px solid var(--tp-edge);
+  box-shadow: 0 0 0 2px var(--tp-accent);
+  background: var(--tp-box-bg);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 3px;
+}
+.tp-pv-box span {
+  background: var(--tp-accent);
+  color: var(--tp-on-accent);
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-family: var(--tp-f-look-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.tp-pv-zones {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr 1fr;
+  gap: 6px;
+  height: 84px;
+  flex-shrink: 0;
+}
+.tp-pv-z {
+  border-radius: 12px;
+  padding: 7px 8px;
+  box-sizing: border-box;
+  overflow: hidden;
+  font-family: var(--tp-f-look-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.tp-pv-z-now {
+  background: var(--tp-accent);
+  color: var(--tp-on-accent);
+}
+.tp-pv-z-meet {
+  background: var(--tp-paper);
+  color: var(--tp-ink);
+}
+.tp-pv-z-panel {
+  background: var(--tp-panel);
+  color: var(--tp-text);
+}
+.tp-pv-serif {
+  margin-top: 2px;
+  font-family: var(--tp-f-look-body);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.tp-pv-shelf {
+  display: flex;
+  gap: 6px;
+  height: 56px;
+  flex-shrink: 0;
+}
+.tp-pv-cover {
+  flex: 1 1 0;
+  border-radius: 12px;
+}
+.tp-pv-cover-accent {
+  background: var(--tp-accent);
+}
+.tp-pv-cover-paper {
+  background: var(--tp-paper);
+}
+.tp-pv-cover-panel {
+  background: var(--tp-panel);
+}
+.tp-pv-cover-second {
+  background: var(--tp-second);
+}
+/* The image picker (a modal, so outside .tp-set): a grid of previews to click */
+.tp-imgpick {
+  width: min(760px, 92vw);
+}
+.tp-imgpick-search {
+  width: 100%;
+  margin-bottom: 12px;
+}
+.tp-imgpick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 2px;
+}
+.tp-imgpick-tile {
+  padding: 0;
+  height: 120px;
+  overflow: hidden;
+  border: 2px solid var(--background-modifier-border);
+  border-radius: 10px;
+  background: var(--background-secondary);
+  cursor: pointer;
+}
+.tp-imgpick-tile:hover,
+.tp-imgpick-tile:focus-visible {
+  border-color: var(--interactive-accent);
+}
+.tp-imgpick-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tp-imgpick-note {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* A picture of a settings page or picker fades in once decoded (home-picture-wait.ts showPicture): the same 300 ms, opacity
+   only, as Home's (home-look-motion.css). Pending hides it until then; with reduced motion (the system setting, or
+   Obsidian's own) it simply appears. These keyframes are shared with the Scratch page (scratch-page.css). */
+:is(.tp-set-place-img, .tp-place-full, .tp-place-crop-img, .tp-pv-own, .tp-imgpick-tile img)[data-pic-fade='pending'] {
+  opacity: 0;
+}
+@keyframes tp-ph-pic-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.is-reduced-motion)
+    :is(.tp-set-place-img, .tp-place-full, .tp-place-crop-img, .tp-pv-own, .tp-imgpick-tile img)[data-pic-fade='true'] {
+    animation: tp-ph-pic-in 300ms ease-out;
+  }
+}

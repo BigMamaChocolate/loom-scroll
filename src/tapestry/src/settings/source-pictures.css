@@ -1,0 +1,33 @@
+/* The sample cards inside the Colours picture (source-card-drawer.ts): Home's own cards, drawn small. The button lines
+   are left out, as the picture shows how Home looks, not what to press. Palette variables only. No motion. */
+
+.tp-set .tp-pg-cards.tp-home.tp-look {
+  --tp-l2-ground: var(--tp-pg-ground);
+  --tp-l2-s2: var(--tp-pg-panel);
+  --tp-l2-ink: var(--tp-pg-text);
+  --tp-l2-mute: var(--tp-pg-muted);
+  background: transparent;
+  color: var(--tp-pg-text);
+  height: auto;
+  overflow: visible;
+}
+.tp-pg-cards .tp-card + .tp-card {
+  margin-top: 8px;
+}
+.tp-set .tp-pg-cards .tp-card {
+  background: var(--tp-pg-panel);
+  color: var(--tp-pg-text);
+  min-height: 0;
+  padding: 16px 20px;
+  border-radius: 20px;
+}
+.tp-set .tp-pg-cards .tp-l2-card {
+  --tp-l2-title: 24px;
+}
+.tp-pg-cards .tp-card .tp-actions {
+  display: none;
+}
+.tp-set .tp-pg-cards .tp-chip {
+  border-color: var(--tp-pg-muted);
+  color: var(--tp-pg-muted);
+}

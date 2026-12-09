@@ -1,0 +1,353 @@
+/* Work Home, Look 2 scroll motion. Written with tp- ; the build renames it to wh-. The spec is the board in
+   design-pack\look2\make-look.js (the .row rules: drift 34 / 8 / 28, the cascade, the rule lines). Ported from Loom-lite's
+   styles.src.css motion block (the same css, with the board's numbers) and mapped onto Work Home's own parts:
+     picture   = .tp-pic-img   (drifts 64 px; home-look-rows.ts draws it 64 px taller each way so its edge never shows)
+     line work = .tp-l2-sym    (8 px; the lead picture's hairline frame stays put)
+     floating text = the words laid over a picture or a cover, and the thin / word cards' words (28 px); buttons never move
+   Every row is a view-timeline; the hero row has none and no cascade (home-hero.css owns it).
+   Everything is inside @supports: a browser without scroll timelines shows the end state, no drift. */
+
+@supports (animation-timeline: view()) {
+  .tp-home.tp-look .tp-l2-row:not(.tp-hero-row) {
+    view-timeline: --tp-row block;
+  }
+
+  .tp-home.tp-look .tp-l2-row:not(.tp-hero-row) .tp-pic-img {
+    animation: tp-l2-drift linear both;
+    animation-timeline: --tp-row;
+  }
+  .tp-home.tp-look .tp-l2-row:not(.tp-hero-row) .tp-l2-sym:not(.tp-l2-frame) {
+    animation: tp-l2-slide linear both;
+    animation-timeline: --tp-row;
+  }
+  .tp-home.tp-look .tp-l2-row:not(.tp-hero-row) :is(.tp-pic-quote, .tp-l2-cover-name, .tp-word-frame),
+  .tp-home.tp-look
+    .tp-l2-row:not(.tp-hero-row)
+    .tp-l2-card[data-l2='thin']
+    :is(.tp-card-head, .tp-card-title, .tp-card-text) {
+    animation: tp-l2-rise linear both;
+    animation-timeline: --tp-row;
+  }
+  @keyframes tp-l2-drift {
+    from {
+      transform: translate3d(0, -64px, 0);
+    }
+    to {
+      transform: translate3d(0, 64px, 0);
+    }
+  }
+  @keyframes tp-l2-slide {
+    from {
+      transform: translateY(8px);
+    }
+    to {
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes tp-l2-rise {
+    from {
+      transform: translateY(28px);
+    }
+    to {
+      transform: translateY(-28px);
+    }
+  }
+
+  /* The cascade: each slot enters 30 px of scroll after the one before (--i is set inline by the placement code; the row's
+     head is slot 0). backwards, not both: the enter ends on no change, and a held end state would keep every part on its own
+     GPU layer, which smears text at a fractional position. */
+  .tp-home.tp-look .tp-l2-row:not(.tp-hero-row) > .tp-l2-head,
+  .tp-home.tp-look .tp-l2-row:not(.tp-hero-row) > .tp-l2-stage > .tp-l2-part {
+    animation: tp-l2-enter ease-out backwards;
+    animation-timeline: view();
+    animation-range: entry calc(var(--i, 0) * 30px - var(--tp-l2-tuck, 0px)) entry
+      calc(260px + var(--i, 0) * 30px - var(--tp-l2-tuck, 0px));
+  }
+  /* (--tp-l2-tuck: a part in another part's bite starts this far below its host, so it starts its enter that much
+     earlier and arrives with its host: home-look-rows.ts setLookTucks) */
+  @keyframes tp-l2-enter {
+    from {
+      opacity: 0;
+      translate: 0 90px;
+      scale: 0.96;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+
+  /* the rule line beside a row's name draws left to right as the row comes in */
+  .tp-home.tp-look .tp-l2-row:not(.tp-hero-row) .tp-l2-rule {
+    transform-origin: 0 50%;
+    animation: tp-l2-draw ease-out both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 35%;
+  }
+  @keyframes tp-l2-draw {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+/* The scroll past today: a row moves only while it is within a screen of the viewport (tp-l2-near is set on tide rows
+   by the window pass, home-tides-window.ts, and on today's rows by home-today-rows-near.ts; the hero row is left out).
+   Every animated picture or word is a layer of its own on the GPU, so the rows farther out stand still and hold none.
+   Today's rows start near, so the first paint moves as ever (owner's row 42). */
+.tp-home.tp-look .tp-l2-row:not(.tp-hero-row):not(.tp-l2-near),
+.tp-home.tp-look .tp-l2-row:not(.tp-hero-row):not(.tp-l2-near) * {
+  will-change: auto;
+}
+/* (The animation stops and the opacity holds in this file are not !important: they win by specificity. .tp-look written
+   nine times on the root puts each of them above every animation and opacity rule of the page, the opening cascade's
+   included. Three stay !important: every transition stop, because the card flip sets a transition inline
+   (home-card-flip.ts); the glyph transform hold below, which must beat a running animation; and the fade kept through
+   a measure, which must beat the other !important stops, home-hero.css's and less-motion-stops-all-animation.css's.) */
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look
+  .tp-l2-row:not(.tp-hero-row):not(.tp-l2-near),
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look
+  .tp-l2-row:not(.tp-hero-row):not(.tp-l2-near)
+  * {
+  animation: none;
+}
+
+/* Phone card motion (the phone layout only, .tp-ph-on; the desktop numbers above are untouched). Round 7 mock, changed 2026-11-09
+   (phone-hero-opening.md "Card entry"): while scrolling, each card enters on its own view timeline as a short rise from 24 px
+   below and opacity 0, over the first 140 px of entry, no scale (the 200 px rise at .86 over 360 px is gone; on arrival the
+   opening cascades the cards instead, home-opening.css); its parts (label, title, text, buttons = parts 0..3) run on the CARD's named
+   timeline, part i over entry i*20 px to 100 + i*20 px, rising 24 px from opacity 0; the quote rises 70 px and the thumbnail
+   24 px, only from entry 0% to cover 50%, then hold. Reduced motion (below) switches all of it off. */
+@supports (animation-timeline: view()) {
+  body .tp-home.tp-look.tp-ph-on .tp-l2-row:not(.tp-hero-row) > .tp-l2-stage > .tp-l2-part {
+    view-timeline: --tp-ph-card block;
+    animation: tp-ph-enter ease-out backwards;
+    animation-timeline: view();
+    animation-range: entry 0 entry 140px; /* (ENTRY_PX in home-opening.ts: the opening cascades only cards past it) */
+  }
+  /* the desktop drifts that never stop (pictures, line work, floating words) are off on the phone: nothing keeps moving once
+     a card is in place (the mock has none of them). One small drift is back, the picture of a TALL card (-8 px to 8 px, set
+     in home-micro-cards.css, which comes later and is more specific); the other drifts stay off. */
+  body
+    .tp-home.tp-look.tp-ph-on
+    .tp-l2-row:not(.tp-hero-row)
+    :is(.tp-pic-img, .tp-l2-sym, .tp-l2-cover-name, .tp-word-frame) {
+    animation: none;
+  }
+  body
+    .tp-home.tp-look.tp-ph-on
+    .tp-l2-row:not(.tp-hero-row)
+    .tp-l2-card
+    :is(.tp-card-head, .tp-card-title, .tp-card-text, .tp-actions) {
+    animation: tp-ph-part ease-out backwards;
+    animation-timeline: --tp-ph-card;
+    animation-range: entry calc(var(--tp-ph-i, 0) * 20px) entry calc(100px + var(--tp-ph-i, 0) * 20px);
+  }
+  body .tp-home.tp-look.tp-ph-on .tp-l2-row:not(.tp-hero-row) .tp-l2-card .tp-card-head {
+    --tp-ph-i: 0;
+  }
+  body .tp-home.tp-look.tp-ph-on .tp-l2-row:not(.tp-hero-row) .tp-l2-card .tp-card-title {
+    --tp-ph-i: 1;
+  }
+  body .tp-home.tp-look.tp-ph-on .tp-l2-row:not(.tp-hero-row) .tp-l2-card .tp-card-text {
+    --tp-ph-i: 2;
+  }
+  body .tp-home.tp-look.tp-ph-on .tp-l2-row:not(.tp-hero-row) .tp-l2-card .tp-actions {
+    --tp-ph-i: 3;
+  }
+  body .tp-home.tp-look.tp-ph-on .tp-l2-row:not(.tp-hero-row) .tp-pic-quote {
+    animation: tp-ph-quote ease-out both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 50%;
+  }
+  body .tp-home.tp-look.tp-ph-on .tp-l2-row:not(.tp-hero-row) .tp-shot-thumb {
+    animation: tp-ph-thumb ease-out both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 50%;
+  }
+  @keyframes tp-ph-enter {
+    from {
+      opacity: 0;
+      translate: 0 24px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes tp-ph-part {
+    0% {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes tp-ph-quote {
+    from {
+      transform: translateY(70px);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes tp-ph-thumb {
+    from {
+      transform: translateY(24px);
+    }
+    to {
+      transform: none;
+    }
+  }
+}
+
+/* A picture that was still loading (from the internet, or its small copy being made) fades in when it arrives on the phone:
+   opacity 0 to its own value over 300 ms, ease-out. home-picture-wait.ts marks it data-pic-fade as the arrival removes its
+   loading block and takes the mark off at the end; a picture that was already cached never gets the mark, so it never flashes.
+   While it fades the frame behind it wears the loading block's colour, so the block does not blink away. Opacity only; the
+   reduced-motion rules below (animation: none) leave it simply there. */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part img[data-pic-fade='true'] {
+  animation: tp-ph-pic-in 300ms ease-out;
+}
+/* A lazy picture usually arrives before it is scrolled to: until it is on screen it waits invisible over the block
+   (pending), and the fade above starts when it comes into view, so the fade is seen. */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part img[data-pic-fade='pending'] {
+  opacity: 0;
+}
+body
+  .tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part
+  :is(.tp-pic-frame, .tp-ph-inset, .tp-ph-media-tap, .tp-ph-media-hold):not(img).tp-pic-fading {
+  background: color-mix(in srgb, var(--tp-l2-teal) 45%, var(--tp-l2-ground));
+}
+@keyframes tp-ph-pic-in {
+  from {
+    opacity: 0;
+  }
+}
+/* The desktop feed fades an arrived picture the same way (user, 2026-11-11: pictures, liked videos most of all, came in
+   as dark boxes and popped). Same marks, same 300 ms, opacity only. While it waits and fades, the picture's frame wears
+   the loading block's colour (not the sink), so the block does not blink away. */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed img[data-pic-fade='true'] {
+  animation: tp-ph-pic-in 300ms ease-out;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed img[data-pic-fade='pending'] {
+  opacity: 0;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed img:is([data-pic-loading], [data-pic-fade]),
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed :is(.tp-pic-frame, .tp-ph-media-tap):not(img).tp-pic-fading {
+  background: color-mix(in srgb, var(--tp-l2-teal) 45%, var(--tp-l2-ground));
+}
+/* a row's background picture drifts on the row's timeline (top of this file): the fade is added to the drift, never in
+   its place, so the picture does not jump */
+@supports (animation-timeline: view()) {
+  body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-row:not(.tp-hero-row) .tp-pic-img[data-pic-fade='true'] {
+    animation:
+      tp-l2-drift linear both,
+      tp-ph-pic-in 300ms ease-out;
+    animation-timeline: --tp-row, auto;
+  }
+}
+
+/* Every other picture of Home (the hero's own picture, a card's thumb) fades the same way: same marks, same keyframes,
+   300 ms, opacity only (home-picture-wait.ts showPicture). A picture waits invisible (pending) until it has decoded; with
+   reduced motion (the system setting, or the root's .tp-l2-still) it then simply appears, no movement. The feed's own
+   rules above and below are more specific and win inside the feed. */
+body .tp-home.tp-look img[data-pic-fade='pending'] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body .tp-home.tp-look:not(.tp-l2-still) img[data-pic-fade='true'] {
+    animation: tp-ph-pic-in 300ms ease-out;
+  }
+}
+
+/* Reduced motion (the system setting, or Obsidian's own: home-look-rows.ts marks the root .tp-l2-still): no animation and no
+   transition anywhere in the feed, every part and line where it ends. */
+@media (prefers-reduced-motion: reduce) {
+  .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look .tp-l2-feed,
+  .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look .tp-l2-feed *,
+  .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look .tp-l2-feed *::before,
+  .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look .tp-l2-feed *::after {
+    animation: none;
+  }
+  .tp-home.tp-look .tp-l2-feed,
+  .tp-home.tp-look .tp-l2-feed *,
+  .tp-home.tp-look .tp-l2-feed *::before,
+  .tp-home.tp-look .tp-l2-feed *::after {
+    transition: none !important;
+  }
+  /* (a picture that has decoded is simply there, no fade; one still decoding stays hidden: never half-drawn) */
+  .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look
+    .tp-l2-feed
+    img[data-pic-fade='true'] {
+    opacity: 1;
+  }
+}
+/* while the curve clearance measures (home-look-clear.ts): every box where it rests */
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-measuring .tp-l2-feed,
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-measuring
+  .tp-l2-feed
+  *:not(.tp-l2-sym.tp-gm g > *) {
+  animation: none;
+}
+.tp-home.tp-look.tp-l2-measuring .tp-l2-feed,
+.tp-home.tp-look.tp-l2-measuring .tp-l2-feed *:not(.tp-l2-sym.tp-gm g > *) {
+  transition: none !important;
+}
+/* (the glyph clearance holds only the cards it measures: home-look-clear.ts keepGlyphsClear) */
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look .tp-l2-part.tp-l2-measuring {
+  animation: none;
+}
+.tp-home.tp-look .tp-l2-part.tp-l2-measuring {
+  transition: none !important;
+}
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look
+  .tp-l2-part.tp-l2-measuring
+  *:not(.tp-l2-sym.tp-gm g > *) {
+  animation: none;
+}
+.tp-home.tp-look .tp-l2-part.tp-l2-measuring *:not(.tp-l2-sym.tp-gm g > *) {
+  transition: none !important;
+}
+/* (the slow glyph motion is not stopped by the measure: a stopped css animation starts over at 0, so every glyph on
+   screen restarted each time a card woke or a picture arrived. Its parts are held at rest by an important transform
+   instead, which wins over a running animation and moves no box the measure reads: home-glyph-motion.css) */
+.tp-home.tp-look.tp-l2-measuring .tp-l2-feed .tp-l2-sym.tp-gm g > *,
+.tp-home.tp-look .tp-l2-part.tp-l2-measuring .tp-l2-sym.tp-gm g > * {
+  transform: none !important;
+}
+/* (the measure runs each time a picture arrives; a fade in progress would start over every time, so a fading picture
+   keeps its fade through it: opacity only, it moves no box) */
+@media (prefers-reduced-motion: no-preference) {
+  body .tp-home.tp-look.tp-l2-measuring:not(.tp-l2-still) .tp-l2-feed img[data-pic-fade='true'] {
+    animation: tp-ph-pic-in 300ms ease-out !important;
+  }
+  body .tp-home.tp-look:not(.tp-l2-still) .tp-l2-part.tp-l2-measuring img[data-pic-fade='true'] {
+    animation: tp-ph-pic-in 300ms ease-out !important;
+  }
+}
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-still .tp-l2-feed,
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-still .tp-l2-feed *,
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-still .tp-l2-feed *::before,
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-still .tp-l2-feed *::after {
+  animation: none;
+}
+.tp-home.tp-look.tp-l2-still .tp-l2-feed,
+.tp-home.tp-look.tp-l2-still .tp-l2-feed *,
+.tp-home.tp-look.tp-l2-still .tp-l2-feed *::before,
+.tp-home.tp-look.tp-l2-still .tp-l2-feed *::after {
+  transition: none !important;
+}
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-still
+  .tp-l2-feed
+  img[data-pic-fade='true'] {
+  opacity: 1;
+}

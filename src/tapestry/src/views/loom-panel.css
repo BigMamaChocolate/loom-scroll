@@ -1,0 +1,165 @@
+/* The Loom panel (right sidebar), from the approved mock C:\Vaults\Claude\loom-personal\loom-panel-mock\loom-panel-mock.html
+   (mock 2, 2026-11-11). Written with tp- ; the build renames it to lp-. The logo and group names are Home's row label
+   (Cinzel, ochre) on the ground above each card; the card, 32 px inset, label pill and "…" list are Home's. Colours are the
+   palette variables only (ochre is the brand's --tp-ochre). Flat and calm: no shadow, no hover effect, no motion. */
+
+.tp-lpn-host.view-content {
+  padding: 0;
+  background: var(--tp-ground, #141312);
+  overflow-y: auto;
+}
+.tp-lpn {
+  --tp-f-look-display: 'Look Cinzel', serif;
+  --tp-f-look-body: 'Look Nunito Sans', system-ui, sans-serif;
+  padding: 32px 20px;
+  box-sizing: border-box;
+  background: var(--tp-ground, #141312);
+  color: var(--tp-text);
+  font-family: var(--tp-f-look-body);
+}
+.tp-lpn-logo,
+.tp-lpn-label {
+  margin: 0;
+  font: 400 24px/1.2 var(--tp-f-look-display);
+  color: var(--tp-ochre);
+}
+.tp-lpn-logo {
+  margin: 0 12px;
+}
+.tp-lpn-label {
+  padding: 36px 12px 12px;
+}
+.tp-lpn-logo + .tp-lpn-label {
+  padding-top: 28px;
+}
+.tp-lpn-card {
+  position: relative;
+  padding: 12px 32px;
+  border-radius: 28px;
+  background: var(--tp-panel);
+}
+.tp-lpn .tp-lpn-row,
+.tp-lpn .tp-lpn-row:hover,
+.tp-lpn .tp-lpn-row:active {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 0;
+  white-space: normal;
+  border: 0;
+  border-top: 1px solid var(--tp-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--tp-text);
+  font: 400 15px/1.4 var(--tp-f-look-body);
+  text-align: left;
+  cursor: pointer;
+}
+.tp-lpn .tp-lpn-row:first-child {
+  border-top: 0;
+}
+.tp-lpn .tp-lpn-row.tp-lpn-more,
+.tp-lpn .tp-lpn-row.tp-lpn-more:hover {
+  color: var(--tp-text);
+}
+.tp-lpn .tp-lpn-row[hidden] {
+  display: none;
+}
+.tp-lpn-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* something waits: an ochre dot (the "…" list's dot), never a number or a word */
+.tp-lpn-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tp-ochre);
+}
+
+/* the foot: Home's round "…" and its list (210 px, 48 px rows, an ochre dot), opening upward */
+.tp-lpn-foot {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  padding: 20px 12px 0;
+}
+.tp-lpn .tp-lpn-dots,
+.tp-lpn .tp-lpn-dots:hover,
+.tp-lpn .tp-lpn-dots:active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--tp-dim);
+  border-radius: 22px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--tp-text);
+  font: 400 15px/1 var(--tp-f-look-body);
+  cursor: pointer;
+}
+.tp-lpn-menu {
+  position: absolute;
+  right: 12px;
+  bottom: 52px;
+  width: 210px;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid var(--tp-dim);
+  border-radius: 16px;
+  background: var(--tp-panel);
+}
+.tp-lpn .tp-lpn-menu[hidden] {
+  display: none;
+}
+.tp-lpn .tp-lpn-item,
+.tp-lpn .tp-lpn-item:hover,
+.tp-lpn .tp-lpn-item:active {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  padding: 0 18px;
+  white-space: normal;
+  border: 0;
+  border-bottom: 1px solid var(--tp-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--tp-text);
+  font: 400 15px/1.2 var(--tp-f-look-body);
+  text-align: left;
+  cursor: pointer;
+}
+.tp-lpn .tp-lpn-item:last-child {
+  border-bottom: 0;
+}
+.tp-lpn-item::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tp-ochre);
+}
+.tp-lpn-item .tp-lpn-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
