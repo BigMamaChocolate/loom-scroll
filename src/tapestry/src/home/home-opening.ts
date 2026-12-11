@@ -1,42 +1,35 @@
 // caps: none
-// Tapestry (view): Home: the opening's pure side. The greeting spot says LOOM (second word hidden), then by itself
-// the L rolls to G and the M to D (the OO never moves) while the second word fades in; on the phone the date, the
-// time, the search bar and the cards rise in after it (user, 2026-11-23: no big centred LOOM, no shrink or move, no
-// 3 seconds; keep the roll, under 1.5 s).
+// Tapestry (view): Home: the opening's pure side. The greeting's first word, GOOD, fades in in its own place and sits
+// alone (the second word hidden), then the second word fades in; on the phone the date, the time, the search bar and
+// the cards rise in after it (user, 2026-12-11: no LOOM, no rolling letters, GOOD from its first frame; no big centred
+// logo, no move, under 1.5 s).
 // ONE timing table per screen (ms from the start) that the css reads through css variables set on the root, which
-// opening plays (LOOM in place, a plain rise, or nothing), which cards cascade, and the once-per-app-launch flag. No
+// opening plays (GOOD in place, a plain rise, or nothing), which cards cascade, and the once-per-app-launch flag. No
 // DOM here.
 
 /** The pieces every opening shares, in ms. */
 const OPENING = {
   fadeAt: 0,
   fadeMs: 120,
-  rollMs: 300,
   riseMs: 350,
   endMarginMs: 60,
   cardStepMs: 40,
   cardMs: 240
 };
 
-/** The desktop opening, in ms from the start: LOOM fades in already in the greeting's place at its own size (0-300) and
- * sits there alone (the second word is hidden) to 600, then by itself the L rolls to G 600-900 and the M to D 700-1000,
- * and the second word fades in as the roll starts (600-950); with its end margin the class comes off at 1060 ms, under
- * the 1.5 s law (user, 2026-11-24: the second word comes in with the roll, not after it). */
+/** The desktop opening, in ms from the start: GOOD fades in in its own place at its own size (0-300) and sits there
+ * alone (the second word is hidden) to 600, then the second word fades in (600-950); with its end margin the class
+ * comes off at 1010 ms, under the 1.5 s law. */
 const IN_PLACE = {
   fadeMs: 300,
-  rollAAt: 600,
-  rollBAt: 700,
   word2At: 600
 };
 
-/** The phone opening, in ms from the start (the law: under 1.5 s, cards on show): LOOM shows in the greeting's place
- * (0-160) and sits there alone (the second word is hidden), then by itself the L rolls to G 400-700 and the M to D
- * 440-740 while the second word fades in at 400; the date, the time and the search bar rise in, and the cards one
- * after another, the last of them done about 1.1 s in. */
+/** The phone opening, in ms from the start (the law: under 1.5 s, cards on show): GOOD fades in in the greeting's place
+ * (0-160) and sits there alone (the second word is hidden), then the second word fades in at 400; the date, the time
+ * and the search bar rise in, and the cards one after another, the last of them done about 1.1 s in. */
 const PHONE_IN_PLACE = {
   fadeMs: 160,
-  rollAAt: 400,
-  rollBAt: 440,
   word2At: 400,
   dateAt: 550,
   timeAt: 560,
@@ -69,8 +62,8 @@ function resetOpeningPlayed(): void {
 }
 
 /** @returns {'inplace'|'rise'|'none'} which opening plays: none when it already played in this launch or motion is
- * reduced; when the greeting starts with GOOD (its linked OO is the wordmark's) LOOM in place, on the phone and the
- * desktop alike; else a plain rise */
+ * reduced; when the greeting starts with GOOD (its linked OO is the wordmark's) GOOD fades in place, on the phone and
+ * the desktop alike; else a plain rise */
 function getOpeningKind({
   hasPlayed,
   isStill,
@@ -93,9 +86,6 @@ function getOpeningVars(kind: string, isPhone = false): Record<string, string> {
   const place = isPhone ? PHONE_IN_PLACE : IN_PLACE;
   const vars: Record<string, string> = {
     '--wh-wm-fade-ms': getMs(isRise ? OPENING.fadeMs : place.fadeMs),
-    '--wh-wm-roll-a-at': getMs(place.rollAAt),
-    '--wh-wm-roll-b-at': getMs(place.rollBAt),
-    '--wh-wm-roll-ms': getMs(OPENING.rollMs),
     '--wh-wm-word1-at': getMs(isRise ? RISE.word1At : OPENING.fadeAt),
     '--wh-wm-word2-at': getMs(times.word2At),
     '--wh-wm-rise-ms': getMs(OPENING.riseMs)
@@ -119,8 +109,7 @@ function getOpeningEndMs(kind: string, cardCount = 0, isPhone = false): number {
   const isRise = kind === 'rise';
   if (!isPhone) {
     const word2At = isRise ? RISE.word2At : IN_PLACE.word2At;
-    const rollEnd = isRise ? 0 : IN_PLACE.rollBAt + OPENING.rollMs;
-    return Math.max(word2At + OPENING.riseMs, rollEnd) + OPENING.endMarginMs;
+    return word2At + OPENING.riseMs + OPENING.endMarginMs;
   }
   const times = isRise ? PHONE_RISE : PHONE_IN_PLACE;
   if (cardCount < 1) return times.pillAt + OPENING.riseMs + OPENING.endMarginMs;

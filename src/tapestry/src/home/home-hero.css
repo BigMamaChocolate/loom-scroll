@@ -687,11 +687,9 @@ body .tp-home.tp-ph-on .tp-ph-row-sub {
 @keyframes tp-ph-row-in {
   from {
     transform: translateY(-14px);
-    clip-path: inset(0 0 100% 0);
   }
   to {
     transform: none;
-    clip-path: inset(0 0 0 0);
   }
 }
 /* the keyboard ring is drawn inside the row: the list clips at its rounded edge, so an outside ring was cut off */

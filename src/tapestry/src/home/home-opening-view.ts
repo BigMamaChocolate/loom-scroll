@@ -1,9 +1,9 @@
 // caps: none
 // Tapestry (view): Home: the opening (once per app launch), on the phone and the desktop. playOpening marks the Home
-// root; the css (home-opening.css) plays the greeting (LOOM in its place, the L rolls to G and the M to D, then the
-// second word rises) and, on the phone, the date, the time, the search bar and the cards, from one timing table
-// (home-opening.ts) set on the root as css variables. There is no big centred logo and no move. Nothing is
-// scroll-linked; a timer takes the class off again, and a change of hero state ends it.
+// root; the css (home-opening.css) plays the greeting (GOOD fades in in its place, then the second word fades in)
+// and, on the phone, the date, the time, the search bar and the cards, from one timing table (home-opening.ts) set on
+// the root as css variables. There is no big centred logo and no move. Nothing is scroll-linked; a timer takes the
+// class off again, and a change of hero state ends it.
 import type { HomeFreedPartState } from './home-view-state';
 const { isReducedMotion } = require('./home-constants.ts');
 const {
@@ -15,10 +15,9 @@ const {
   hasOpeningPlayed,
   markOpeningPlayed
 } = require('./home-opening.ts');
-const { measureWordmark } = require('./home-opening-measure.ts');
 const { startTimeout } = require('../pieces/owned-timers.ts');
 
-/** The opening waits at most this long (ms) for the fonts, so LOOM is drawn in the display face. */
+/** The opening waits at most this long (ms) for the fonts, so GOOD is drawn in the display face. */
 const FONT_WAIT_MS = 800;
 /** The opening waits at most this long (ms) for the pane to be on screen, looking every SHOWN_POLL_MS. */
 const SHOWN_WAIT_MS = 10000;
@@ -52,7 +51,7 @@ class HomeOpening {
     this.endOpening();
     markOpeningPlayed();
     const token = (this.openingToken = (this.openingToken || 0) + 1);
-    // marked and held at once, so nothing shows early while the fonts load and the word is measured
+    // marked and held at once, so nothing shows early while the fonts load
     this.setOpeningVars(root, { ...getOpeningVars(kind, this.isPhoneHero()), '--wh-wm-play': 'paused' });
     root.addClass('is-opening', 'is-opening-' + kind);
     if (kind === 'inplace') root.addClass('is-opening-wordmark');
@@ -73,12 +72,11 @@ class HomeOpening {
     }
   }
 
-  /** The page is measured and the vars set: the css is released and a timer will take the class off. */
+  /** The cards are marked and the vars set: the css is released and a timer will take the class off. */
   startOpening(kind: string) {
     const isPhone = this.isPhoneHero(),
-      measured = this.measureFor(kind),
       cards = isPhone ? this.markCascade() : 0;
-    this.setOpeningVars(this.root, { ...measured, '--wh-wm-play': 'running' });
+    this.setOpeningVars(this.root, { '--wh-wm-play': 'running' });
     this.openingTimer = startTimeout(this, () => this.endOpening(), getOpeningEndMs(kind, cards, isPhone));
   }
 
@@ -118,28 +116,13 @@ class HomeOpening {
     this.openingNames = [...names];
   }
 
-  /** @returns {Promise} resolves when the greeting's font is loaded (so LOOM is measured and drawn in it), or after
+  /** @returns {Promise} resolves when the greeting's font is loaded (so GOOD is drawn in it), or after
    * FONT_WAIT_MS at the latest */
   waitForOpeningFonts() {
     if (typeof document === 'undefined' || !document.fonts || !this.greetEl) return Promise.resolve();
     const face = getComputedStyle(this.greetEl).font,
       loaded = document.fonts.load(face, 'GOODgood').then(() => document.fonts.ready);
     return Promise.race([loaded, new Promise((done) => startTimeout(this, () => done(undefined), FONT_WAIT_MS))]);
-  }
-
-  /** @returns the measured css variables for an opening: in place with the slot widths, else none */
-  measureFor(kind: string) {
-    if (kind !== 'inplace') return {};
-    const found = measureWordmark(this.greetEl);
-    return found ? this.getSlotVars(found) : {};
-  }
-
-  /** @returns where the L ends and the OO ends, in the word's own px (a zoomed hero shows each as `zoom` screen px) */
-  getSlotVars(found: any) {
-    return {
-      '--wh-wm-a-w': found.slotAWidth / found.scale + 'px',
-      '--wh-wm-o-w': found.pairWidth / found.scale + 'px'
-    };
   }
 
   /** Phone: the cards in view on arrival (fully entered) get the time-based rise, numbered top card first; a row label

@@ -44,8 +44,7 @@ class WorkHomeInput {
     if (first.toUpperCase() === 'GOOD')
       drawGreetingWord(this.greetEl, {
         cls: 'wh-wm-word1',
-        parts: splitGoodWord(first),
-        marks: ['L', 'm'] // (the desktop greeting is in mixed case, so is its wordmark)
+        parts: splitGoodWord(first)
       });
     else this.greetEl.createSpan({ cls: 'wh-wm-word wh-wm-word1', text: first });
     this.greetEl.createEl('br');

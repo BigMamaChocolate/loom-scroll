@@ -103,7 +103,7 @@ body .tp-home.tp-ph-on .tp-wm-oo.is-pulse::after {
 
 /* 5. the search pill opens: its rust is drawn as a layer behind the field (so the words never stretch) and the layer widens
    about 12 px each side with a spring when the field is focused, or still holds text; it returns on blur once the field is
-   empty. The results then grow out of the pill's bottom edge: clipped from the pill, scaled down from the top. */
+   empty. The results then appear with the pill. */
 body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-hero-box {
   isolation: isolate;
   background: transparent;
@@ -120,20 +120,6 @@ body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-hero-box::before {
 body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-hero-box:focus-within::before,
 body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-hero-box.has-text::before {
   transform: scaleX(1.07);
-}
-body .tp-home.tp-ph-on .tp-ph-pillwrap .tp-drop:not(.is-empty) .tp-drop-in {
-  transform-origin: 50% 0;
-  animation: tp-micro-drop 0.32s cubic-bezier(0.65, 0, 0.35, 1) backwards;
-}
-@keyframes tp-micro-drop {
-  from {
-    transform: scaleY(0.92);
-    clip-path: inset(0 0 100% 0);
-  }
-  to {
-    transform: none;
-    clip-path: inset(0 0 0 0);
-  }
 }
 
 /* 6. the caret (now the round button at the screen's foot) dips 2 px under the thumb for a tenth of a second */

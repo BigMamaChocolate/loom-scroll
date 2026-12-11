@@ -7,7 +7,7 @@
 // the card comes back). The times are here too. Tested in Node: tapestry/test/home/home-close-kind.test.js.
 const { resolveAction, CLOSES_OF } = require('../../../shuttle/src/actions/actions.ts');
 
-/** The fold: the card's bottom edge rises to its top (clip-path), then it fades a little. */
+/** The close: the card fades out (Later also slides 24 px right). */
 const FOLD_MS = 300;
 /** The Done tick draws on the button. */
 const TICK_MS = 220;

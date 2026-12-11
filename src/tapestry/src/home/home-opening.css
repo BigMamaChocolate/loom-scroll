@@ -1,15 +1,13 @@
 /* ---------- the opening, desktop and phone (home-opening-view.ts adds .is-opening on the Home root; once per app launch) ----------
-   No big centred LOOM and no move: LOOM shows in the greeting's own place, the L rolls to G and the M to D, then the rest
-   rises (the phone also brings the date, the time, the search bar and the cards).
+   No big centred logo and no move: the greeting's first word, GOOD, fades in in its own place and sits alone, then the
+   second word fades in (the phone also rises the date, the time and the search bar, and the cards cascade).
    Written with tp- ; the build renames it. ONE timing table lives in home-opening.ts; JS sets it on the root as the --tp-wm-*
-   variables read below. Only transform, opacity and clip-path animate, and every piece uses fill-mode backwards, so a piece
+   variables read below. Only transform and opacity animate, and every piece uses fill-mode backwards, so a piece
    waits hidden until its turn and, when the class is removed, nothing jumps (the end state is the normal state).
 
    The greeting's first word is built by home-greeting-word.ts for the phone and the desktop (the phone draws it at rest): slot A (G), the linked OO as one
-   text node, slot B (D). The slots stay plain INLINE spans (an atomic box would break the font's kerning and move the D).
-   While the opening plays, the slots' own letters are hidden (visibility) and pseudo-elements draw the roll (the letters come
-   from data attributes, so no text is added). The OO never moves relative to the word: the slots keep the final width and
-   the L / M hang off the OO (L right-aligned to it, M left-aligned), so layout never animates. */
+   text node, slot B (D). The slots stay plain INLINE spans (an atomic box would break the font's kerning and move the D);
+   they hold the real letters the whole time. */
 
 /* the words are inline-blocks so they can move (a plain inline span ignores transform); they lay out as the text did */
 .tp-home .tp-wm-word,
@@ -19,13 +17,12 @@
 
 /* the display face's G has a swash that runs under the linked OO, so the gap after the G was about half the gap before the D
    (measured: 5 px against 9 px at 64 px type); the G's slot adds the difference, so the gaps of the word are even.
-   The slot's own width carries it (the roll's L inherits it, and --tp-wm-a-w is read from the slot), so the OO, the roll and
-   the D all move with it. */
+   The slot's own width carries it, so the OO and the D move with it. */
 .tp-home .tp-wm-slot-a {
   letter-spacing: 0.06em;
 }
 
-/* 1. LOOM appears where GOOD sits, at the greeting's own size (a short fade), then the roll below. It is the greeting's own
+/* 1. GOOD appears in its own place, at the greeting's own size (a short fade) with its real letters. It is the greeting's own
    first word, so the end is the normal state. */
 .tp-home.is-opening-wordmark .tp-wm-word {
   animation: tp-wm-fade var(--tp-wm-fade-ms) ease-out backwards;
@@ -38,83 +35,8 @@
     opacity: 1;
   }
 }
-/* 2. the slot machine. The four letters are pseudo-elements, all placed against the word (position: relative) at top: 0 with the
-   word's own line-height, so they sit exactly where the real letters do: L = slot A's ::before (right edge on the OO's left
-   edge), G = the word's ::before, M = slot B's ::after (left edge on the OO's right edge), D = the word's ::after. They sit
-   only at the word's two ends, never between the letters, because an out-of-flow box inside the text would break the font's
-   kerning (the D would move). The real G and D are hidden meanwhile. --tp-wm-a-w and --tp-wm-o-w (slot A's and the OO's width,
-   set by JS) place the L and the M.
-   Each rolling letter carries its own clip window (the word's line, see the keyframes); the OO is never clipped. The old
-   letter leaves upward, the new one arrives from below. */
-.tp-home.is-opening-wordmark .tp-wm-word {
-  position: relative;
-}
-.tp-home.is-opening-wordmark .tp-wm-slot {
-  visibility: hidden;
-}
-.tp-home.is-opening-wordmark .tp-wm-word::before,
-.tp-home.is-opening-wordmark .tp-wm-word::after,
-.tp-home.is-opening-wordmark .tp-wm-slot-a::before,
-.tp-home.is-opening-wordmark .tp-wm-slot-b::after {
-  visibility: visible;
-  position: absolute;
-  top: 0;
-  white-space: nowrap;
-}
-.tp-home.is-opening-wordmark .tp-wm-slot-a::before {
-  content: attr(data-from);
-  right: calc(100% - var(--tp-wm-a-w));
-  animation: tp-wm-out var(--tp-wm-roll-ms) ease-out var(--tp-wm-roll-a-at) both;
-}
-.tp-home.is-opening-wordmark .tp-wm-word::before {
-  content: attr(data-first);
-  left: 0;
-  animation: tp-wm-in var(--tp-wm-roll-ms) ease-out var(--tp-wm-roll-a-at) backwards;
-}
-.tp-home.is-opening-wordmark .tp-wm-slot-b::after {
-  content: attr(data-from);
-  left: calc(var(--tp-wm-a-w) + var(--tp-wm-o-w));
-  animation: tp-wm-out var(--tp-wm-roll-ms) ease-out var(--tp-wm-roll-b-at) both;
-}
-.tp-home.is-opening-wordmark .tp-wm-word::after {
-  content: attr(data-last);
-  right: 0;
-  animation: tp-wm-in var(--tp-wm-roll-ms) ease-out var(--tp-wm-roll-b-at) backwards;
-}
-/* Each rolling letter is clipped to ONE window: the word's line (from -0.15em to 1.2em, the font's own box). A clip-path moves
-   with its element, so the clip is animated against the move in the same keyframes (same timing, so exact): at a shift of
-   dy the window in the letter's own box is [-0.15em - dy, 1.2em - dy]; the letter's box is 1.05em high, so
-   inset-top = -0.15em - dy and inset-bottom = -0.15em + dy. Out: dy 0 to -1.4em; in: dy 1.4em to 0. The letter is visible
-   only inside the window at every instant and fully clipped once it has left. Sides: 1em of room. */
-@keyframes tp-wm-out {
-  from {
-    transform: none;
-    clip-path: inset(-0.15em -1em -0.15em -1em);
-  }
-  to {
-    transform: translateY(-1.4em);
-    clip-path: inset(1.25em -1em -1.55em -1em);
-  }
-}
-@keyframes tp-wm-in {
-  from {
-    transform: translateY(1.4em);
-    clip-path: inset(-1.55em -1em 1.25em -1em);
-  }
-  to {
-    transform: none;
-    clip-path: inset(-0.15em -1em -0.15em -1em);
-  }
-}
 
-/* The roll's pieces get their own compositor layer only while the opening plays (the class comes off at its end), so the
-   roll moves on the GPU and the layer is not kept afterwards. */
-.tp-home.is-opening-wordmark .tp-wm-word::before,
-.tp-home.is-opening-wordmark .tp-wm-word::after,
-.tp-home.is-opening-wordmark .tp-wm-slot-a::before,
-.tp-home.is-opening-wordmark .tp-wm-slot-b::after {
-  will-change: transform;
-}
+/* (its own compositor layer only while the opening plays: the class comes off at its end) */
 .tp-home.is-opening .tp-wm-word,
 .tp-home.is-opening .tp-wm-word2 {
   will-change: opacity, transform;
@@ -139,8 +61,8 @@
     transform: none;
   }
 }
-/* 3a. with LOOM in place, the second word is hidden while LOOM sits alone, then fades in (opacity only, no move) at the
-   same moment the roll starts (--tp-wm-word2-at is the roll's start) */
+/* 3a. with GOOD in place, the second word is hidden while GOOD sits alone, then fades in (opacity only, no move) at
+   --tp-wm-word2-at */
 .tp-home.is-opening-inplace .tp-wm-word2 {
   animation: tp-wm-fade var(--tp-wm-rise-ms) ease-out var(--tp-wm-word2-at) backwards;
 }
@@ -206,14 +128,10 @@ body
   visibility: hidden;
 }
 
-/* held until the measuring is done and the vars are set (JS sets --tp-wm-play to running). Last on purpose: the animation
+/* held until the vars are set (JS sets --tp-wm-play to running). Last on purpose: the animation
    shorthands above would reset it. */
 .tp-home.is-opening .tp-wm-word,
 .tp-home.is-opening .tp-wm-word2,
-.tp-home.is-opening .tp-wm-word::before,
-.tp-home.is-opening .tp-wm-word::after,
-.tp-home.is-opening .tp-wm-slot-a::before,
-.tp-home.is-opening .tp-wm-slot-b::after,
 body .tp-home.is-opening.tp-ph-on .tp-ph-d,
 body .tp-home.is-opening.tp-ph-on .tp-ph-clockrow,
 body .tp-home.is-opening.tp-ph-on .tp-ph-pillwrap {
@@ -221,10 +139,10 @@ body .tp-home.is-opening.tp-ph-on .tp-ph-pillwrap {
 }
 
 /* reduced motion (the system setting, or Obsidian's own tp-l2-still): the opening never starts, and if a class is left
-   over nothing moves and the letters are the final ones.
+   over nothing moves.
    None of these is !important: each wins by specificity. The root class is written ten times (.tp-l2-still) or eleven
    times (.tp-home), which puts every stop above every animation rule of the page (the highest is nine classes, the phone
-   cards' opening cascade) and above the visibility and content rules of the opening above. No inline style and no other
+   cards' opening cascade). No inline style and no other
    !important rule of a different value reaches these elements. */
 .tp-home.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still
   .tp-wm-word,
@@ -240,20 +158,6 @@ body .tp-home.is-opening.tp-ph-on .tp-ph-pillwrap {
   .tp-wm-cascade {
   animation: none;
 }
-.tp-home.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still
-  .tp-wm-slot {
-  visibility: visible;
-}
-.tp-home.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still
-  .tp-wm-word::before,
-.tp-home.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still
-  .tp-wm-word::after,
-.tp-home.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still
-  .tp-wm-slot::before,
-.tp-home.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still.tp-l2-still
-  .tp-wm-slot::after {
-  content: none;
-}
 @media (prefers-reduced-motion: reduce) {
   .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-wm-word,
   .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-wm-word2,
@@ -262,14 +166,5 @@ body .tp-home.is-opening.tp-ph-on .tp-ph-pillwrap {
   .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-ph-on .tp-ph-pillwrap,
   .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-ph-on .tp-wm-cascade {
     animation: none;
-  }
-  .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-wm-slot {
-    visibility: visible;
-  }
-  .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-wm-word::before,
-  .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-wm-word::after,
-  .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-wm-slot::before,
-  .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-wm-slot::after {
-    content: none;
   }
 }

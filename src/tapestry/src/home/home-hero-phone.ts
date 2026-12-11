@@ -231,7 +231,6 @@ class WorkHomeHeroPhone {
       drawGreetingWord(greet, {
         cls: 'wh-ph-word1',
         parts: words.parts,
-        marks: ['L', 'M'],
         attr: { 'aria-hidden': 'true' }
       });
     else greet.createSpan({ cls: 'wh-wm-word wh-ph-word1', attr: { 'aria-hidden': 'true' } }).setText(words.word1);
