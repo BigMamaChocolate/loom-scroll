@@ -189,8 +189,15 @@ function getResolvedPic(found: any, resolveImage?: ImageResolver) {
   return { ...found, data: { ...found.data, pic: shown } };
 }
 
+/** The words under a note card's headline: its own line; a note with no other words says so (never the headline). */
+function getCardBody(noteData: any): string {
+  if (noteData.line) return noteData.line;
+  if (noteData.isMediaNote) return '';
+  return 'Nothing else written in this note yet.';
+}
+
 function getForgottenCard(found: any, now: number, round: number) {
-  const { path, folder, title, line, pic, tags, notes } = found.data;
+  const { path, folder, title, pic, tags, notes } = found.data;
   return {
     id: getForgottenId(path, round),
     key: path,
@@ -199,7 +206,7 @@ function getForgottenCard(found: any, now: number, round: number) {
     source: 'Notes · forgotten',
     tag: getScrollLabel(tags, folder, title), // (from the note's tags, never the title's words: scroll-label.ts)
     title,
-    text: line,
+    text: getCardBody(found.data),
     pic,
     ...(getMediaDateLine(found.data) ? { date: getMediaDateLine(found.data) } : {}),
     ...(Array.isArray(notes) && notes.length ? { notes } : {}),

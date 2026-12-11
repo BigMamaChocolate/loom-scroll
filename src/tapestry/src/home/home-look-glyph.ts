@@ -11,6 +11,7 @@ const { isRoomyCard } = require('./home-look-foot-words.ts');
 const { drawLookSymbol, LOOK_SYMBOL_NAMES } = require('../art/look-symbols.ts');
 const { drawCoverSymbol, getCoverRing } = require('../art/look-cover-symbols.ts');
 const { getCardGlyph } = require('../../../shuttle/src/look/card-art.ts');
+const { getShownOffset } = require('../art/look-shown-box.ts');
 import type { LoomEl } from '../types/dom';
 
 type GlyphPlace = { gx?: number; gy?: number };
@@ -30,6 +31,7 @@ function getRoomySymbol(slot, part): string | undefined {
  *  picture that failed) shows its tile motif; a roomy card in a tall slot its default glyph. An unknown saved name
  *  draws none. @param entry the card's settings */
 function getSlotSymbol(entry, slot, part): string | undefined {
+  if (part.hasCircleGlyph) return undefined; // (it wraps a circle that holds a glyph: owner, 2026-12-11)
   const isBare = slot.classList.contains('wh-l2-tile') || slot.classList.contains('wh-l2-noart');
   const glyph = getCardGlyph(
     entry,
@@ -98,7 +100,18 @@ function takeGlyphHolder(slot: LoomEl, symbol: string | undefined, markup: strin
   return glyph;
 }
 
-/** The svg of the slot's symbol at the slot's size. */
+const SHOWN_PRECISION = 100;
+
+/** The markup moved by (x, y) px inside its svg: the view box starts at minus the move, so the drawing sits further
+ *  right and down by it and the svg's own box stays. No move gives the markup as it was. */
+function getMovedMarkup(markup: string, move: { x: number; y: number }): string {
+  if (!move.x && !move.y) return markup;
+  const round = (value: number): number => Math.round(value * SHOWN_PRECISION) / SHOWN_PRECISION;
+  return markup.replace(/viewBox="0 0 /, `viewBox="${round(-move.x)} ${round(-move.y)} `);
+}
+
+/** The svg of the slot's symbol at the slot's size. A quiet tile with a bite (the porthole's Capture seat) centres its
+ *  symbol on what shows of it once the bite is cut (art/look-shown-box.ts), not on its whole box. */
 function getGlyphMarkup(slot: LoomEl, symbol: string, look: { part; size: { w: number; h: number } }): string {
   const { part, size } = look;
   if (symbol === 'thin') return getThinSvg(size);
@@ -107,7 +120,9 @@ function getGlyphMarkup(slot: LoomEl, symbol: string, look: { part; size: { w: n
   // (a project's cover, not the board's empty ones, takes the Projects row's big art: look-cover-scale.ts)
   if (slot.hasAttribute('data-cover'))
     return drawCoverSymbol(symbol, { ...box, isProjectRow: part.source?.kind === 'cover' }, 'currentColor');
-  return drawLookSymbol(symbol, box, 'currentColor', part.id);
+  const markup = drawLookSymbol(symbol, box, 'currentColor', part.id);
+  if (!part.bite || !slot.classList.contains('wh-l2-tile')) return markup;
+  return getMovedMarkup(markup, getShownOffset({ w: size.w, h: size.h }, part.bite));
 }
 
 /** Tells the "Add more projects" card right after a project cover how wide the solid ring of that cover's symbol is
@@ -149,4 +164,12 @@ function drawSlotGlyph(slot: LoomEl, look: { part; size: { w: number; h: number 
 }
 
 if (typeof module !== 'undefined')
-  module.exports = { getSlotSymbol, setGlyphCentre, setGlyphPlace, drawSlotGlyph, isGlyphChosen, setGlyphClear };
+  module.exports = {
+    getMovedMarkup,
+    getSlotSymbol,
+    setGlyphCentre,
+    setGlyphPlace,
+    drawSlotGlyph,
+    isGlyphChosen,
+    setGlyphClear
+  };

@@ -27,7 +27,8 @@ const getParts = (plugin) => ({
   // (Capture holds the Todos card here: when empty it does not ask for an event, whose card it no longer shows)
   hintLabels: { Capture: 'Todos' }
 });
-// (and with no open todo the Capture seat is left out whole: no card, no header, no hint; Home reads this)
+// (and with no open todo and no card for the seat, the Capture seat holds its place as a quiet tile: no Todos card, no
+// header, no hint; Home reads this)
 const QUIET_SEATS = ['capture'];
 
 /**

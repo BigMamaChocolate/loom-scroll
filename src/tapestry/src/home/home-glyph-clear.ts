@@ -151,19 +151,73 @@ function findNearestMove(look: Look, lefts: number[], tops: number[]): Move | nu
   return best;
 }
 
+/** The rows (px apart) and the steps across the shown span is read at: a row of the glyph's band is read at each. */
+const SPAN_ROW = 4;
+
+/** @returns how far across the card (left, right, in its px) the card shows over the rows of a band, read from its real
+ *  shape: the rightmost of the rows' left edges and the leftmost of their right edges, so a glyph centred between them
+ *  has the card's shape on both sides on every row it covers. A card with a neighbour's bite or its own tail under a
+ *  card beside it shows less than its box; one with neither shows all of it. null when no row of the band is in it. */
+function getShownSpan(
+  isInside: (x: number, y: number) => boolean,
+  card: { w: number; h: number },
+  band: { top: number; bottom: number }
+): { left: number; right: number } | null {
+  let left = 0,
+    right = card.w,
+    isSeen = false;
+  for (let rowY = band.top; rowY <= band.bottom + SPAN_ROW; rowY += SPAN_ROW) {
+    const row = Math.min(Math.max(rowY, 0), band.bottom, card.h);
+    let first = 0;
+    while (first < card.w && !isInside(first, row)) first++;
+    if (first >= card.w) continue;
+    let last = card.w;
+    while (last > first && !isInside(last, row)) last--;
+    isSeen = true;
+    left = Math.max(left, first);
+    right = Math.min(right, last);
+  }
+  return isSeen && right > left ? { left, right } : null;
+}
+
+/** A glyph left where it is, or moved, on a card that a neighbour bites into: moved across so it is centred on what
+ *  shows of the card over its own rows (getShownSpan), when it keeps its clearance from the words and its ring stays in
+ *  the card's shape and 20 px from its edges there; else the move as it was. Pure: boxes in, a move out. */
+function getRecentredMove(look: Look, move: Move | null): Move | null {
+  const { glyph, card, words, isInside } = look;
+  if (!move || !isInside) return move;
+  const now = { ...glyph, x: glyph.x + move.dx, y: glyph.y + move.dy },
+    span = getShownSpan(isInside, card, { top: now.y, bottom: now.y + now.h });
+  if (!span) return move;
+  const placed = { ...now, x: span.left + (span.right - span.left - now.w) / HALF };
+  const isRoomy = placed.x >= EDGE && placed.x + placed.w <= card.w - EDGE;
+  if (Math.abs(placed.x - now.x) < ALIGNED || !isRoomy) return move;
+  return isClearOfWords(placed, words) && isRingInside(placed, isInside)
+    ? { dx: move.dx + placed.x - now.x, dy: move.dy }
+    : move;
+}
+
 /** The phone's glyph: centred across the card and down the empty area between the header row and the first words below
  *  it, GLYPH_CLEAR from both. Pure: boxes in, a move out.
  *  @param look the glyph's box, the card's size, the boxes of its words, and where the header row ends (all in px)
  *  @returns the move that centres the glyph, or null when the area is too short for it or its ring leaves the card's
  *  shape (the glyph is left out). `area` is the span across the card the glyph is centred in (the whole card width
  *  when left out; an L-shaped card's top arm, its words and Now's notch being to the right of it) */
-function getCentredMove(look: Look & { headerBottom: number; area?: { left: number; right: number } }): Move | null {
-  const { glyph, card, words, headerBottom, isInside, area = { left: 0, right: card.w } } = look;
+function getCentredMove(
+  look: Look & { headerBottom: number; area?: { left: number; right: number }; isOnShown?: boolean }
+): Move | null {
+  const { glyph, card, words, headerBottom, isInside, isOnShown } = look;
+  let area = look.area ?? { left: 0, right: card.w };
   // (only the words over the glyph's own column count: a neighbour's box beside the area does not shorten it)
   const below = words.filter((box) => box.y >= headerBottom && box.x < area.right && box.x + box.w > area.left),
     top = headerBottom + GLYPH_CLEAR,
     bottom = below.length ? Math.min(...below.map((box) => box.y)) - GLYPH_CLEAR : card.h - EDGE;
   if (bottom - top < glyph.h) return null;
+  // (a card with a bite or a tail under its neighbour is centred on what shows of it across the glyph's own rows)
+  if (isOnShown && isInside && !look.area) {
+    const downFrom = top + (bottom - top - glyph.h) / HALF;
+    area = getShownSpan(isInside, card, { top: downFrom, bottom: downFrom + glyph.h }) ?? area;
+  }
   const placed = {
     x: area.left + (area.right - area.left - glyph.w) / HALF,
     y: top + (bottom - top - glyph.h) / HALF,
@@ -178,6 +232,8 @@ if (typeof module !== 'undefined')
   module.exports = {
     getGlyphMove,
     getCentredMove,
+    getShownSpan,
+    getRecentredMove,
     getBoxGap,
     isGlyphComposed,
     isRingInside,

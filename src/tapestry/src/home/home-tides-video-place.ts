@@ -9,7 +9,7 @@
 // Tested in Node: tapestry/test/home/home-tides-video-place.test.js.
 const { getMotifPadding } = require('../art/look-motif-mask.ts');
 const { setInlineSide, setInlinePadding } = require('./home-look-inline-sides.ts');
-const { getCappedWidth, getIsWordsBeside, getSideBySideHeight, getSideBySideWidth } = require('./home-tides-video.ts');
+const { getCappedWidth, getSideBySideHeight, getSideBySideWidth } = require('./home-tides-video.ts');
 
 type Size = { w: number; h: number };
 type Box = { x: number; y: number; w: number; h: number; words: number };
@@ -19,14 +19,10 @@ type RowPart = PlacedPart & { source: { kind: string; cardId?: string } };
 const MEDIA_CARD = ':scope > .wh-ph-media';
 const VIDEO_CLASS = 'wh-l2-video-card';
 const SIDE_CLASS = 'wh-l2-video-side';
-const NOTE_ITEMS = ':scope .wh-ph-notes > *';
 
-/** The width of the video in a wide part, the words in a column right of it (narrower parts keep the stacked box,
- *  which has to beat the width it would have had with the crop held to a tenth); 0 for the stacked box, and always 0
- *  with no notes to put in the column (the picture then takes the whole width). */
-function getBesideWidth(article: any, video: Box, safe: Size & { x: number; y: number }): number {
-  const noteCount = article.querySelectorAll?.(NOTE_ITEMS).length ?? 0;
-  if (!getIsWordsBeside(noteCount)) return 0;
+/** The width of the video in a part with room for the words in a column right of it (a narrower part keeps the stacked
+ *  box); 0 for the stacked box. */
+function getBesideWidth(video: Box, safe: Size & { x: number; y: number }): number {
   return getSideBySideWidth(safe, Math.max(video.y, safe.y), getCappedWidth(video));
 }
 
@@ -40,10 +36,10 @@ function placeVideoCard(slot: any, part: PlacedPart, size: Size): void {
   // (a box lined up with its neighbours starts lower than its safe area: home-tides-video.ts lineUpVideos)
   const safeTop = part.motif?.safe?.y ?? 0;
   if (part.video.y > safeTop) setInlineSide(article, 'padding-top', part.video.y + 'px');
-  const sideW = getBesideWidth(article, part.video, part.motif.safe as Size & { x: number; y: number });
+  const sideW = getBesideWidth(part.video, part.motif.safe as Size & { x: number; y: number });
   article.classList.toggle(SIDE_CLASS, sideW > 0);
   article.style.setProperty('--wh-l2-video-w', (sideW || part.video.w) + 'px');
-  // (the stacked box is as wide as the safe area, its picture cropped to it; the side-by-side one is 16:9)
+  // (the stacked box is as wide as the safe area, or 16:9 where that is wider; the side-by-side one is 16:9)
   article.style.setProperty('--wh-l2-video-h', (sideW ? getSideBySideHeight(sideW) : part.video.h) + 'px');
 }
 

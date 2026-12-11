@@ -4,10 +4,10 @@
 // 32 px from every curve, bite and edge, so more than the 20 px of rule 16), as wide as the safe area (user,
 // 2026-11-15: "picture fills the card"); the safe area is first made even (getEvenSafe: equal insets left and right,
 // the picture, title and buttons in one content box, user 2026-11-15); the 16:9 thumbnail fills the box cropped
-// (object-fit cover; a tall box never cuts more than a tenth of its area, a wide, low one cuts more from the top and
-// foot). The card's title, notes and buttons sit under it
-// (home-media-card.ts draws them). A part holds a video when its box would be at least VIDEO_MIN_W wide with the room
-// the words need left under it.
+// (object-fit cover; a tall box never cuts more than a tenth of its area; a box is never wider than 16:9, user
+// 2026-12-11: a wide, low room holds a narrower box and the words take the room right of it). The card's words sit
+// under it (home-media-card.ts draws them). A part holds a video when its box would be at least VIDEO_MIN_W wide
+// with the room the words need left under it.
 //   getVideoWordsH(noteCount) -> the height the words under the box need (title, date, notes, buttons)
 //   getVideoBox(safe, wordsH) -> { x, y, w, h } from the part's top left, null when the part cannot hold one
 //   pickVideoPart(safes, wordsH) -> the index of the safe area holding the largest box (first of a tie), -1 for none
@@ -51,7 +51,14 @@ function getFilledBox(maxW: number, maxH: number): { w: number; h: number } | nu
   const height = Math.floor(maxH);
   // (a part holds a box where one of the least width fits with the crop held to a tenth: the same parts as ever)
   if (maxW < VIDEO_MIN_W || height < Math.ceil(VIDEO_MIN_W / RATIO_MAX)) return null;
+  // (never wider than 16:9 and never stretched: a wide, low room holds a narrower box, the words take what is left)
+  if (maxW > getWidest(height)) return { w: getWidest(height), h: height };
   return { w: maxW, h: Math.min(height, Math.floor(maxW / RATIO_MIN)) };
+}
+
+/** The widest box (whole px) of this height that is no wider than 16:9. */
+function getWidest(height: number): number {
+  return Math.floor((height * VIDEO_RATIO_W) / VIDEO_RATIO_H);
 }
 
 /** The width a box would have had with the crop held to a tenth: what a part must beat to go side by side. */
@@ -80,12 +87,6 @@ function getShownWidth(rect: Rect, safe: Rect, around: { others: Rect[]; gutter:
     .reduce((width, other) => Math.min(width, other.x - around.gutter - rect.x), rect.w);
 }
 
-/** Whether a wide part's words column is worth its room: only with notes to put in it (the user, 2026-11-23, "Picture
- *  grows to fill": with none the picture takes the whole width and the buttons stay at the foot). */
-function getIsWordsBeside(noteCount: number): boolean {
-  return noteCount > 0;
-}
-
 /** The height of a 16:9 box (the side-by-side one) of this width. */
 function getSideBySideHeight(width: number): number {
   return (width * VIDEO_RATIO_H) / VIDEO_RATIO_W;
@@ -105,15 +106,18 @@ function getVideoBox(safe: Rect | undefined, wordsH: number): VideoBox | null {
   return box && { x: safe.x, y: safe.y, ...box, words: wordsH };
 }
 
-/** Side by side (a wide part): the video box left with the title and date under it, a column right holding the notes
- *  and the buttons (css: home-tides.css `tp-l2-video-side`). The width is the safe width less the column and its gap,
- *  capped so the 16:9 height plus the title and date under it fit the height left under `top`, in whole 16 px steps;
- *  0 (stay stacked) unless that is wider than the stacked box. */
+/** Side by side (extra room right of a 16:9 picture): the video box left, all the words (title, date, notes, buttons)
+ *  in a column right that takes the room left (css: home-tides.css `tp-l2-video-side`). The width is the safe width
+ *  less
+ *  the least column and its gap, capped so the 16:9 height fits the height left under `top`, in whole 16 px steps; the
+ *  stacked box's own width when that already leaves the column its room; 0 (stay stacked) when there is none. */
 function getSideBySideWidth(safe: Rect, top: number, stackedW: number): number {
-  const heightLeft = safe.y + safe.h - top - WORDS_GAP - TITLE_H - DATE_H,
+  const heightLeft = safe.y + safe.h - top,
     byHeight = (heightLeft * VIDEO_RATIO_W) / VIDEO_RATIO_H,
-    width = Math.floor(Math.min(safe.w - WORDS_COLUMN_W - WORDS_COLUMN_GAP, byHeight) / VIDEO_CORNER) * VIDEO_CORNER;
-  return width > stackedW ? width : 0;
+    limit = Math.min(safe.w - WORDS_COLUMN_W - WORDS_COLUMN_GAP, byHeight),
+    width = Math.floor(limit / VIDEO_CORNER) * VIDEO_CORNER;
+  if (width > stackedW) return width;
+  return stackedW > 0 && stackedW <= limit ? stackedW : 0;
 }
 
 /** The safe area that holds the largest box (the first of a tie); -1 when none holds one. */
@@ -180,9 +184,16 @@ function alignVideoBoxes<Card, Item extends Slot>(placed: Map<Item, Hold<Card>>)
       boxes = row.map(([slot]) => getFilledBox((slot.safe as Rect).w, room));
     if (boxes.some((box) => !box)) continue;
     const height = Math.min(...boxes.map((box) => (box as { h: number }).h));
+    // (a shared height can leave a wide box wider than 16:9: it gives way, it is never stretched)
     for (const [index, [slot, hold]] of row.entries()) {
       const video = hold.video as VideoBox;
-      hold.video = { ...video, x: (slot.safe as Rect).x, y: top, w: (boxes[index] as { w: number }).w, h: height };
+      hold.video = {
+        ...video,
+        x: (slot.safe as Rect).x,
+        y: top,
+        w: Math.min((boxes[index] as { w: number }).w, getWidest(height)),
+        h: height
+      };
     }
   }
 }
@@ -195,7 +206,6 @@ if (typeof module !== 'undefined')
     WORDS_COLUMN_W,
     getCappedWidth,
     getEvenSafe,
-    getIsWordsBeside,
     getShownWidth,
     getSideBySideHeight,
     getSideBySideWidth,

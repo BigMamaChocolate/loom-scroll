@@ -11,6 +11,7 @@ const { setInlineSide } = require('./home-look-inline-sides.ts');
 const { setPartClip } = require('./home-look-part-clip.ts');
 const { getPhoneHorn, PHONE_GAP } = require('../art/look-shapes.ts');
 const { getSlotOrder } = require('./home-look-motion.ts');
+const { getWrappedItems } = require('./home-look-wrap-circle.ts');
 const { HOME_ROW_NAMES_LOOK } = require('../../../shuttle/src/home/rows.ts');
 
 const SIDES = 2;
@@ -102,11 +103,24 @@ class WorkHomeLookPhone {
     }
     // (every size is read before any lines are drawn: a read after a drawing lays the page out again, once a card)
     const sizes = this.lookParts.map((item) => this.getPhoneSize(item.el));
-    this.lookParts.forEach((item, index) => this.drawLookLines(item.el, item.part, sizes[index]));
+    // (a card that wraps a circle holding a glyph draws none of its own: the circles are drawn first)
+    const wrapped = this.lookParts.map((item) => getWrappedItems(this.lookParts, item));
+    const order = sizes
+      .map((_size, index) => index)
+      .sort((first, second) => wrapped[first].length - wrapped[second].length);
+    for (const index of order) this.drawPhoneLines(this.lookParts[index], sizes[index]);
     this.phoneCardsFit?.(this.lookParts); // (title size, body lines and the outline button, at the placed size)
     this.replacePhonePairs(); // (the words are fitted now: an interlock piece too short for them is laid taller)
     this.tidyPhoneRowLabels?.(); // (a row label that only repeats its card is hidden: home-phone-row-label.ts)
     this.placeCardArtButtons?.([], true); // (which slots have a ⚙: home-card-art.ts)
+  }
+
+  // One slot's lines: the part drawn with no glyph of its own when it wraps a circle that holds one.
+  drawPhoneLines(item, size) {
+    const hasCircleGlyph = getWrappedItems(this.lookParts, item).some((circle) =>
+      circle.el.querySelector(':scope > .wh-l2-sym:not(.wh-l2-frame)')
+    );
+    this.drawLookLines(item.el, hasCircleGlyph ? { ...item.part, hasCircleGlyph } : item.part, size);
   }
 
   // One card drawn again in its slot (a new label, a changed note): the steps of placePhone for that card only, and its
@@ -114,7 +128,7 @@ class WorkHomeLookPhone {
   placePhoneOne(item) {
     this.phoneTilePicture?.(item);
     this.phoneCardShape(item);
-    this.drawLookLines(item.el, item.part, this.getPhoneSize(item.el));
+    this.drawPhoneLines(item, this.getPhoneSize(item.el));
     this.phoneCardFit(item);
     this.settlePhoneFoot?.(item);
     this.keepGlyphsClear?.([item]);

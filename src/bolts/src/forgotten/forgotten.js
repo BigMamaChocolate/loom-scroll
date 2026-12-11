@@ -8,8 +8,9 @@
 // the Keep button writes (`type: screenshot`, `status: kept`; user, 2026-11-08: memory lane); a new, backlog or parked
 // one, a note there that is not a screenshot, and anything in Screenshots\Let go stay out.
 // data: path, folder (the top folder, "Notes" at the vault root), title (front-matter title, else the file name),
-// line (one readable line, pickNoteLine; '' when none), pic (the first image embed's link, null when none), tags (the
-// note's own tags, front matter and inline, as written minus the #; the mapper picks the card label from them).
+// line (one line that is not the title, pickCardLine; '' when none), pic (the first image embed's link, null when
+// none), tags (the note's own tags, front matter and inline, as written minus the #; the mapper picks the card label
+// from them).
 // A kept screenshot differs in four ways: its title has no date (the name starts with the day it was taken), its line
 // skips the first line of its text (that line is the title), its tags are the front matter ones plus its kind (the
 // label word; "other" is none; the hashtags the picture's text happens to hold are not tags), and `taken` (the note's
@@ -26,7 +27,7 @@ const { getFolderNames, getFolderPattern, getAnywherePattern, LET_GO_STATUS } = 
   require('../folder-names/folder-names.ts')
 );
 
-const { pickNoteLine } = /** @type {any} */ (require('../text/pick-note-line.ts'));
+const { pickCardLine } = /** @type {any} */ (require('../text/pick-note-line.ts'));
 const { getIsSkipped } = /** @type {any} */ (require('../tag-skip/tag-skip.ts'));
 const cardNote = /** @type {any} */ (require('../card-note/card-note.ts'));
 const { getNoteKind } = /** @type {any} */ (require('../note-kinds/note-kinds.ts'));
@@ -126,7 +127,7 @@ function getShotShown(note, shown, text) {
     ...shown,
     title: shown.title.replace(DATE_PREFIX, '').trim() || shown.title,
     // (the screenshot's first text line is its title: the card line must not say it again)
-    line: pickNoteLine(getWithoutTitleLine(text)),
+    line: pickCardLine(getWithoutTitleLine(text), shown.title),
     tags: getShotTags(note.fm),
     ...(TAKEN_STAMP.test(taken) ? { taken } : {})
   };
@@ -212,7 +213,7 @@ function getShownOf(note, text, isTyped) {
     path: note.path,
     folder: folders.length > 1 ? folders[0] : ROOT_FOLDER,
     title: getTitleOf(note),
-    line: pickNoteLine(text),
+    line: pickCardLine(text, getTitleOf(note)),
     pic: getFirstPic(String(text || '')),
     tags: getTagsOf(note.fm, text)
   };

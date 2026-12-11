@@ -222,6 +222,7 @@ class WorkHomeLookClear {
       headerBottom: getHeaderBottom(part, { frame, scale }),
       isCentred: this.isGlyphCentred(part),
       isPhone: this.isLookPhone(),
+      isTile: part.classList.contains('wh-l2-tile'),
       part: item.part
     });
     if (!move) setGlyphClear(part, glyph, 'out');

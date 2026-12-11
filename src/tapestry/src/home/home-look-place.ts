@@ -16,6 +16,7 @@ const { getLookTitleSize } = require('./home-look-quote-text.ts');
 const { getArtCover } = require('./home-look-motion.ts');
 const { placeVideoCard } = require('./home-tides-video-place.ts');
 const { setShortLabelsOf } = require('./home-short-label.ts');
+const { getWrappedCircles } = require('./home-look-wrap-circle.ts');
 import type { LoomEl } from '../types/dom';
 import type { PlacedPart, PlacedRow } from '../types/look-pack';
 
@@ -49,6 +50,25 @@ function setLookWords(placed: Placing) {
   article.dataset.floor = String(getTitleFloor());
 }
 
+/** The slots of the circles a card wraps (its bite or holes hold their middle), read from its row's plan. */
+function getWrappedCircleSlots(view: any, find: { item: any; part: PlacedPart; row?: PlacedRow }): LoomEl[] {
+  const { item, part } = find,
+    row = find.row ?? view.lookPlan?.rows?.find((one) => one.key === item.row),
+    parts: PlacedPart[] = row?.parts ?? [],
+    found = parts.findIndex((each) => each.id === part.id);
+  if (found < 0) return [];
+  const slots = getWrappedCircles(parts)[found].map(
+    (circle) => (view.lookParts || []).find((each) => each.row === item.row && each.part.id === circle)?.el
+  );
+  return slots.filter(Boolean);
+}
+
+/** Whether a slot holds a glyph that shows (the clear pass may have left it out). */
+function hasGlyph(slot: LoomEl): boolean {
+  const glyph = slot.querySelector(':scope > .wh-l2-sym:not(.wh-l2-frame)') as LoomEl | null;
+  return !!glyph && glyph.style.display !== 'none';
+}
+
 /** Places the slots in few layout passes: all shapes and paddings, then the reads of those paddings, then all the
  *  words and button labels (rule 13), then the growing slots' heights, then the clips, pictures and lines. */
 function placeLookEntries(view: any, entries: PlaceEntry[], total: number) {
@@ -67,8 +87,14 @@ function placeLookEntries(view: any, entries: PlaceEntry[], total: number) {
   const grown = placing.map(({ item, part, size }) =>
     part.canGrow ? { ...size, h: Math.max(size.h, item.el.offsetHeight) } : size
   );
-  placing.forEach(({ item, part }, index) => {
-    const slotElement = item.el,
+  // (a card that wraps a circle holding a glyph draws none of its own, so the circles are drawn first)
+  const circles = placing.map(({ item, part }, index) =>
+    getWrappedCircleSlots(view, { item, part, row: entries[index].row })
+  );
+  const order = [...placing.keys()].sort((first, second) => circles[first].length - circles[second].length);
+  order.forEach((index) => {
+    const { item, part } = placing[index],
+      slotElement = item.el,
       clip = part.clip && getClipPath(part.clip, { ...grown[index], ...getClipFacts(part) });
     // (a Runner Motif part is cut to its own outline and bites: art/look-motif-mask.ts)
     if (part.motif) {
@@ -81,7 +107,8 @@ function placeLookEntries(view: any, entries: PlaceEntry[], total: number) {
       img.style.top = cover.top + 'px';
       img.style.height = cover.height + 'px';
     }
-    view.drawLookLines(slotElement, part, grown[index]);
+    const hasCircleGlyph = circles[index].some(hasGlyph);
+    view.drawLookLines(slotElement, hasCircleGlyph ? { ...part, hasCircleGlyph } : part, grown[index]);
   });
 }
 

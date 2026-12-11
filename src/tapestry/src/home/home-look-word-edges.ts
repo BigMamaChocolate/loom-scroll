@@ -26,7 +26,15 @@ const FOOT_STILL = 1;
 /** Cards it takes to share a line. */
 const SIDE_BY_SIDE_MIN = 2;
 
-type WordEdgeCard = { item: any; part: HTMLElement; left: number; edge: number };
+type WordEdgeCard = {
+  item: any;
+  part: HTMLElement;
+  left: number;
+  edge: number;
+  top?: number;
+  width?: number;
+  height?: number;
+};
 type Saved = { unit: HTMLElement; padding: string; margin: string; isShifted: boolean };
 
 /** True for the blocks that are the card's buttons: they keep their own place. */
@@ -184,7 +192,16 @@ class HomeLookWordEdges {
     }
     if (edge === Infinity) return null;
     const part: HTMLElement = item.el;
-    return { item, part, left: part.offsetLeft, edge: part.offsetLeft + edge };
+    // (its box too: parts whose left sides differ a little stand in one column when one is above the other)
+    return {
+      item,
+      part,
+      left: part.offsetLeft,
+      edge: part.offsetLeft + edge,
+      top: part.offsetTop,
+      width: part.offsetWidth,
+      height: part.offsetHeight
+    };
   }
 
   // The card's blocks of words moved by `shift` px, then the lines cut again to the new measure. Put back when the

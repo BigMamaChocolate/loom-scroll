@@ -191,10 +191,8 @@ function addSeat(part: Part, spec: PartSpec, scope: Scope): void {
   scope.seats.push({ role: spec.fill, rect: part.rect, r: part.r });
 }
 
-/** A quiet seat (the build names it, input.quiet) with no card is left out of the layout. A trial layout keeps it, so
- *  the seat can still be given to another card of the row. */
-const isLeftOut = (spec: PartSpec, scope: Scope): boolean =>
-  !scope.seats && (scope.input.quiet ?? []).includes(spec.fill) && !isThere(scope.have, spec.fill);
+// (a quiet seat, input.quiet, with no card stays in the layout as an empty part: Home draws it as a quiet tile in its
+// place, home-look-quiet-tiles.ts; a spare card of the row may still take it, giveSeats)
 
 /** The shapes of a group's interlock: its own `make` (the project covers) or the named shape's parts. */
 function getShapesOf(interlock: NonNullable<GroupVariant['interlock']>, size: any): any[] {
@@ -225,7 +223,6 @@ function getGroupParts({ group, variant }: Chosen, slot: Slot, scope: Scope): Pa
       });
       continue;
     }
-    if (isLeftOut(spec, scope)) continue;
     const shape: any = spec.from === undefined ? undefined : shapes[spec.from],
       rect = shape ? shift(shape.rect, slot.x, 0) : spec.rect!(slot, context.total, input),
       part = getPartOf(spec, { rect, slot }, scope);
