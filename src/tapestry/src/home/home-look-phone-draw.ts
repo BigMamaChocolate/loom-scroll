@@ -7,6 +7,8 @@
 // tapestry/test/home/home-look-phone-draw.test.js. Looks checked in the phone harness and in Obsidian.
 import type { HomePhonePartState } from './home-view-state';
 const { getLookPhone } = require('./home-look-phone.ts');
+const { setInlineSide } = require('./home-look-inline-sides.ts');
+const { setPartClip } = require('./home-look-part-clip.ts');
 const { getPhoneHorn, PHONE_GAP } = require('../art/look-shapes.ts');
 const { getSlotOrder } = require('./home-look-motion.ts');
 const { HOME_ROW_NAMES_LOOK } = require('../../../shuttle/src/home/rows.ts');
@@ -179,8 +181,9 @@ class WorkHomeLookPhone {
   setPiece(element, piece: { rect: Box; path: string } | null) {
     if (!piece) return;
     const style = this.setBox(element, piece.rect);
-    style.borderRadius = '0';
-    style.clipPath = `path("${piece.path}")`;
+    style.borderRadius = '';
+    setInlineSide(element, 'border-radius', '0');
+    setPartClip(element, `path("${piece.path}")`);
   }
 
   setBox(element, rect: Box) {

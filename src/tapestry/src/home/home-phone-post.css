@@ -63,12 +63,13 @@ body
 body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-post-name.is-rolling {
   visibility: hidden;
 }
-body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-post-name.is-rolling::before,
-body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-post-name.is-rolling::after {
+/* (the roll's two windows, home-micro-phone.css, sit in the name as the pseudo-elements did: they are shown by that file's rule, so
+   this one sets no display, and the still / reduced-motion stops there keep winning) */
+body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part .tp-ph-post-name.is-rolling > .tp-roll-win {
   visibility: visible;
   position: absolute;
-  left: 0;
-  top: 0;
+  left: -1em;
+  top: calc(var(--tp-roll-over) * -1);
   white-space: nowrap;
 }
 /* the card's "..." at the right of the header, three drawn dots: no ring, no fill, no shadow (the user, 2026-11-11). The

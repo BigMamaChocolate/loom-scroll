@@ -1,10 +1,12 @@
 // caps: none
 // Tapestry (view): the phone hero's slot rolls. A changed clock digit, the date line and the greeting's second word
-// roll: the old text leaves upward and the new arrives from below, clipped to its own line. The text in the page is
+// roll: the old text leaves upward and the new arrives from below, cut off at its own line. The text in the page is
 // always the NEW text (so a reader, a test and the layout see the final state); while a roll plays, `is-rolling` hides
-// that text and the css (home-micro-phone.css) draws the old and the new from data attributes with pseudo-elements,
-// each clipped to the line. The clock is cells, one per character, each a fixed place (tabular figures), so nothing
-// shifts sideways. What rolls is decided by home-roll-plan.ts.
+// that text and the piece holds two EMPTY windows (an old one and a new one, each a fixed box with overflow hidden
+// whose padding box is the line): the css (home-micro-phone.css) draws the old and the new letters from their
+// data-letter with each window's ::before, moved by transform. The windows go with the mark. The clock is cells, one
+// per character, each a fixed place (tabular figures), so nothing shifts sideways. What rolls is decided by
+// home-roll-plan.ts.
 // Tested in Node: tapestry/test/home/home-roll-view.test.js.
 const { getClockRolls, getLineRoll } = require('./home-roll-plan.ts');
 const { startTimeout } = require('../pieces/owned-timers.ts');
@@ -12,13 +14,24 @@ const { startTimeout } = require('../pieces/owned-timers.ts');
 /** How long `is-rolling` stays on: the longest roll (the greeting's 450 ms) plus a margin. */
 const ROLL_CLEAR_MS = 600;
 
-/** Marks `piece` as rolling from `change.from` to `change.next`; the mark comes off when the roll is over (or the
- * owner closes). */
+/** Marks `piece` as rolling from `change.from` to `change.next` and gives it the two windows (empty spans, the old and
+ * the new letters in data-letter); the mark and the windows come off when the roll is over (or the owner closes). */
 function startRoll(piece: any, change: { from: string; next: string }, owner?: object): void {
   piece.setAttr('data-from', change.from);
   piece.setAttr('data-to', change.next);
   piece.addClass('is-rolling');
-  startTimeout(owner as any, () => piece.removeClass('is-rolling'), ROLL_CLEAR_MS);
+  const windows = [
+    piece.createSpan({ cls: 'wh-roll-win wh-roll-out', attr: { 'data-letter': change.from } }),
+    piece.createSpan({ cls: 'wh-roll-win wh-roll-in', attr: { 'data-letter': change.next } })
+  ];
+  startTimeout(
+    owner as any,
+    () => {
+      piece.removeClass('is-rolling');
+      windows.forEach((win) => win.remove());
+    },
+    ROLL_CLEAR_MS
+  );
 }
 
 /**

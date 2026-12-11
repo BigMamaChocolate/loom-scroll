@@ -14,6 +14,7 @@ const { getFrameSvg } = require('./home-look-svg.ts');
 const { drawSvgInto } = require('../art/svg-nodes.ts');
 const { fitLookChanged } = require('./home-look-refit.ts');
 const { placeLookEntries } = require('./home-look-place.ts');
+const { setInlineSide, setInlinePadding } = require('./home-look-inline-sides.ts');
 const { getColumnPadding, getQuoteLeft, getCornerPadding, getTextPadding } = require('../art/look-tokens.ts');
 const { trimClampedTitles } = require('./home-look-card-words.ts');
 const { setPicturePosition } = require('../art/picture-position.ts');
@@ -389,7 +390,8 @@ class WorkHomeLook {
     style.height = part.canGrow ? 'auto' : h + 'px';
     style.minHeight = part.canGrow ? h + 'px' : '';
     slotElement.classList.toggle('wh-l2-grow', !!part.canGrow);
-    style.borderRadius = part.radius ?? getRadii(part.r ?? LOOK_CORNERS);
+    style.borderRadius = ''; // (the corners are a custom property and a marker class now: home-look-inline-sides.ts)
+    setInlineSide(slotElement, 'border-radius', part.radius ?? getRadii(part.r ?? LOOK_CORNERS));
     const bite = part.bite;
     style.cssText += bite ? getBiteMask(bite) : ' -webkit-mask-image: none; mask-image: none;';
     style.padding = '';
@@ -405,7 +407,7 @@ class WorkHomeLook {
     const slotId = item.part.id,
       corner = getCornerPadding(PADDING_OF[kind](slotId, size.w, size.h), item.part.r?.[0] ?? 0, slotId);
     // (a Runner Motif card keeps its words in its safe area, clear of every bite and tail)
-    article.style.padding = getSlotPadding(item.part, size, this.isLookPhone()) || corner;
+    setInlinePadding(article, getSlotPadding(item.part, size, this.isLookPhone()) || corner);
     return article;
   }
 

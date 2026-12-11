@@ -298,7 +298,7 @@ body .tp-home.tp-look.tp-ph-on .tp-ph-feed :is(.tp-ph-part.tp-ph-tall, .tp-ph-mo
   inset: 0;
   width: 100%;
   height: 100%;
-  aspect-ratio: auto !important;
+  aspect-ratio: auto;
   object-fit: cover;
   object-position: center;
 }
@@ -472,8 +472,14 @@ body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part > .tp-l2-card.tp-start-ca
 
 /* B2: the Todos card follows the template too: the label on top at the card's own inset, the lines low above the one
    quiet button, which is pinned to the foot (it was drawn at the top, with the free space under it) */
-body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part > .tp-todos-card {
-  padding-top: 32px !important;
+/* (wins over the card's padding from home-look-rows.ts, a custom property and a marker class standing in for an inline
+   style (home-look-inline-sides.css), by specificity: .tp-home is repeated) */
+body
+  .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part
+  > .tp-todos-card {
+  padding-top: 32px;
 }
 body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part > .tp-todos-card > .tp-todos-list {
   margin-top: auto;

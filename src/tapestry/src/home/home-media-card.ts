@@ -16,7 +16,7 @@ const { getMediaHeldRatio, getMediaBoxRatio } = require('./home-media-size.ts');
 const { setAct } = require('./home-acts.ts');
 const { markPhonePicture } = require('./home-seat-marks.ts');
 const { getPlayerPlan, getEmbedUrl, makePlayerKeeper, watchOutOfView } = require('./home-youtube-player.ts');
-const { playWithObsidian } = require('./home-youtube-markdown.ts');
+const { playWithObsidian, setPicRatio, getPicRatio, getRatioCopy } = require('./home-youtube-markdown.ts');
 const { startTimeout } = require('../pieces/owned-timers.ts');
 const { getNoteWhen } = require('./home-note-when.ts');
 
@@ -175,7 +175,7 @@ class WorkHomeMediaCard {
     });
     const img = holder.createEl('img', { cls: 'wh-ph-media-pic', attr: { alt: '' } });
     // (the space is final from the first draw; a picture of another shape is cropped to it, nothing moves on arrival)
-    img.style.aspectRatio = String(getMediaHeldRatio(pic.ratio));
+    setPicRatio(img, String(getMediaHeldRatio(pic.ratio)));
     // (the phone's picture box: 16:9, or squarer; its height is capped by css: home-phone-card.css)
     holder.style.setProperty(BOX_RATIO_VAR, String(getMediaBoxRatio(pic.ratio)));
     this.setPictureSource(img, pic.path, url);
@@ -252,7 +252,7 @@ class WorkHomeMediaCard {
         cls: 'wh-ph-media-pic',
         attr: { src: url, controls: '', playsinline: '', preload: 'metadata', poster: img.getAttribute('src') }
       });
-      video.style.aspectRatio = img.style.aspectRatio || '';
+      setPicRatio(video, getRatioCopy(getPicRatio(img)));
       img.replaceWith(video);
       // (the tap target gives way to the player's own controls)
       const part = holder.closest?.('.wh-l2-part');
@@ -313,7 +313,8 @@ class WorkHomeMediaCard {
         referrerpolicy: 'strict-origin-when-cross-origin'
       }
     });
-    Object.assign(frame.style, { aspectRatio: img.style.aspectRatio || '', border: '0' });
+    setPicRatio(frame, getRatioCopy(getPicRatio(img)));
+    Object.assign(frame.style, { border: '0' });
     return frame;
   }
 
@@ -327,7 +328,7 @@ class WorkHomeMediaCard {
       box: player,
       component: host,
       href: pic.href,
-      ratio: img.style.aspectRatio || '',
+      ratio: getRatioCopy(getPicRatio(img)),
       onFail: () => {
         if (this.getMediaPlayers().current !== entry) return; // (the card has left the screen meanwhile)
         this.getMediaPlayers().stop(entry);

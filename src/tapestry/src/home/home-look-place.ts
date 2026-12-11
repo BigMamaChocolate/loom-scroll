@@ -7,7 +7,9 @@
 //   placeLookEntries(view, entries, total) -> places each { item, part } of entries (view: the Look 2 view)
 // Tested in Node: tapestry/test/home/home-look-place.test.js.
 const { getClipFacts, getClipPath } = require('../art/look-shapes.ts');
-const { getMotifCss } = require('../art/look-motif-mask.ts');
+const { getMotifClip, getMotifMaskCss } = require('../art/look-motif-mask.ts');
+const { setInlineSide } = require('./home-look-inline-sides.ts');
+const { setPartClip } = require('./home-look-part-clip.ts');
 const { getTextLines, getTitleFloor, getTitleLines } = require('../art/look-tokens.ts');
 const { getFootPadding } = require('../art/look-clear.ts');
 const { getLookTitleSize } = require('./home-look-quote-text.ts');
@@ -34,7 +36,7 @@ function setLookWords(placed: Placing) {
   const { article, foot, size } = placed,
     slotId = placed.item.part.id,
     textLines = getTextLines(slotId);
-  if (foot !== null) article.style.paddingBottom = getFootPadding(foot) + 'px';
+  if (foot !== null) setInlineSide(article, 'padding-bottom', getFootPadding(foot) + 'px');
   article.style.setProperty('--wh-l2-title', getLookTitleSize(article, slotId, size.w));
   article.style.setProperty('--wh-l2-lines', String(getTitleLines(slotId)));
   if (textLines) {
@@ -69,8 +71,10 @@ function placeLookEntries(view: any, entries: PlaceEntry[], total: number) {
     const slotElement = item.el,
       clip = part.clip && getClipPath(part.clip, { ...grown[index], ...getClipFacts(part) });
     // (a Runner Motif part is cut to its own outline and bites: art/look-motif-mask.ts)
-    if (part.motif) slotElement.style.cssText += getMotifCss(part.motif);
-    else slotElement.style.clipPath = clip ? `path("${clip}")` : '';
+    if (part.motif) {
+      setPartClip(slotElement, getMotifClip(part.motif));
+      slotElement.style.cssText += getMotifMaskCss(part.motif);
+    } else setPartClip(slotElement, clip ? `path("${clip}")` : '');
     // a picture is drawn taller than its window by the drift each way, so its edge never shows while it moves
     const cover = getArtCover(grown[index]);
     for (const img of Array.from<LoomEl>(slotElement.querySelectorAll('.wh-pic-img'))) {

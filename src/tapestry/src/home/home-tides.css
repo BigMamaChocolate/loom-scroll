@@ -74,6 +74,12 @@ body .tp-home.tp-look :is(.tp-ph-feed, .tp-l2-tide) .tp-ph-media-pic {
   object-position: top;
   background: var(--tp-l2-sink);
 }
+/* the picture's own ratio (home-youtube-markdown.ts setPicRatio): replaces the inline aspect-ratio, so the two
+   "aspect-ratio: auto" rules (home-phone-card.css, below) need no !important. Specificity (0,5,0): above the base rule
+   (0,4,1) and every rule that sets aspect-ratio on a picture, below those two overrides (0,7,1). */
+.tp-ph-pic-ratio.tp-ph-pic-ratio.tp-ph-pic-ratio.tp-ph-pic-ratio.tp-ph-pic-ratio {
+  aspect-ratio: var(--tp-ph-pic-ratio);
+}
 body .tp-home.tp-look :is(.tp-ph-feed, .tp-l2-tide) .tp-ph-media-body {
   position: relative;
   padding: 32px 32px 30px;
@@ -257,7 +263,7 @@ body
 body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-tide .tp-ph-media.tp-l2-video-card .tp-ph-media-pic {
   width: 100%;
   height: 100%;
-  aspect-ratio: auto !important; /* (a picture's own ratio, set when it loaded, never changes the box; !important: home-media-card.ts sets the ratio inline) */
+  aspect-ratio: auto; /* (a picture's own ratio, set when it loaded, never changes the box; wins over the .tp-ph-pic-ratio rule above by specificity) */
   object-position: center;
 }
 body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-tide .tp-ph-media.tp-l2-video-card .tp-ph-media-body {

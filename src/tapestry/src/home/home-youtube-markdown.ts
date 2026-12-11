@@ -15,6 +15,11 @@ const WATCH_BASE = 'https://www.youtube.com/watch?v=';
 const FRAME_WAIT_MS = 1500;
 const FRAME_POLL_MS = 50;
 const PICTURE_CLASS = 'wh-ph-media-pic';
+// The picture's ratio rides on a custom property plus a marker class, not an inline aspect-ratio, so the two
+// "aspect-ratio: auto" rules in the stylesheet win by specificity alone (home-tides.css; the build renames wh-).
+const PIC_RATIO_VAR = '--wh-ph-pic-ratio';
+const PIC_RATIO_CLASS = 'wh-ph-pic-ratio';
+const RATIO_DIGITS = 6; // (significant digits of a ratio as CSSOM writes it back)
 
 type Renderer = {
   render: (app: unknown, markdown: string, el: unknown, sourcePath: string, component: unknown) => unknown;
@@ -29,6 +34,25 @@ type PlayArgs = {
   ratio?: string;
   onFail: () => void;
 };
+
+/** Gives `picture` the picture ratio `ratio` (the var and the marker class); an empty ratio sets nothing. */
+function setPicRatio(picture: any, ratio: string) {
+  if (!ratio) return;
+  picture.style.setProperty(PIC_RATIO_VAR, ratio);
+  picture.classList.add(PIC_RATIO_CLASS);
+}
+
+/** The picture ratio `picture` holds; '' for none. */
+function getPicRatio(picture: any): string {
+  return picture.style.getPropertyValue(PIC_RATIO_VAR) || '';
+}
+
+/** A picture's ratio as the old inline style read it back (CSSOM form: 6 significant digits, then " / 1"); '' for none.
+ * The video and the frame copy this form, so their boxes stay exactly as before. */
+function getRatioCopy(ratio: string): string {
+  if (!ratio || ratio.includes('/')) return ratio;
+  return `${Number(Number(ratio).toPrecision(RATIO_DIGITS))} / 1`;
+}
 
 /** The markdown image embed of a YouTube link; '' when the link has no video id. */
 function getMarkdownEmbed(href: string): string {
@@ -51,7 +75,8 @@ async function waitForFrame(box: any, waitMs: number): Promise<any> {
 /** The iframe sized as the desktop one is: the picture class, no border, the thumbnail's ratio. */
 function sizeFrame(frame: any, ratio: string) {
   frame.classList.add(PICTURE_CLASS);
-  Object.assign(frame.style, { aspectRatio: ratio, border: '0' });
+  setPicRatio(frame, ratio);
+  Object.assign(frame.style, { border: '0' });
 }
 
 /** Fills the player box with Obsidian's own embed; the iframe it yields, or null after onFail ran. */
@@ -76,4 +101,5 @@ async function playWithObsidian(args: PlayArgs): Promise<any> {
   return null;
 }
 
-if (typeof module !== 'undefined') module.exports = { getMarkdownEmbed, playWithObsidian };
+if (typeof module !== 'undefined')
+  module.exports = { getMarkdownEmbed, playWithObsidian, setPicRatio, getPicRatio, getRatioCopy };

@@ -7,9 +7,17 @@
   background: none;
   border: 0;
   padding: 0;
-  border-radius: 0 !important; /* (the seat's corners are an inline style from home-look-rows.ts) */
   overflow: visible;
   justify-content: flex-start;
+}
+/* (the seat's corners are a custom property and a marker class from home-look-rows.ts, standing in for an inline style
+   (home-look-inline-sides.css): this rule wins over them by specificity, .tp-home repeated) */
+.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-look
+  .tp-l2-part.tp-l2-life,
+.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home
+  .tp-ph-feed
+  .tp-l2-part.tp-l2-life {
+  border-radius: 0;
 }
 .tp-home .tp-life-line {
   display: flex;
@@ -19,10 +27,17 @@
 }
 /* (the Look layer lays a card's inline padding on whatever fills a seat; the line has none, as the mock draws it) */
 body .tp-home.tp-look .tp-l2-part.tp-l2-life > .tp-life-line.tp-l2-card {
-  padding: 0 !important; /* (the padding is an inline style from home-look-rows.ts) */
   /* (a card's rounded corners would clip the dot at the left edge) */
   border-radius: 0;
   overflow: visible;
+}
+/* (the padding is a custom property and a marker class from home-look-rows.ts, standing in for an inline style
+   (home-look-inline-sides.css): this rule wins over them by specificity, .tp-home repeated) */
+body
+  .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-look
+  .tp-l2-part.tp-l2-life
+  > .tp-life-line.tp-l2-card {
+  padding: 0;
 }
 /* (the phone's post heading and the seat's art button are for cards; the line is only the line) */
 body .tp-home.tp-look .tp-l2-part.tp-l2-life.tp-l2-life .tp-life-line > .tp-ph-post-head,
@@ -276,9 +291,8 @@ body .tp-home.tp-look.tp-ph-on .tp-l2-artbtn {
   display: none;
 }
 /* (while a card is edited its curved shape is lifted, over its neighbours, so the whole bar and picture can be reached;
-   the shape is an inline style from home-look-rows.ts, hence !important) */
+   the shape is an inline style, which home-look-part-clip.ts sets to none while the card is edited) */
 .tp-home.tp-look .tp-l2-editing {
-  clip-path: none !important;
   overflow: visible;
   z-index: 8;
 }
@@ -364,8 +378,13 @@ body .tp-home.tp-look.tp-ph-on .tp-l2-artbtn {
 }
 
 /* ---------- the empty Projects card on the narrow column: its chip starts where its line does ---------- */
-.tp-home.tp-look .tp-l2-narrow .tp-l2-card[data-l2^='cover'] > .tp-card-head[data-wh-l2-shift] {
-  padding-left: 0 !important;
+/* (the block's pushed-in padding is a custom property and a marker class, standing in for an inline style
+   (home-look-inline-sides.css): this rule wins over them by specificity, .tp-home repeated) */
+.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-look
+  .tp-l2-narrow
+  .tp-l2-card[data-l2^='cover']
+  > .tp-card-head[data-wh-l2-shift] {
+  padding-left: 0;
 }
 
 /* a row button that cannot keep its clearances waits in the "..." list (home-look-clear.ts hideLookButtons) */

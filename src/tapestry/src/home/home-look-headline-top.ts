@@ -14,6 +14,7 @@ const { WORDS_FOOT_GAP, getDropInside, getFootSamples, getBlockRows } = require(
 const { WORD_UNITS, HEADLINE_PARTS } = require('./home-look-foot-words-view.ts');
 
 const { setGlyphClear } = require('./home-look-glyph.ts');
+const { getRestShapeRect } = require('./home-glyph-rest-rect.ts');
 
 const FOOT_ATTR = 'data-wh-l2-foot-drop';
 const LABEL_ATTR = 'data-wh-l2-label-lift';
@@ -83,7 +84,8 @@ class HomeLookHeadlineTop {
     const found = this.getContraGlyph(parts);
     if (!found) return;
     const { contra, glyph } = found;
-    contra.el.classList.add('wh-l2-measuring'); // (held still while measured, as in keepGlyphsClear)
+    contra.el.classList.add('wh-l2-measuring');
+    // (measured as in keepGlyphsClear; the glyph's circles are read at rest: home-glyph-rest-rect.ts)
     try {
       const wordsTop = this.getHeadlineWordsTop(this.lookParts || []),
         ringTop = this.getGlyphRingTop(glyph),
@@ -124,7 +126,7 @@ class HomeLookHeadlineTop {
   // beside them do not count); null when it draws none.
   getGlyphRingTop(glyph: HTMLElement): number | null {
     const boxes = Array.from(glyph.querySelectorAll('circle'))
-      .map((circle) => circle.getBoundingClientRect())
+      .map((circle) => getRestShapeRect(circle))
       .filter((box) => box.width > 0);
     if (!boxes.length) return null;
     const widest = Math.max(...boxes.map((box) => box.width));

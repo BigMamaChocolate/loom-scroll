@@ -280,21 +280,32 @@
 }
 
 /* running only while the glyph is on screen; steady while the card's picture edit is open (dragging the glyph) */
-.tp-l2-sym.tp-gm:not(.tp-gm-view) g > *,
-.tp-l2-editing > .tp-l2-sym.tp-gm g > * {
-  animation-play-state: paused !important;
+.tp-l2-sym.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm:not(
+    .tp-gm-view
+  )
+  g
+  > *,
+.tp-l2-editing
+  > .tp-l2-sym.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm
+  g
+  > * {
+  animation-play-state: paused;
 }
 
 /* none under reduced motion: the system setting, or Obsidian's own (the root is marked tp-l2-still) */
-/* (the system setting's stop is not !important: .tp-gm written six times beats every animation rule of a glyph, the deepest of
-   them five classes. The pause above and the still stop below stay !important: the still stop must keep winning over the
-   pause by order, so a still glyph's play state stays running as it was, and the pause must keep beating the less-motion
-   stops' !important animation shorthand, which resets the play state to running) */
+/* (none of these is !important: .tp-gm written six times beats every animation rule of a glyph, the deepest of
+   them five classes. The pause above is .tp-gm written 19 times, (0,21,1): above every less-motion stop that reaches a
+   glyph part (highest (0,20,1)), whose animation shorthand resets the play state to running, so a glyph off screen
+   stays paused under the system setting. The still stop below is .tp-gm written 21 times, (0,23,1): above the pause,
+   so a still glyph's play state stays running as it was) */
 @media (prefers-reduced-motion: reduce) {
   .tp-l2-sym.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm g > * {
     animation: none;
   }
 }
-.tp-l2-still .tp-l2-sym.tp-gm g > * {
-  animation: none !important;
+.tp-l2-still
+  .tp-l2-sym.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm.tp-gm
+  g
+  > * {
+  animation: none;
 }

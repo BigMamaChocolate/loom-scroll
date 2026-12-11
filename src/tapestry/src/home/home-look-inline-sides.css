@@ -1,0 +1,22 @@
+/* home-look: inline sides */
+
+/* The padding sides and corner radius the look code lays on cards, seats and word blocks.
+   The look code used to write these as inline styles (home-look-rows.ts, home-look-clear.ts, ...); now each is a custom
+   property plus a marker class (home-look-inline-sides.ts), and these rules stand in for the inline styles: the root
+   class is written 12 times, so they beat every ordinary rule, as the inline styles did. A rule that must beat them
+   repeats .tp-home in its own selector (15 or more classes) and wins by specificity, with no !important. */
+.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-l2-pad-t {
+  padding-top: var(--tp-l2-pad-t);
+}
+.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-l2-pad-r {
+  padding-right: var(--tp-l2-pad-r);
+}
+.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-l2-pad-b {
+  padding-bottom: var(--tp-l2-pad-b);
+}
+.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-l2-pad-l {
+  padding-left: var(--tp-l2-pad-l);
+}
+.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-l2-radius {
+  border-radius: var(--tp-l2-radius);
+}

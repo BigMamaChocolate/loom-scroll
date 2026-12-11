@@ -6,6 +6,8 @@
 import type { HomeFreedPartState } from './home-view-state';
 const { isInsideShape, getClearShift, getFootLifts, getButtonsToHide } = require('../art/look-clear.ts');
 const { getClipFacts, getClipPath } = require('../art/look-shapes.ts');
+const { setInlineSide, getInlineSide } = require('./home-look-inline-sides.ts');
+const { getPartClip } = require('./home-look-part-clip.ts');
 const { getGlyphPlaceMove } = require('./home-glyph-place.ts');
 const { getGlyphBox, getHeaderBottom } = require('./home-glyph-measure.ts');
 const { isGlyphChosen, setGlyphClear } = require('./home-look-glyph.ts');
@@ -174,7 +176,8 @@ class WorkHomeLookClear {
   // stays put when clear, else moves to the nearest clear spot, else is left out (home-glyph-clear.ts). A glyph or
   // place the user chose in the picture editor is never moved; the thin rings sit round their words by design. The
   // phone's cards are measured the same way (their words sit low, so the glyph keeps the room above them).
-  // Only the measured cards are held still (css: home-look-motion.css): each is measured against its own frame, and a
+  // Only the measured cards are marked (css: home-look-motion.css stops their other motion; the glyph parts keep
+  // running and their shapes are read at rest: home-glyph-rest-rect.ts): each is measured against its own frame, and a
   // class on the root restyles the whole feed (20-27 ms for one card on the phone layout).
   keepGlyphsClear(parts = this.lookParts || []) {
     for (const item of parts) item.el.classList.add('wh-l2-measuring');
@@ -237,7 +240,8 @@ class WorkHomeLookClear {
     this.resetWordEdges(part); // (so are the stacked cards' word edges: home-look-word-edges.ts)
     this.resetWordDrop(part); // (and the drop of words below a curve: home-look-drop.ts)
     for (const unit of Array.from<HTMLElement>(part.querySelectorAll(`[${SHIFTED}]`))) {
-      unit.style.paddingLeft = unit.style.paddingRight = unit.style.marginRight = '';
+      unit.style.paddingRight = unit.style.marginRight = '';
+      setInlineSide(unit, 'padding-left', '');
       unit.removeAttribute(SHIFTED);
     }
     for (const unit of Array.from<HTMLElement>(part.querySelectorAll(`[${FOOT_LIFTED}]`))) {
@@ -255,7 +259,7 @@ class WorkHomeLookClear {
   // The lift this card's foot already has from an earlier pass (0 once the card's padding was set again since).
   getLookLift(article: HTMLElement): number {
     const [lift, padding] = (article.getAttribute(LIFT) || '').split('@');
-    return padding === article.style.paddingBottom ? parseFloat(lift) || 0 : 0;
+    return padding === getInlineSide(article, 'padding-bottom') ? parseFloat(lift) || 0 : 0;
   }
 
   // A part's foot button line, if it has one in the flow near its foot: the card, the gap under the line without any
@@ -297,8 +301,8 @@ class WorkHomeLookClear {
         if (lifts[index] === foot.lift) return;
         const article: HTMLElement = foot.article,
           base = (parseFloat(getComputedStyle(article).paddingBottom) || 0) - foot.lift;
-        article.style.paddingBottom = base + lifts[index] + 'px';
-        article.setAttribute(LIFT, lifts[index] + '@' + article.style.paddingBottom);
+        setInlineSide(article, 'padding-bottom', base + lifts[index] + 'px');
+        article.setAttribute(LIFT, lifts[index] + '@' + getInlineSide(article, 'padding-bottom'));
       });
     }
   }
@@ -350,7 +354,7 @@ class WorkHomeLookClear {
         value = padding - drop + 'px';
       // (a card with its "..." on the left has its foot padding from the css: it reads this property)
       if (push.querySelector(':scope > [data-wh-left]')) article.style.setProperty('--wh-foot', value);
-      else article.style.setProperty('padding-bottom', value);
+      else setInlineSide(article, 'padding-bottom', value);
     });
     return lines;
   }
@@ -418,7 +422,7 @@ class WorkHomeLookClear {
     if (this.isLookPhone() && unit.classList.contains('wh-ph-foot')) return false; // (settlePhoneFoot owns the row)
     const style = getComputedStyle(unit),
       side = this.getLookShiftSide(unit);
-    if (shift.left) unit.style.setProperty('padding-left', parseFloat(style.paddingLeft) + shift.left + 'px');
+    if (shift.left) setInlineSide(unit, 'padding-left', parseFloat(style.paddingLeft) + shift.left + 'px');
     if (shift.right) unit.style.setProperty(`${side}-right`, parseFloat(style[`${side}Right`]) + shift.right + 'px');
     unit.setAttribute(SHIFTED, '');
     return true;
@@ -506,7 +510,7 @@ class WorkHomeLookClear {
       shape = { ...size, corners: radii.map((value) => getCorner(value, size)), bites };
     const clip = item.part.clip,
       // (a slot clipped by its own inline path, as a tide card is, is read from that path)
-      own = /^path\("(.+)"\)$/.exec(part.style.clipPath || '');
+      own = /^path\("(.+)"\)$/.exec(getPartClip(part));
     if ((!clip && !own) || typeof Path2D === 'undefined')
       return (pointX: number, pointY: number) => isInsideShape(shape, pointX, pointY);
     const path = new Path2D(own ? own[1] : getClipPath(clip, { ...size, ...getClipFacts(item.part) }));

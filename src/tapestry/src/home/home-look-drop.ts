@@ -15,6 +15,7 @@
 // Tested in Node on a made-up card: tapestry/test/home/home-look-drop.test.js (the measuring runs in the gate).
 import type { HomeLookPartState } from './home-view-state';
 const { getClearDrop, getClearShift } = require('../art/look-clear.ts');
+const { setInlineSide, getInlineSide } = require('./home-look-inline-sides.ts');
 
 const DROPPED = 'data-wh-l2-drop';
 /** A block the clearance pass moved in (home-look-clear.ts). */
@@ -57,7 +58,7 @@ class HomeLookDrop {
       for (const { unit } of pushed) unit.removeAttribute(SHIFTED);
       return true;
     }
-    for (const { unit, padding } of pushed) unit.style.setProperty('padding-left', padding);
+    for (const { unit, padding } of pushed) setInlineSide(unit, 'padding-left', padding);
     this.fitLookText([item]);
     return false;
   }
@@ -76,9 +77,9 @@ class HomeLookDrop {
   takeOffPush(part: HTMLElement): Pushed[] {
     const pushed: Pushed[] = [];
     for (const unit of Array.from<HTMLElement>(part.querySelectorAll(`[${SHIFTED}]`))) {
-      if (isButtonBlock(unit) || !unit.style.paddingLeft) continue;
-      pushed.push({ unit, padding: unit.style.paddingLeft });
-      unit.style.removeProperty('padding-left');
+      if (isButtonBlock(unit) || !getInlineSide(unit, 'padding-left')) continue;
+      pushed.push({ unit, padding: getInlineSide(unit, 'padding-left') });
+      setInlineSide(unit, 'padding-left', '');
     }
     return pushed;
   }

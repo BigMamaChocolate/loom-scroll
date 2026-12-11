@@ -8,6 +8,7 @@
 // the cards of a Motif row as the layout needs them (the real cards, so a video is a video).
 // Tested in Node: tapestry/test/home/home-tides-video-place.test.js.
 const { getMotifPadding } = require('../art/look-motif-mask.ts');
+const { setInlineSide, setInlinePadding } = require('./home-look-inline-sides.ts');
 const { getCappedWidth, getIsWordsBeside, getSideBySideHeight, getSideBySideWidth } = require('./home-tides-video.ts');
 
 type Size = { w: number; h: number };
@@ -35,10 +36,10 @@ function placeVideoCard(slot: any, part: PlacedPart, size: Size): void {
   const article = part.video && part.motif ? slot.querySelector(MEDIA_CARD) : null;
   if (!article || !part.video) return;
   article.classList.add(VIDEO_CLASS);
-  article.style.padding = getMotifPadding(part.motif, size);
+  setInlinePadding(article, getMotifPadding(part.motif, size));
   // (a box lined up with its neighbours starts lower than its safe area: home-tides-video.ts lineUpVideos)
   const safeTop = part.motif?.safe?.y ?? 0;
-  if (part.video.y > safeTop) article.style.paddingTop = part.video.y + 'px';
+  if (part.video.y > safeTop) setInlineSide(article, 'padding-top', part.video.y + 'px');
   const sideW = getBesideWidth(article, part.video, part.motif.safe as Size & { x: number; y: number });
   article.classList.toggle(SIDE_CLASS, sideW > 0);
   article.style.setProperty('--wh-l2-video-w', (sideW || part.video.w) + 'px');

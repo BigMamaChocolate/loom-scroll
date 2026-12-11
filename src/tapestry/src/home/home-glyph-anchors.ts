@@ -6,6 +6,8 @@
 //   readGlyphAnchors(part) -> the same, read from a drawn part in its own px (the page)
 // Tested in Node: tapestry/test/home/home-glyph-anchors.test.js (getAnchors; the page part runs in Obsidian).
 
+const { getWordRects } = require('./home-shown-line-rects.ts');
+
 const HALF = 2;
 const TEXT_NODE = 3;
 const NOT_WORDS = 'button, .wh-sample-pill, .wh-l2-sym, .wh-l2-artedit';
@@ -38,9 +40,7 @@ function isTextLeaf(leaf: HTMLElement): boolean {
 
 /** @returns the line boxes of an element's words (a paragraph's lines, not its whole block) */
 function getLineRects(leaf: HTMLElement): DOMRect[] {
-  const range = document.createRange();
-  range.selectNodeContents(leaf);
-  return Array.from(range.getClientRects());
+  return getWordRects(leaf);
 }
 
 /** @returns the anchors of a drawn part, in the part's px (the part's enter animation may scale it: taken back out) */

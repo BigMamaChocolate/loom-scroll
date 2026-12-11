@@ -13,6 +13,7 @@
 // itself runs in the gate's Obsidian).
 const { getWordEdgePulls, getWordEdgeShifts, getBlockShifts, getButtonSide } = require('../art/look-word-edges.ts');
 const { getClearShift } = require('../art/look-clear.ts');
+const { setInlineSide, getInlineSide } = require('./home-look-inline-sides.ts');
 const { fitLookCardWords } = require('./home-look-card-words.ts');
 
 const SHIFTED = 'data-wh-l2-shift';
@@ -140,11 +141,11 @@ class HomeLookWordEdges {
   moveBlockIn(unit: HTMLElement, shift: number): Saved {
     const saved: Saved = {
       unit,
-      padding: unit.style.paddingLeft,
+      padding: getInlineSide(unit, 'padding-left'),
       margin: unit.style.marginLeft,
       isShifted: unit.hasAttribute(SHIFTED)
     };
-    unit.style.setProperty('padding-left', (parseFloat(getComputedStyle(unit).paddingLeft) || 0) + shift + 'px');
+    setInlineSide(unit, 'padding-left', (parseFloat(getComputedStyle(unit).paddingLeft) || 0) + shift + 'px');
     unit.setAttribute(SHIFTED, '');
     return saved;
   }
@@ -207,12 +208,12 @@ class HomeLookWordEdges {
       if (isButtonBlock(unit)) continue;
       saved.push({
         unit,
-        padding: unit.style.paddingLeft,
+        padding: getInlineSide(unit, 'padding-left'),
         margin: unit.style.marginLeft,
         isShifted: unit.hasAttribute(SHIFTED)
       });
       const style = getComputedStyle(unit);
-      if (shift > 0) unit.style.setProperty('padding-left', (parseFloat(style.paddingLeft) || 0) + shift + 'px');
+      if (shift > 0) setInlineSide(unit, 'padding-left', (parseFloat(style.paddingLeft) || 0) + shift + 'px');
       else unit.style.setProperty('margin-left', (parseFloat(style.marginLeft) || 0) + shift + 'px');
       unit.setAttribute(SHIFTED, '');
       unit.setAttribute(EDGE, '');
@@ -230,8 +231,7 @@ class HomeLookWordEdges {
 
   // One block as it was before this pass moved it.
   putBackWordEdge({ unit, padding, margin, isShifted }: Saved) {
-    if (padding) unit.style.setProperty('padding-left', padding);
-    else unit.style.removeProperty('padding-left');
+    setInlineSide(unit, 'padding-left', padding);
     if (margin) unit.style.setProperty('margin-left', margin);
     else unit.style.removeProperty('margin-left');
     if (!isShifted) unit.removeAttribute(SHIFTED);

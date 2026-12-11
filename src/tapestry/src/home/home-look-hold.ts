@@ -12,6 +12,7 @@ const { getAct } = require('./home-acts.ts');
 const MIN_ROW_INSET = 32;
 
 const { getMoreSide, getFootLifts } = require('../art/look-clear.ts');
+const { setInlineSide } = require('./home-look-inline-sides.ts');
 const { getMoreShift } = require('../art/look-button-line.ts');
 const HALF = 2;
 const MORE_PULLED = 'data-wh-more-pull';
@@ -95,7 +96,7 @@ class WorkHomeLookHold {
       // (a card with its "..." on the left has its foot padding from the css: it reads this property)
       if (card.querySelector(':scope > .wh-push > [' + LEFT + ']'))
         card.style.setProperty('--wh-foot', value); // (css: --tp-foot, renamed by the build)
-      else card.style.paddingBottom = value;
+      else setInlineSide(card, 'padding-bottom', value);
     }
   }
 

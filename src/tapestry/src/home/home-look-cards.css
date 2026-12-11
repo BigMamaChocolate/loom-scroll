@@ -471,14 +471,12 @@ body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card[data-l2='person']::
   width: 44px;
   padding: 0;
 }
-/* the list under "...": inside the circle, centred, three 40 px rows. (top, right, bottom and left stay !important: the list's
-   own place is set inline by home-phone-menu.ts; the transform stays !important: it must beat the list's opening animation) */
+/* the list under "...": inside the circle, centred, three 40 px rows. Its place (top, right, bottom, left and the
+   centring transform) is in the next rule, which wins over the place rules below by its repeated root class
+   (home-phone-menu.ts marks every list with a place class and puts the pixels in custom properties; no inline place).
+   The opening animation does not move this transform: home-micro-cards.css holds it for the person's list. */
 .tp-home.tp-look .tp-l2-card[data-l2='person'] .tp-ph-menu {
   position: absolute;
-  top: 50% !important;
-  right: auto !important;
-  bottom: auto !important;
-  left: 50% !important;
   z-index: 7;
   width: 140px;
   overflow: hidden;
@@ -486,7 +484,29 @@ body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card[data-l2='person']::
   border-radius: 16px;
   background: var(--tp-l2-s2);
   color: var(--tp-l2-ink);
-  transform: translate(-50%, -50%) !important;
+}
+/* (the person list's place: 11 classes, over the place rules below, 9, and the two older place rules, 7 and 6) */
+body .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-look .tp-l2-card[data-l2='person'] .tp-ph-menu {
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+/* where home-phone-menu.ts put a list (a mark class and the pixels in a custom property, in place of an inline top, right,
+   bottom or left): 9 classes, over the card rules that give a list a default right (7 on the desktop, 6 on the phone) */
+body .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-ph-menu.tp-ph-menu-from-left {
+  right: auto;
+  left: var(--tp-ph-menu-left);
+}
+body .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-ph-menu.tp-ph-menu-to-row {
+  right: var(--tp-ph-menu-right);
+}
+body .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-ph-menu.tp-ph-menu-below {
+  top: var(--tp-ph-menu-top);
+}
+body .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home .tp-ph-menu.tp-ph-menu-above {
+  bottom: var(--tp-ph-menu-bottom);
 }
 .tp-home.tp-look .tp-l2-feed .tp-l2-card[data-l2='person'] button.tp-ph-menu-item {
   display: block;
@@ -525,10 +545,14 @@ body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card button.tp-btn.tp-ro
   margin-left: 0;
   margin-right: auto;
 }
-/* (on the left it is clear of the curve, so the card's foot padding is the plain 33 px every neighbour has; !important because
-   the clearance pass sets the card's own padding inline: home-look-rows.ts, home-look-clear.ts) */
-body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-feed .tp-l2-card.tp-more-left {
-  padding-bottom: var(--tp-foot, 33px) !important;
+/* (on the left it is clear of the curve, so the card's foot padding is the plain 33 px every neighbour has; the clearance
+   pass sets the card's own padding as a custom property and a marker class, which stand in for an inline style
+   (home-look-inline-sides.css), so this rule wins over them by specificity: .tp-home is repeated) */
+body
+  .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-look:not(.tp-ph-on)
+  .tp-l2-feed
+  .tp-l2-card.tp-more-left {
+  padding-bottom: var(--tp-foot, 33px);
 }
 /* ...and in a narrow card the "..." stays on the same row as the main button: the row does not wrap, the other buttons
    give way (their words are cut with an ellipsis) */

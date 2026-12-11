@@ -105,9 +105,10 @@
 }
 /* (The animation stops and the opacity holds in this file are not !important: they win by specificity. .tp-look written
    nine times on the root puts each of them above every animation and opacity rule of the page, the opening cascade's
-   included. Three stay !important: every transition stop, because the card flip sets a transition inline
-   (home-card-flip.ts); the glyph transform hold below, which must beat a running animation; and the fade kept through
-   a measure, which must beat the other !important stops, home-hero.css's and less-motion-stops-all-animation.css's.) */
+   included. The transition stops (.tp-look written 18 times) and the fade kept through a measure (16 times, above the
+   less-motion stops that can meet it) win by specificity too. One stays !important: the glyph transform hold below,
+   because its rival is a running css animation on transform, and animation values beat every normal author
+   declaration whatever the specificity; only !important beats them.) */
 .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look
   .tp-l2-row:not(.tp-hero-row):not(.tp-l2-near),
 .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look
@@ -278,11 +279,18 @@ body .tp-home.tp-look img[data-pic-fade='pending'] {
   .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look .tp-l2-feed *::after {
     animation: none;
   }
-  .tp-home.tp-look .tp-l2-feed,
-  .tp-home.tp-look .tp-l2-feed *,
-  .tp-home.tp-look .tp-l2-feed *::before,
-  .tp-home.tp-look .tp-l2-feed *::after {
-    transition: none !important;
+  .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look
+    .tp-l2-feed,
+  .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look
+    .tp-l2-feed
+    *,
+  .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look
+    .tp-l2-feed
+    *::before,
+  .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look
+    .tp-l2-feed
+    *::after {
+    transition: none;
   }
   /* (a picture that has decoded is simply there, no fade; one still decoding stays hidden: never half-drawn) */
   .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look
@@ -298,41 +306,65 @@ body .tp-home.tp-look img[data-pic-fade='pending'] {
   *:not(.tp-l2-sym.tp-gm g > *) {
   animation: none;
 }
-.tp-home.tp-look.tp-l2-measuring .tp-l2-feed,
-.tp-home.tp-look.tp-l2-measuring .tp-l2-feed *:not(.tp-l2-sym.tp-gm g > *) {
-  transition: none !important;
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-measuring
+  .tp-l2-feed,
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-measuring
+  .tp-l2-feed
+  *:not(.tp-l2-sym.tp-gm g > *) {
+  transition: none;
 }
 /* (the glyph clearance holds only the cards it measures: home-look-clear.ts keepGlyphsClear) */
 .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look .tp-l2-part.tp-l2-measuring {
   animation: none;
 }
-.tp-home.tp-look .tp-l2-part.tp-l2-measuring {
-  transition: none !important;
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look
+  .tp-l2-part.tp-l2-measuring {
+  transition: none;
 }
 .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look
   .tp-l2-part.tp-l2-measuring
   *:not(.tp-l2-sym.tp-gm g > *) {
   animation: none;
 }
-.tp-home.tp-look .tp-l2-part.tp-l2-measuring *:not(.tp-l2-sym.tp-gm g > *) {
-  transition: none !important;
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look
+  .tp-l2-part.tp-l2-measuring
+  *:not(.tp-l2-sym.tp-gm g > *) {
+  transition: none;
 }
 /* (the slow glyph motion is not stopped by the measure: a stopped css animation starts over at 0, so every glyph on
-   screen restarted each time a card woke or a picture arrived. Its parts are held at rest by an important transform
-   instead, which wins over a running animation and moves no box the measure reads: home-glyph-motion.css) */
-.tp-home.tp-look.tp-l2-measuring .tp-l2-feed .tp-l2-sym.tp-gm g > *,
-.tp-home.tp-look .tp-l2-part.tp-l2-measuring .tp-l2-sym.tp-gm g > * {
-  transform: none !important;
-}
+   screen restarted each time a card woke or a picture arrived. Its parts are left running, and the measure reads their
+   shapes at rest: home-glyph-rest-rect.ts) */
 /* (the measure runs each time a picture arrives; a fade in progress would start over every time, so a fading picture
    keeps its fade through it: opacity only, it moves no box) */
 @media (prefers-reduced-motion: no-preference) {
-  body .tp-home.tp-look.tp-l2-measuring:not(.tp-l2-still) .tp-l2-feed img[data-pic-fade='true'] {
-    animation: tp-ph-pic-in 300ms ease-out !important;
+  body
+    .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-measuring:not(
+      .tp-l2-still
+    )
+    .tp-l2-feed
+    img[data-pic-fade='true'] {
+    animation: tp-ph-pic-in 300ms ease-out;
   }
-  body .tp-home.tp-look:not(.tp-l2-still) .tp-l2-part.tp-l2-measuring img[data-pic-fade='true'] {
-    animation: tp-ph-pic-in 300ms ease-out !important;
+  body
+    .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look:not(
+      .tp-l2-still
+    )
+    .tp-l2-part.tp-l2-measuring
+    img[data-pic-fade='true'] {
+    animation: tp-ph-pic-in 300ms ease-out;
   }
+}
+/* (the card flip of the phone, home-card-flip.ts: it replaces the inline styles the flip used to set. A part that moved
+   starts at its old place (--tp-flip-dy is the offset the script sets) and then slides to none over 300 ms. .tp-home
+   written 16 times, (0,17,0): above every plain transform and transition rule a part can have, below every stop) */
+.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home
+  .tp-ph-flip-from {
+  transform: translateY(var(--tp-flip-dy));
+}
+.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home
+  .tp-ph-flip-run {
+  transition: transform 300ms cubic-bezier(0.65, 0, 0.35, 1);
+  transform: none;
 }
 .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-still .tp-l2-feed,
 .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-still .tp-l2-feed *,
@@ -340,11 +372,18 @@ body .tp-home.tp-look img[data-pic-fade='pending'] {
 .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-still .tp-l2-feed *::after {
   animation: none;
 }
-.tp-home.tp-look.tp-l2-still .tp-l2-feed,
-.tp-home.tp-look.tp-l2-still .tp-l2-feed *,
-.tp-home.tp-look.tp-l2-still .tp-l2-feed *::before,
-.tp-home.tp-look.tp-l2-still .tp-l2-feed *::after {
-  transition: none !important;
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-still
+  .tp-l2-feed,
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-still
+  .tp-l2-feed
+  *,
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-still
+  .tp-l2-feed
+  *::before,
+.tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-still
+  .tp-l2-feed
+  *::after {
+  transition: none;
 }
 .tp-home.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-look.tp-l2-still
   .tp-l2-feed

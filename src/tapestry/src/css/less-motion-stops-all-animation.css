@@ -1,15 +1,53 @@
 /* The less-motion setting turns every animation and transition of Loom off, on every screen: Home, Settings, the Loom
    panel, the windows and the status bar (written with tp- ; the build renames it). Each root is named
-   so nothing of Obsidian's own is touched. Joined last, so it wins over every screen's own motion (the law: all of it is
-   off under the less-motion setting). The system setting and Obsidian's own switch both count. */
+   so nothing of Obsidian's own is touched. The stops win by specificity, not by !important: each root class is written
+   19 times, which puts them above every animation and transition rule of the page and above the card flip's classes
+   (home-look-motion.css), whatever the order of the files (the law: all of it is off under the less-motion setting).
+   The system setting and Obsidian's own switch both count. Two rules of home-look-motion.css and home-glyph-motion.css
+   sit above these on purpose (the glyph pause, the fade kept through a measure). */
 @media (prefers-reduced-motion: reduce) {
-  :is(.tp-home, .tp-set, .tp-pg-board, .tp-lpn, .tp-loom-window, .tp-engine-search, .tp-win-sheet, .tp-en-dot-rec),
-  :is(.tp-home, .tp-set, .tp-pg-board, .tp-lpn, .tp-loom-window, .tp-engine-search, .tp-win-sheet) *,
-  :is(.tp-home, .tp-set, .tp-lpn, .tp-loom-window)::before,
-  :is(.tp-home, .tp-set, .tp-lpn, .tp-loom-window) *::before,
-  :is(.tp-home, .tp-set, .tp-lpn, .tp-loom-window) *::after {
-    animation: none !important;
-    transition: none !important;
+  :is(
+    .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home,
+    .tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set,
+    .tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board,
+    .tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn,
+    .tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window,
+    .tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search,
+    .tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet,
+    .tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec
+  ),
+  :is(
+      .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home,
+      .tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set,
+      .tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board,
+      .tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn,
+      .tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window,
+      .tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search,
+      .tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet
+    )
+    *,
+  :is(
+    .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home,
+    .tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set,
+    .tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn,
+    .tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window
+  )::before,
+  :is(
+      .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home,
+      .tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set,
+      .tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn,
+      .tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window
+    )
+    *::before,
+  :is(
+      .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home,
+      .tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set,
+      .tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn,
+      .tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window
+    )
+    *::after {
+    animation: none;
+    transition: none;
   }
   /* (smooth scrolling is not !important: nothing of Loom's, and nothing of Obsidian's, sets it, so the body in front is
      enough) */
@@ -18,15 +56,47 @@
     scroll-behavior: auto;
   }
 }
-body.is-reduced-motion :is(.tp-home, .tp-set, .tp-pg-board, .tp-lpn, .tp-loom-window, .tp-engine-search, .tp-win-sheet),
-body.is-reduced-motion .tp-en-dot-rec,
 body.is-reduced-motion
-  :is(.tp-home, .tp-set, .tp-pg-board, .tp-lpn, .tp-loom-window, .tp-engine-search, .tp-win-sheet)
+  :is(
+    .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home,
+    .tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set,
+    .tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board,
+    .tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn,
+    .tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window,
+    .tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search,
+    .tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet
+  ),
+body.is-reduced-motion
+  .tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec.tp-en-dot-rec,
+body.is-reduced-motion
+  :is(
+    .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home,
+    .tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set,
+    .tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board.tp-pg-board,
+    .tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn,
+    .tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window,
+    .tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search.tp-engine-search,
+    .tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet.tp-win-sheet
+  )
   *,
-body.is-reduced-motion :is(.tp-home, .tp-set, .tp-lpn, .tp-loom-window) *::before,
-body.is-reduced-motion :is(.tp-home, .tp-set, .tp-lpn, .tp-loom-window) *::after {
-  animation: none !important;
-  transition: none !important;
+body.is-reduced-motion
+  :is(
+    .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home,
+    .tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set,
+    .tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn,
+    .tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window
+  )
+  *::before,
+body.is-reduced-motion
+  :is(
+    .tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home.tp-home,
+    .tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set.tp-set,
+    .tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn.tp-lpn,
+    .tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window.tp-loom-window
+  )
+  *::after {
+  animation: none;
+  transition: none;
 }
 body.is-reduced-motion :is(.tp-home, .tp-set, .tp-pg-board, .tp-lpn, .tp-loom-window, .tp-engine-search, .tp-win-sheet),
 body.is-reduced-motion .tp-en-dot-rec,

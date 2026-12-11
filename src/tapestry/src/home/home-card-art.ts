@@ -19,6 +19,7 @@ const {
   getDraggedGlyph
 } = require('../../../shuttle/src/look/card-art.ts');
 const { setGlyphPlace } = require('./home-look-glyph.ts');
+const { syncPartClip } = require('./home-look-part-clip.ts');
 const { drawOverflowDots } = require('./home-overflow-dots-icon.ts');
 const { setPicturePosition } = require('../art/picture-position.ts');
 const { markSlotPicture } = require('./home-seat-marks.ts');
@@ -39,6 +40,7 @@ const HERO_ID = 'hero';
  * css reads (it used to be :has(.tp-l2-editing) on the page and on the pin). */
 function markCardEditing(root, slot, edit: { isHero: boolean; isOn: boolean }): void {
   slot.toggleClass('wh-l2-editing', edit.isOn);
+  syncPartClip(slot); // (the seat's cut is lifted while its picture is edited: home-look-part-clip.ts)
   root?.toggleClass('wh-art-editing', edit.isOn);
   if (edit.isHero) slot.parentElement?.toggleClass('wh-hero-editing', edit.isOn);
 }

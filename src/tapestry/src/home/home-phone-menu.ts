@@ -15,10 +15,29 @@ const OPEN_CLASS = 'is-menu';
 // The mark on the card that holds a list (css reads it in place of :has(> .wh-ph-menu)): on while a list is a direct
 // child of the card, off when the last one is gone.
 const HELD_CLASS = 'wh-l2-menu-open';
+// The marks that say where a list sits (css reads them; the pixel values ride in custom properties on the list). Each
+// replaces an inline top, right, bottom or left, so a stylesheet rule can still decide for a card of its own.
+const FROM_LEFT_CLASS = 'wh-ph-menu-from-left';
+const TO_ROW_CLASS = 'wh-ph-menu-to-row';
+const BELOW_CLASS = 'wh-ph-menu-below';
+const ABOVE_CLASS = 'wh-ph-menu-above';
 const NO_COVER = 0;
 const HALF = 0.5;
+// Blink keeps an inline length (style.top = '93.19999694824219px') cut to 7 decimals, but keeps a custom property's
+// text whole and then reads it with less care: so a place value is cut to 7 decimals before it rides in a property.
+const PX_DECIMALS = 7;
 
 type Entry = { label: string; act: { do: string; args?: unknown }; isArtOnly?: boolean; isOn?: boolean };
+
+/** A length in px as the text Blink stores for an inline length: the number cut (not rounded) to 7 decimals. */
+function toCssPx(value: number): string {
+  if (!Number.isFinite(value)) return '0px';
+  const text = String(value);
+  // (a number so small its text has an exponent, "5e-14", is far under 7 decimals and goes through whole)
+  if (text.includes('e')) return text + 'px';
+  const [whole, fraction = ''] = text.split('.');
+  return Number(whole + '.' + fraction.slice(0, PX_DECIMALS)) + 'px';
+}
 
 /** A part with a mask (a bite) cuts a list that runs past its edge, as a clip path does. */
 function isMasked(part: any): boolean {
@@ -57,7 +76,7 @@ function growMenu(this: any, host: any, anchor: any, menu: any) {
   const { style } = menu,
     hostBox = host.getBoundingClientRect(),
     row = anchor.getBoundingClientRect(),
-    isBelow = style.top !== '';
+    isBelow = menu.classList.contains(BELOW_CLASS);
   style.transformOrigin = getMenuOrigin({
     anchorX: row.left + row.width * HALF - hostBox.left,
     anchorY: (isBelow ? row.bottom : row.top) - hostBox.top,
@@ -142,15 +161,20 @@ function placeMenu(this: any, host: any, anchor: any, menu: any) {
     });
   // (a desktop card's list ends at its "..." button's right edge: a card cut by a neighbour's circle stays whole)
   if (anchor.hasAttribute?.('data-wh-left')) {
-    style.right = 'auto';
-    style.left = Math.max(0, row.left - hostBox.left) + 'px';
-  } else if (anchor.classList?.contains('wh-row-more')) style.right = Math.max(0, hostBox.right - row.right) + 'px';
+    menu.classList.add(FROM_LEFT_CLASS);
+    style.setProperty('--wh-ph-menu-left', toCssPx(Math.max(0, row.left - hostBox.left)));
+  } else if (anchor.classList?.contains('wh-row-more')) {
+    menu.classList.add(TO_ROW_CLASS);
+    style.setProperty('--wh-ph-menu-right', toCssPx(Math.max(0, hostBox.right - row.right)));
+  }
   if (side === 'below') {
-    style.top = belowTop + 'px';
+    menu.classList.add(BELOW_CLASS);
+    style.setProperty('--wh-ph-menu-top', toCssPx(belowTop));
     part?.classList.add(OPEN_CLASS);
     return;
   }
-  style.bottom = hostBox.bottom - row.top + MENU_GAP + 'px';
+  menu.classList.add(ABOVE_CLASS);
+  style.setProperty('--wh-ph-menu-bottom', toCssPx(hostBox.bottom - row.top + MENU_GAP));
   style.maxHeight = Math.max(0, row.top - hostBox.top - MENU_GAP) + 'px';
 }
 
@@ -192,4 +216,4 @@ for (const [name, value] of Object.entries(MENU_METHODS)) {
   Object.defineProperty(HomePhoneMenu.prototype, name, { value, writable: true, configurable: true });
 }
 
-if (typeof module !== 'undefined') module.exports = { HomePhoneMenu, MENU_CLASS, OPEN_CLASS, HELD_CLASS };
+if (typeof module !== 'undefined') module.exports = { HomePhoneMenu, toCssPx, MENU_CLASS, OPEN_CLASS, HELD_CLASS };

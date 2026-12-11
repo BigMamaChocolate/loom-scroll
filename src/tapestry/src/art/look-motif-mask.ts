@@ -11,17 +11,25 @@ type MotifShape = {
   words?: { x: number; y: number; w: number; h: number };
 };
 
+/** The clip-path value that cuts a slot to a Motif part: its outline as `path("...")`. */
+function getMotifClip(motif: MotifShape): string {
+  return `path("${motif.path}")`;
+}
+
 /** The css text that cuts a slot to a Motif part: its clip path, then its mask (or no mask). */
 function getMotifCss(motif: MotifShape): string {
-  const clip = ` clip-path: path("${motif.path}");`;
-  if (!motif.holes.length) return clip + ' -webkit-mask-image: none; mask-image: none;';
+  return ` clip-path: ${getMotifClip(motif)};` + getMotifMaskCss(motif);
+}
+
+/** The css text of a Motif part's mask (or no mask): each bite a layer, intersected. Leading space, as getMotifCss. */
+function getMotifMaskCss(motif: MotifShape): string {
+  if (!motif.holes.length) return ' -webkit-mask-image: none; mask-image: none;';
   const layers = motif.holes
       .map((hole) => `radial-gradient(circle ${hole.r}px at ${hole.x}px ${hole.y}px, transparent 99.4%, #000 100%)`)
       .join(', '),
     composite = motif.holes.map(() => 'source-in').join(', '),
     intersect = motif.holes.map(() => 'intersect').join(', ');
   return (
-    clip +
     ` -webkit-mask-image: ${layers}; mask-image: ${layers};` +
     ` -webkit-mask-composite: ${composite}; mask-composite: ${intersect};`
   );
@@ -42,4 +50,5 @@ function getMotifWordsPadding(motif: MotifShape | undefined, size: { w: number; 
   return getMotifPadding({ ...motif, safe: motif.words }, size);
 }
 
-if (typeof module !== 'undefined') module.exports = { getMotifCss, getMotifPadding, getMotifWordsPadding };
+if (typeof module !== 'undefined')
+  module.exports = { getMotifClip, getMotifMaskCss, getMotifCss, getMotifPadding, getMotifWordsPadding };

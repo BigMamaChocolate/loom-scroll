@@ -103,6 +103,34 @@
     animation: tp-ph-menu-out 120ms ease-in both;
     pointer-events: none;
   }
+  /* (the person's list is centred by a transform in home-look-cards.css: a normal declaration loses to an animation, so
+     the same animations run with tp-ph-menu-hold last, which keeps that transform and lets the opacity and the cut
+     animate as before. The open rule has 9 classes, over the plain one's 7; the closing rule 10, over its own 8 and the
+     open rule's 9. Same block, same :not(.tp-l2-still): less motion stops them as it stops the others.) */
+  body
+    .tp-home.tp-look.tp-ph-on:not(.tp-l2-still)
+    .tp-ph-feed
+    .tp-ph-part
+    .tp-ph-menu:is(.tp-l2-card[data-l2='person'] *) {
+    animation:
+      tp-ph-menu-in 180ms cubic-bezier(0.2, 0.7, 0.2, 1) both,
+      tp-ph-menu-hold 180ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  body
+    .tp-home.tp-look.tp-ph-on:not(.tp-l2-still)
+    .tp-ph-feed
+    .tp-ph-part
+    .tp-ph-menu.is-closing:is(.tp-l2-card[data-l2='person'] *) {
+    animation:
+      tp-ph-menu-out 120ms ease-in both,
+      tp-ph-menu-hold 120ms ease-in both;
+  }
+  @keyframes tp-ph-menu-hold {
+    from,
+    to {
+      transform: translate(-50%, -50%);
+    }
+  }
   @keyframes tp-ph-menu-in {
     from {
       transform: scale(0.6);
@@ -162,11 +190,20 @@
   }
 }
 
-/* 8. a tall card's picture sits still: the frame's own size (placeLook sets the desktop drift's oversize inline, top and height, so those two stay !important; left and width are never set inline), so
-   no strip or gap shows at either end. No motion on dates or pictures of the phone cards. */
+/* 8. a tall card's picture sits still: the frame's own size, so no strip or gap shows at either end. No motion on dates or
+   pictures of the phone cards. (placeLook writes the desktop drift's oversize inline, top and height, only on the desktop
+   board, and the Home is drawn again, on new elements, when it flips to the phone: so no inline value reaches a phone
+   picture. top and height are in the next rule, which has the root class repeated: over every other rule that sets a
+   picture's top or height, the phone post's inset rule (8 classes) included. left and width stay here.) */
 body .tp-home.tp-look.tp-ph-on .tp-ph-feed .tp-ph-part.tp-ph-tall :is(.tp-pic-img, img.tp-ph-media-pic) {
-  top: 0 !important;
   left: 0;
   width: 100%;
-  height: 100% !important;
+}
+body
+  .tp-home.tp-home.tp-home.tp-look.tp-ph-on
+  .tp-ph-feed
+  .tp-ph-part.tp-ph-tall
+  :is(.tp-pic-img, img.tp-ph-media-pic) {
+  top: 0;
+  height: 100%;
 }
