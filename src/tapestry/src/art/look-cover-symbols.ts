@@ -7,8 +7,9 @@
 const { drawCompass, drawCrescent, drawHalo, drawLookSymbol, drawRosette, drawSunburst } = require('./look-symbols.ts');
 const { DESKTOP_ROW_MIN_H, getCoverFit, getDesktopRowCoverFit } = require('./look-cover-scale.ts');
 
-/** `isProjectRow`: a project's own cover (not the board's empty ones): on a tall one the art is the row's size. */
-type CoverBox = { width: number; height: number; isProjectRow?: boolean };
+/** `isProjectRow`: a project's own cover (not the board's empty ones): on a tall one the art is the row's size;
+ *  `isDesktop`: on the desktop page (not the phone, not the narrow page), where that art is no bigger than a card's. */
+type CoverBox = { width: number; height: number; isProjectRow?: boolean; isDesktop?: boolean };
 type CoverDrawing = (centreX: number, centreY: number, scale: number) => string;
 
 /** The board's cover radii (look-symbols.ts, the cover drawings), which a short cover draws at a fraction. */
@@ -33,7 +34,9 @@ const toTenths = (value: number): number => Math.round(value * TENTHS) / TENTHS;
 function drawCoverSymbol(name: string, box: CoverBox, colour: string): string {
   const board = drawLookSymbol(name, box, colour, 'cover'),
     { scale, centreY } =
-      box.isProjectRow && box.height >= DESKTOP_ROW_MIN_H ? getDesktopRowCoverFit(name, box) : getCoverFit(name, box),
+      box.isProjectRow && box.height >= DESKTOP_ROW_MIN_H
+        ? getDesktopRowCoverFit(name, box, box.isDesktop)
+        : getCoverFit(name, box),
     draw = COVER_DRAWINGS[name];
   if (scale === 1 || !draw) return board;
   const drawn = draw(toTenths(box.width / HALF), toTenths(centreY), scale);
@@ -58,7 +61,9 @@ function getCoverRing(name: string, box: CoverBox): { diameter: number; centreY:
   const radius = SOLID_RING_RADIUS[name];
   if (!radius) return null;
   const { scale, centreY } =
-    box.isProjectRow && box.height >= DESKTOP_ROW_MIN_H ? getDesktopRowCoverFit(name, box) : getCoverFit(name, box);
+    box.isProjectRow && box.height >= DESKTOP_ROW_MIN_H
+      ? getDesktopRowCoverFit(name, box, box.isDesktop)
+      : getCoverFit(name, box);
   return { diameter: radius * scale * HALF, centreY };
 }
 

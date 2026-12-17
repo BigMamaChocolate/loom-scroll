@@ -9,6 +9,9 @@
 // getWordsDrop({ wordsBottom, footTop }) -> px to drop the words (0 when the gap is already a plain gap)
 // getDropInside(drop, isInside) -> the largest drop, in steps, for which the dropped words stay inside the card's shape
 // getRaiseInside(room, isInside) -> px to raise words out of a cut-out they sit behind (0: inside already / no room)
+// getRowFootLine(cards) -> the one line the first words of cards side by side stand on after the foot drop
+// getRowFootDrop(line, top, isInside) -> the drop that brings a card's first words to that line, as far as it can
+// getLabelShifts(labels) -> how far each card's label goes down to meet the lowest label of the row, within its room
 // getBlockRows(top, bottom) -> the heights the top line, middle and foot of a block of words are tested at
 // getFootSamples(from, last) -> the x positions the foot of a block of words is tested at
 // isRoomyCard({ isInScroll, slotHeight, hasPicture }) -> whether the card may take the phone card's look
@@ -53,6 +56,36 @@ function getRaiseInside(room: number, isInside: (raised: number) => boolean): nu
   return 0;
 }
 
+/** What the foot rule knows of one card of a row: where its first block of words stands (top) and its reach, the
+ *  most it could drop with its words WORDS_FOOT_GAP above its foot and inside its shape (not the slack-gated drop it
+ *  wants); both in one px, the part's. */
+type RowFoot = { top: number; drop: number };
+
+/** @returns the line the first blocks of the words of cards side by side stand on after the foot drop: the lowest
+ *  line every card can reach (a card that cannot drop counts at its own top), but never above any card's top, which
+ *  its shape and padding gave it ("words start on the same line across a row") */
+function getRowFootLine(cards: readonly RowFoot[]): number {
+  const lowestTop = Math.max(...cards.map((card) => card.top)),
+    highestReach = Math.min(...cards.map((card) => card.top + Math.max(0, card.drop)));
+  return Math.max(lowestTop, highestReach);
+}
+
+/** @returns how far (px) one card's first block drops to reach `line`: as far as `isInside` says its dropped words stay
+ *  inside the card's shape (steps of DROP_STEP), and 0 for a card that is on the line or below it */
+function getRowFootDrop(line: number, top: number, isInside: (dropped: number) => boolean): number {
+  return line > top ? getDropInside(line - top, isInside) : 0;
+}
+
+/** One card's label: where it stands (the part's px) and the room its dropped words give it to go down (their drop:
+ *  the label moves down by a translate and the title stays, so the gap between them closes by that much). */
+type RowLabel = { top: number; give: number };
+
+/** @returns how far (px) each label goes down to stand on the lowest label of its row, at most its `give` */
+function getLabelShifts(labels: readonly RowLabel[]): number[] {
+  const lowest = Math.max(...labels.map((label) => label.top));
+  return labels.map((label) => Math.max(0, Math.min(lowest - label.top, label.give)));
+}
+
 /** @returns the positions (FOOT_SAMPLES of them, from `from` to `last`, inset at both ends) the foot of a block of
  *  words is tested at */
 function getFootSamples(from: number, last: number): number[] {
@@ -88,6 +121,9 @@ if (typeof module !== 'undefined')
     getFootSamples,
     getBlockRows,
     getRaiseInside,
+    getRowFootLine,
+    getRowFootDrop,
+    getLabelShifts,
     isRoomyCard,
     hasRoomyEmpty,
     WORDS_FOOT_GAP,

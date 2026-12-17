@@ -67,11 +67,12 @@ function isRingInside(glyph: Box, isInside: (x: number, y: number) => boolean): 
 }
 
 /** True for a glyph that is composed with its card by design, so it is never moved or left out: the thin notes' rings
- *  (they sit round their words), the circle's orbit rings (drawn centred in the round card, no words) and a project
- *  cover's halo (centred above its name, its stem running
+ *  (they sit round their words; not on the desktop page, `isDesktop`, where their title starts top left and runs
+ *  across the ornament: there the ring keeps clear of the words like any glyph), the circle's orbit rings (drawn
+ *  centred in the round card, no words) and a project cover's halo (centred above its name, its stem running
  *  down to it). */
-function isGlyphComposed(glyph: { symbol: string; isCover: boolean }): boolean {
-  return glyph.symbol === 'thin' || glyph.symbol === 'orbit' || glyph.isCover;
+function isGlyphComposed(glyph: { symbol: string; isCover: boolean; isDesktop?: boolean }): boolean {
+  return (glyph.symbol === 'thin' && !glyph.isDesktop) || glyph.symbol === 'orbit' || glyph.isCover;
 }
 
 /** @returns each block's start and end along one axis */
@@ -92,11 +93,12 @@ function getSpots(place: { own: number; size: number; room: number; words: Array
 }
 
 /** @param look the glyph's box, the card's size, the boxes of its words and buttons (all in the card's px)
- *  @returns how far to move the glyph: none when it is already clear; else the shortest move to a spot inside the card
- *  that keeps GLYPH_CLEAR from every word; null when the card has no such spot (the glyph is left out) */
+ *  @returns how far to move the glyph: none when it is already clear of the words and its ring is in the card's shape
+ *  (a notch can leave a clear glyph half outside it); else the shortest move to a spot inside the card that keeps
+ *  GLYPH_CLEAR from every word; null when the card has no such spot (the glyph is left out) */
 function getGlyphMove(look: Look): Move | null {
-  const { glyph, card, words, anchors = [] } = look;
-  if (isClearOfWords(glyph, words)) return getNudge(look);
+  const { glyph, card, words, anchors = [], isInside } = look;
+  if (isClearOfWords(glyph, words) && (!isInside || isRingInside(glyph, isInside))) return getNudge(look);
   const lefts = getSpots({ own: glyph.x, size: glyph.w, room: card.w, words: getSpans(words, 'x') }),
     tops = getSpots({ own: glyph.y, size: glyph.h, room: card.h, words: getSpans(words, 'y') });
   const alignedLefts = getAlignedLefts(glyph.w, anchors, card.w);
@@ -236,6 +238,7 @@ if (typeof module !== 'undefined')
     getRecentredMove,
     getBoxGap,
     isGlyphComposed,
+    isClearOfWords,
     isRingInside,
     GLYPH_CLEAR,
     GLYPH_EDGE: EDGE,

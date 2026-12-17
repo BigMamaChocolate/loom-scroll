@@ -23,11 +23,14 @@ const MIN_FLOOR = 2;
 const PHOTO_CARD = '.wh-pic';
 /** A label box shorter than this many of its own line heights is on one line. */
 const ONE_LINE_RATIO = 1.5;
-/** How far, as a share of the font size, a title's glyphs may run past its box before a line counts as cut. */
+/** How far, as a share of the font size, a title's glyphs may run past its box before a line counts as cut. A line
+ *  box reads a pixel or two past its box (tight line heights; a display zoom of 1.1 to 1.25 reads a one-line 24 px
+ *  title as 31 against 29), which stepped whole titles down to 15 px; a cut line is a whole line, far more. */
 const GLYPH_SLACK = 0.2;
-/** Only a project cover's name (a tight line height) and the Now card's title (three lines at 24 px read 2 px past
- *  their box, which stepped a whole title down to 15 px) get that slack; every other title is judged to the pixel. */
-const COVER_NAME = '.wh-l2-cover-name, .wh-l2-card[data-l2="now"]';
+
+/** True when a title's text runs past its box by more than the glyph slack, so that a whole line is hidden. */
+const isTitleCut = (title: HTMLElement): boolean =>
+  title.scrollHeight > title.clientHeight + 1 + (parseFloat(getComputedStyle(title).fontSize) || 0) * GLYPH_SLACK;
 
 /** True for a desktop card that centres its words, the person circle: its label lane is the same on both sides, and
  *  widening it on the right moved its label off the middle by 5 px. The phone keeps its own way. */
@@ -122,12 +125,7 @@ function* fitTitle(source: HTMLElement): Probes {
   const full = title.dataset.full ?? title.textContent ?? '';
   title.style.removeProperty('font-size');
   if (!(yield readOnly(() => title.clientHeight))) return;
-  // (a tight line height lets a glyph's box run a pixel or two past the last line: that is not a cut line, which
-  // is a whole line, more than this slack)
-  const slack = title.closest(COVER_NAME) ? GLYPH_SLACK : 0;
-  const isCut = () =>
-    title.scrollHeight >
-    title.clientHeight + 1 + (slack ? (parseFloat(getComputedStyle(title).fontSize) || 0) * slack : 0);
+  const isCut = () => isTitleCut(title);
   title.textContent = full;
   title.removeAttribute('title');
   const start = yield readOnly(() => ({ isCut: isCut(), size: parseFloat(getComputedStyle(title).fontSize) || 0 }));
@@ -150,7 +148,7 @@ function* fitTitle(source: HTMLElement): Probes {
 function* trimTitle(source: HTMLElement): Probes {
   const title = source,
     full = title.dataset.full ?? '';
-  const isCut = () => title.scrollHeight > title.clientHeight + 1;
+  const isCut = () => isTitleCut(title);
   title.removeAttribute('title');
   if (!(yield readOnly(() => !!title.clientHeight && isCut()))) return;
   const result = yield* probeSearch(getWordTrimSteps(full), (candidate) => ({

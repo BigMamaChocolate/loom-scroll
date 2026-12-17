@@ -55,4 +55,4 @@ function getGlyphPlaceMove({ look, headerBottom, isCentred, isPhone, isTile, par
   return centred || (!isPhone && part.id === 'contra' ? getGlyphMove(look) : null);
 }
 
-if (typeof module !== 'undefined') module.exports = { getGlyphPlaceMove, getArmArea };
+if (typeof module !== 'undefined') module.exports = { getGlyphPlaceMove, getArmArea, isBitten };

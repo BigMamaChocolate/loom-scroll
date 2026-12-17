@@ -13,9 +13,15 @@ const { getSlotPadding } = require('./home-phone-motif-assign.ts');
 const { getFrameSvg } = require('./home-look-svg.ts');
 const { drawSvgInto } = require('../art/svg-nodes.ts');
 const { fitLookChanged } = require('./home-look-refit.ts');
-const { placeLookEntries } = require('./home-look-place.ts');
+const { placeLookEntries, setWrappersRedrawn } = require('./home-look-place.ts');
 const { setInlineSide, setInlinePadding } = require('./home-look-inline-sides.ts');
-const { getColumnPadding, getQuoteLeft, getCornerPadding, getTextPadding } = require('../art/look-tokens.ts');
+const {
+  getColumnPadding,
+  getPaddingRole,
+  getQuoteLeft,
+  getCornerPadding,
+  getTextPadding
+} = require('../art/look-tokens.ts');
 const { trimClampedTitles } = require('./home-look-card-words.ts');
 const { setPicturePosition } = require('../art/picture-position.ts');
 const { drawSlotGlyph } = require('./home-look-glyph.ts');
@@ -223,8 +229,11 @@ class WorkHomeLook {
     const context = { lab: undefined, isContra: false, isQuote: false, fields: {} };
     // (the label part trims a label tail that repeats the title and draws no chip for an empty kind; this card has
     // always drawn its kind as given, so only a kind the part leaves as it is goes through it)
-    const isKindKept = !!kind && getHeadWords({ tag: kind, from: '', title }).tag === kind;
-    if (!isKindKept) body.createDiv({ cls: 'wh-card-head' }).createSpan({ cls: 'wh-chip', text: kind });
+    const shown = kind ? getHeadWords({ tag: kind, from: '', title }).tag : '';
+    const isKindKept = !!kind && shown === kind;
+    const isKindHidden = !!kind && !shown; // (a kind that only says the title is not drawn at all)
+    if (!isKindKept && !isKindHidden)
+      body.createDiv({ cls: 'wh-card-head' }).createSpan({ cls: 'wh-chip', text: kind });
     drawParts(
       { view: this, element: body, card: { tag: kind, title, text }, context },
       isKindKept ? TEXT_PARTS : TEXT_PARTS.filter((part: string) => part !== 'label')
@@ -376,6 +385,7 @@ class WorkHomeLook {
 
   placeLookPart(item, part: PlacedPart, total: number) {
     placeLookEntries(this, [{ item, part }], total);
+    setWrappersRedrawn(this, item); // (a circle placed after the card that wraps it: that card gives its glyph up)
   }
 
   // The shape of a slot: its place, size, corners and mask (a text card in the narrow recipe grows to its words: its
@@ -405,7 +415,8 @@ class WorkHomeLook {
     const article = item.el.querySelector(':scope > .wh-l2-card:not(.wh-pic)');
     if (!article) return null;
     const slotId = item.part.id,
-      corner = getCornerPadding(PADDING_OF[kind](slotId, size.w, size.h), item.part.r?.[0] ?? 0, slotId);
+      role = getPaddingRole(slotId, this.isLookPhone()),
+      corner = getCornerPadding(PADDING_OF[kind](role, size.w, size.h), item.part.r?.[0] ?? 0, role);
     // (a Runner Motif card keeps its words in its safe area, clear of every bite and tail)
     setInlinePadding(article, getSlotPadding(item.part, size, this.isLookPhone()) || corner);
     return article;
@@ -425,7 +436,9 @@ class WorkHomeLook {
     const glyph = drawSlotGlyph(slotElement, {
       part: this.getGlyphPart(part),
       size,
-      entry: this.getPartArt?.(part) || {}
+      entry: this.getPartArt?.(part) || {},
+      // (desktop page only: a project cover's art is capped to a card's glyph size there, look-cover-scale.ts)
+      isDesktop: !this.isLookPhone?.() && !this.feedEl?.classList.contains('wh-l2-narrow')
     });
     this.scanGlyphMotion?.(glyph); // (it moves slowly while on screen: home-glyph-motion.ts)
     if (!part.hasFrame || !part.bite) return;

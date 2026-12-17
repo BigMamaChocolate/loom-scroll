@@ -61,6 +61,8 @@ type Place = { day: number; thought: number; identity?: { written: string | null
 type Failure = { ok: false; error: string };
 type Done = { ok: true };
 type Facts = Record<string, unknown>;
+// Loom-Pages hands in its keep rule: the thoughts of a page the rest must also keep (Loom-Scroll hands none)
+type RestOptions = { getKeptThoughts?: (page: any) => Set<any> };
 type PageOutcome = { page: any } | Failure; // the changed page, or why not
 type Edit = (page: any) => Promise<PageOutcome> | PageOutcome;
 type Setup = {
@@ -70,6 +72,7 @@ type Setup = {
   getNow: () => Date;
   tags: string[]; // the tags that read as labels
   letGoFolder: string; // where a thought let go is kept (the Scratch, let go folder)
+  runQueued: typeof runInPageQueue; // how a page change takes its turn
 };
 
 const DEFAULT_PAGE_PATH = DEFAULT_SCRATCH_PAGE;
@@ -93,7 +96,7 @@ async function readText(setup: Setup, missing = ''): Promise<string> {
 /** Reads the page (missing = the text to start from when there is no page yet), applies the edit, writes the result
  * once. Nothing is written when the edit says no. */
 function changePage(setup: Setup, edit: Edit, missing = ''): Promise<Done | Failure> {
-  return runInPageQueue(setup.pagePath, async () => {
+  return setup.runQueued(setup.pagePath, async () => {
     try {
       const outcome = await edit(readPage(await readText(setup, missing), setup.tags));
       if ('error' in outcome) return outcome;
@@ -131,7 +134,7 @@ function createScratchPage(setup: Setup): Promise<Done | Failure> {
  * and the day. */
 async function addThought(
   setup: Setup,
-  entry: { text: string; facts?: Facts; at?: Date; captureName?: string }
+  entry: { text: string; facts?: Facts; at?: Date; captureName?: string; subs?: { text: string; depth: number }[] }
 ): Promise<Done | Failure> {
   const words = String(entry.text || '')
     .replace(/\s+/g, ' ')
@@ -151,9 +154,13 @@ async function addThought(
       // (a phone capture that is already on the page, from a drain that stopped before the file moved: not twice)
       if (entry.captureName && isCaptureOnPage(page, entry.captureName)) return { page };
       return page.days.some((day: any) => day.date === date)
-        ? { page: appendThought(page, { date, text: words }, stamp) }
+        ? { page: appendThought(page, { date, text: words, subs: entry.subs }, stamp) }
         : {
-            page: addNewDayOnTop(page, { date, text: words, stamp }, isEarlier ? getDayIndexFor(page, date) : undefined)
+            page: addNewDayOnTop(
+              page,
+              { date, text: words, stamp, subs: entry.subs },
+              isEarlier ? getDayIndexFor(page, date) : undefined
+            )
           };
     },
     PAGE_TITLE
@@ -175,6 +182,21 @@ async function addSubBullet(setup: Setup, entry: { text: string; depth: number }
     const day = page.days.findIndex((each: any) => each.date === date);
     if (day < 0 || !getThoughts(page.days[day]).length) return fail('There is no thought today to put it under');
     return { page: appendSubBullet(page, { day, thought: 0 }, entry) };
+  });
+}
+
+/** Adds a sub-bullet (no stamp) at the end of one thought, whichever day it is on (found by its place and identity, as
+ * an edit finds it); refused when it is no longer on the page. The level is held to one below the last line. */
+async function addSubBulletAt(
+  setup: Setup,
+  place: Place,
+  entry: { text: string; depth: number }
+): Promise<Done | Failure> {
+  if (!String(entry.text || '').trim()) return fail('There is nothing to add');
+  return changePage(setup, (page) => {
+    const found = findThought(page, place);
+    if (!found) return fail('That thought is not on the page');
+    return { page: appendSubBullet(page, found.place, entry) };
   });
 }
 
@@ -244,19 +266,22 @@ function moveThoughtToLetGo(setup: Setup, place: Place): Promise<Done | Failure>
 /** The 14-day rest: every untouched thought of a day over 14 days old (the S3 keep rules, a thought that names a day
  * and a sent one included) goes to Scratch/Let go/<month>.md in one write, then off the page in one write. A failed
  * Let go write leaves the page untouched; nothing found writes nothing. Says no count. */
-function moveRestingThoughtsToLetGo(setup: Setup): Promise<Done | Failure> {
-  return runInPageQueue(setup.pagePath, () => moveRestingNow(setup));
+function moveRestingThoughtsToLetGo(setup: Setup, options: RestOptions = {}): Promise<Done | Failure> {
+  return runInPageQueue(setup.pagePath, () => moveRestingNow(setup, options));
 }
 
 /** The 14-day rest itself; it runs inside the page queue. */
-async function moveRestingNow(setup: Setup): Promise<Done | Failure> {
+async function moveRestingNow(setup: Setup, options: RestOptions): Promise<Done | Failure> {
   try {
     if (!(await setup.adapter.exists(setup.pagePath))) return { ok: true };
     const page = readPage(await setup.adapter.read(setup.pagePath), setup.tags);
-    const isKept = makeKeptCheck(page.days, {
+    const isKeptByRules = makeKeptCheck(page.days, {
       getEditedAt: (thought: any) => (thought.stamp && thought.stamp.editedAt) || null,
       namesDay: makeNamesDay(page.days)
     });
+    // (only Loom-Pages hands in a rule: a line under a heading, kept for Me or with a box mark stays)
+    const marked = options.getKeptThoughts ? options.getKeptThoughts(page) : new Set<any>();
+    const isKept = (thought: any) => isKeptByRules(thought) || marked.has(thought);
     const resting = getRestingThoughts(page.days, getLocalDay(setup.getNow()), isKept);
     if (!resting.length) return { ok: true };
     const going = new Set(resting.map((each: any) => each.thought));
@@ -331,6 +356,8 @@ function makeScratchPageFiles(options: {
   labelTags?: string[]; // the tags that read as labels (getLabelTags of the settings list); default: the four
   filing?: { takeBack: (path: string, lines: string[]) => Promise<any> } | null; // default: the PC's filer (the hub)
   folders?: unknown;
+  // a caller already inside a page queue job hands a runner that runs the change at once
+  runQueued?: typeof runInPageQueue;
 }) {
   const names = getFolderNames(options.folders);
   const engineHandOver = options.shouldUseEngine
@@ -342,7 +369,8 @@ function makeScratchPageFiles(options: {
     handOver: options.handOver || engineHandOver,
     getNow: options.now || (() => new Date()),
     tags: options.labelTags || DEFAULT_TAGS,
-    letGoFolder: names.scratchLetGo
+    letGoFolder: names.scratchLetGo,
+    runQueued: options.runQueued || runInPageQueue
   };
   const labelDeps = {
     changePage: (edit: Edit) => changePage(setup, edit),
@@ -356,10 +384,11 @@ function makeScratchPageFiles(options: {
     createScratchPage: () => createScratchPage(setup),
     addThought: (entry: { text: string; facts?: Facts; at?: Date; captureName?: string }) => addThought(setup, entry),
     addSubBullet: (entry: { text: string; depth: number }) => addSubBullet(setup, entry),
+    addSubBulletAt: (place: Place, entry: { text: string; depth: number }) => addSubBulletAt(setup, place, entry),
     editThought: (place: Place, typed: string) => editThought(setup, place, typed),
     keepThought: (place: Place, because: string) => keepThought(setup, place, because),
     moveThoughtToLetGo: (place: Place) => moveThoughtToLetGo(setup, place),
-    moveRestingThoughtsToLetGo: () => moveRestingThoughtsToLetGo(setup),
+    moveRestingThoughtsToLetGo: (restOptions?: RestOptions) => moveRestingThoughtsToLetGo(setup, restOptions),
     sendThoughtOn: (place: Place) => sendThoughtOn(setup, place),
     takeThoughtBack: (place: Place) => takeThoughtBack(setup, place),
     setThoughtLabel: (place: Place, label: string | null) => setLabel(labelDeps, place, label),

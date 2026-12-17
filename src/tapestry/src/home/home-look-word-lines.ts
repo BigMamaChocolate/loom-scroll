@@ -50,9 +50,20 @@ const SIDE_BY_SIDE_MIN = 2;
 type Box = { x: number; y: number; w: number; h: number };
 type WordCard = { item: any; article: HTMLElement; part: HTMLElement };
 
+/** The speech-bubble card (Open loop): its quote is its headline, so it meets the titles of the cards beside it, not
+ *  their body lines (a left-set thin note beside it pulled the quote 39 px down to meet the note's body line). */
+const SPEECH_CARD = '[data-l2="verbal"]';
+const QUOTE = ':scope > .wh-card-quote';
+const SPEECH_BODY = ':scope > .wh-card-text, :scope > .wh-card-sub, :scope > .wh-card-list';
+
 /** A card's tag, title or first body line, or null when it has none. */
-function getWordRole(card: { querySelector: (selector: string) => any }, role: string): HTMLElement | null {
-  for (const selector of SELECTORS[role]) {
+function getWordRole(
+  card: { querySelector: (selector: string) => any; matches?: (selector: string) => boolean },
+  role: string
+): HTMLElement | null {
+  const isSpeech = !!card.matches?.(SPEECH_CARD) && !!card.querySelector(QUOTE);
+  if (isSpeech && role === 'title') return card.querySelector(QUOTE);
+  for (const selector of isSpeech && role === 'body' ? [SPEECH_BODY] : SELECTORS[role]) {
     const found = card.querySelector(selector);
     if (found) return found;
   }
@@ -218,7 +229,7 @@ class HomeLookWordLines {
     // (a line that is not inside its card is not one the reader sees: left out)
     const all = found.map((line) => ({ line, look: this.measureWordLine(line.card, line.el) })),
       shown = all.filter(({ look }) => look.y >= 0 && look.y < look.card.part.offsetHeight),
-      lines = shown.map(({ line }) => line),
+      lines = shown.map(({ line }) => ({ ...line, role })),
       measured = shown.map(({ look }) => look);
     if (lines.length < SIDE_BY_SIDE_MIN) return; // (a line is only lined up with another card's)
     const getDeepest = (top: number) => Math.max(...measured.filter((each) => each.top === top).map((each) => each.y));
@@ -247,11 +258,21 @@ class HomeLookWordLines {
   // How far each line of the role moves down. Lines that can all reach the deepest one meet on it. When one is a label
   // the curve drop padded (its words stand low) and the others cannot reach that far, they still go as far as they can:
   // a smaller card then shows the gap it cannot close, not a wider one than before.
-  getWordShifts(lines: Array<{ el: HTMLElement }>, measured: any[], fits: Array<{ room: number }>): number[] {
+  getWordShifts(
+    lines: Array<{ el: HTMLElement; role?: string }>,
+    measured: any[],
+    fits: Array<{ room: number }>
+  ): number[] {
     const shifts: number[] = getWordLineShifts(
       measured.map((line, index) => ({ top: line.top, y: line.y, room: fits[index].room }))
     );
-    if (shifts.some(Boolean) || !lines.some((line) => this.getWordLinePad(line.el) > 0)) return shifts;
+    // (a label under a curve stands low by its card's padding, or by the drop: either way the row's other labels go
+    // down towards it as far as they can; a title or body line does so only for a dropped label)
+    if (
+      shifts.some(Boolean) ||
+      !(lines.some((line) => line.role === 'tag') || lines.some((line) => this.getWordLinePad(line.el) > 0))
+    )
+      return shifts;
     const deepest = Math.max(...measured.map((line) => line.y));
     return measured.map((line, index) => Math.max(0, Math.min(deepest - line.y, fits[index].room)));
   }

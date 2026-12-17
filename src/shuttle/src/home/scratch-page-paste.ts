@@ -1,14 +1,14 @@
 // caps: none
 // Shuttle (mapping): the Scratch page's paste rules, with no screen in them. What a paste is (a link alone, a
 // picture, or plain words), the words of the thought a link or picture makes, the picture's file name, and how a
-// thought's words are cut into text, link and picture pieces for drawing. Tested in Node
+// thought's words are cut into text, link, picture and mark pieces for drawing. Tested in Node
 // (test/home/scratch-page-paste.test.js).
 
+const { getMarkNodes } = require('./scratch-inline-marks.ts');
+
 type PasteKind = 'url' | 'image' | 'text';
-type ThoughtPiece =
-  | { kind: 'text'; text: string }
-  | { kind: 'link'; text: string; href: string }
-  | { kind: 'picture'; text: string; name: string };
+type Atom = { kind: 'link'; text: string; href: string } | { kind: 'picture'; text: string; name: string };
+type ThoughtPiece = { kind: 'text'; text: string } | Atom | { kind: 'mark'; style: string; children: ThoughtPiece[] };
 
 const URL_ALONE = /^https?:\/\/\S+$/i;
 // a markdown link to an http(s) address, or a picture embed (its size bar, if any, is left off)
@@ -22,6 +22,7 @@ const PICTURE_TYPES: Record<string, string> = {
   'image/svg+xml': 'svg'
 };
 const TWO_DIGITS = 2;
+const ATOM = '\uE000'; // (a private-use character: stands for a link or picture while the marks are cut)
 
 /** @returns 'image' when the paste holds a picture, 'url' when the words are one web address, else 'text' */
 function getPasteKind(paste: { text: string; hasImage: boolean }): PasteKind {
@@ -59,20 +60,43 @@ function getPictureName(mimeType: string, moment: Date): string {
   return `Pasted image ${stamp}.${PICTURE_TYPES[String(mimeType || '').toLowerCase()] || 'png'}`;
 }
 
-/** @returns the thought's words cut into text, link and picture pieces, in order (no pieces for no words) */
-function getThoughtPieces(text: string): ThoughtPiece[] {
-  const words = String(text || '');
+/** @returns the link and picture pieces of the words, in order, and the words with each of them stood for by one
+ * ATOM character (so a mark can hold a link, and a star in a link's words is no mark) */
+function cutAtoms(words: string): { atoms: Atom[]; masked: string } {
+  const atoms: Atom[] = [];
+  const masked = words.replace(PIECE, (...match) => {
+    const [, linkText, href, pictureName] = match;
+    atoms.push(
+      pictureName
+        ? { kind: 'picture', text: pictureName.trim(), name: pictureName.trim() }
+        : { kind: 'link', text: linkText, href }
+    );
+    return ATOM;
+  });
+  return { atoms, masked };
+}
+
+/** @returns the pieces of a cut node with each ATOM character given back as its link or picture */
+function putAtomsBack(nodes: any[], atoms: Atom[]): ThoughtPiece[] {
   const pieces: ThoughtPiece[] = [];
-  let last = 0;
-  for (const match of words.matchAll(PIECE)) {
-    const start = match.index as number;
-    if (start > last) pieces.push({ kind: 'text', text: words.slice(last, start) });
-    if (match[3]) pieces.push({ kind: 'picture', text: match[3].trim(), name: match[3].trim() });
-    else pieces.push({ kind: 'link', text: match[1], href: match[2] });
-    last = start + match[0].length;
+  for (const node of nodes) {
+    if (node.kind === 'mark') {
+      pieces.push({ kind: 'mark', style: node.style, children: putAtomsBack(node.children, atoms) });
+      continue;
+    }
+    node.text.split(ATOM).forEach((words: string, index: number, all: string[]) => {
+      if (words) pieces.push({ kind: 'text', text: words });
+      if (index < all.length - 1) pieces.push(atoms.shift() as Atom);
+    });
   }
-  if (last < words.length) pieces.push({ kind: 'text', text: words.slice(last) });
   return pieces;
+}
+
+/** @returns the thought's words cut into text, link, picture and mark pieces (bold, italic, strikethrough, highlight,
+ * inline code; a mark holds its own pieces), in order (no pieces for no words) */
+function getThoughtPieces(text: string): ThoughtPiece[] {
+  const { atoms, masked } = cutAtoms(String(text || ''));
+  return putAtomsBack(getMarkNodes(masked), atoms);
 }
 
 if (typeof module !== 'undefined')

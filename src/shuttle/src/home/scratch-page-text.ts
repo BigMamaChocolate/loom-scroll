@@ -68,8 +68,13 @@ function closeDay(day: any): any {
 }
 
 /** @returns the page with a new day holding the thought, placed above the first dated day (the newest on top) */
-function addNewDayOnTop(page: any, entry: { date: string; text: string; stamp: object }, atIndex?: number): any {
-  const fresh = appendThought({ days: [] }, { date: entry.date, text: entry.text }, entry.stamp).days[0];
+function addNewDayOnTop(
+  page: any,
+  entry: { date: string; text: string; stamp: object; subs?: { text: string; depth: number }[] },
+  atIndex?: number
+): any {
+  const fresh = appendThought({ days: [] }, { date: entry.date, text: entry.text, subs: entry.subs }, entry.stamp)
+    .days[0];
   const firstDated = page.days.findIndex((day: any) => day.date !== null);
   const index = atIndex ?? (firstDated < 0 ? page.days.length : firstDated);
   const blank = { kind: 'text', lines: ['\n'] };

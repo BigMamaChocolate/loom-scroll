@@ -105,7 +105,9 @@
    Its size is worked out from the card, the same way look-cover-scale.ts works out the cover's: --tp-plus-ring is the
    diameter of the solid ring on the cover beside it (the halo's, 124 board px x the cover's scale: on a card under
    300 px tall the smaller of (width - 64) / 156 and (height - 161.6) / 252, from 300 px up the smallest of 0.76 x
-   width / 156, 0.29 x height / 126 and (0.64 x height - 129.6) / 126). The svg is drawn so its ring is that wide at
+   width / 156, 0.29 x height / 126 and (0.64 x height - 129.6) / 126), and never more than 66 px of reach across
+   from its middle (ROW_ART_REACH_MAX, the feed card's widest glyph: scale 66 / 78, so the halo's ring is at most
+   2 x 62 x 66 / 78 = 104.92 px: the last number of each min() below). The svg is drawn so its ring is that wide at
    scale 1 (88 of its 96 units). That is the fallback (--tp-plus-fit): the cover to the left sets the real ring
    (--tp-plus-ring-cover, from its own symbol, home-look-glyph.ts), and it wins when there is one. The card is a size container so the plus can be sized by its width and height; the
    container is the card inside its 1.6 px border, so 3.2 px less than the card the cover is sized from, and the
@@ -136,7 +138,7 @@
   /* (the cover's own middle line when there is a cover to the left, measured from the card's outer edge, so 1.6 px
      more than from inside the border; else 36% down) */
   top: calc(var(--tp-plus-centre-cover, 36cqh + 1.6px) - 1.6px);
-  --tp-plus-fit: min(calc(0.7949 * (100cqw - 60.8px)), calc(0.4921 * (100cqh - 158.4px)));
+  --tp-plus-fit: min(calc(0.7949 * (100cqw - 60.8px)), calc(0.4921 * (100cqh - 158.4px)), 104.92px);
   --tp-plus-ring: var(--tp-plus-ring-cover, var(--tp-plus-fit));
   width: calc(var(--tp-plus-ring) * 96 / 88);
   margin: 0;
@@ -148,7 +150,8 @@
     --tp-plus-fit: min(
       calc(0.6041 * 100cqw + 1.93px),
       calc(0.2854 * 100cqh + 0.91px),
-      calc(0.6298 * 100cqh - 125.52px)
+      calc(0.6298 * 100cqh - 125.52px),
+      104.92px
     );
   }
 }

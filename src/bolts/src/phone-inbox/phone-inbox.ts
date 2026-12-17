@@ -16,9 +16,19 @@
 // is saved in the capture's own file (never the page); the PC applies it when it folds the capture in.
 // setPhoneCaptureText(adapter, path, text) -> { ok } | { ok: false, error }: the same for the words (an edit on the
 // phone): only the words change; the context, label and tick stay.
+// movePhoneRecord(adapter, hub, path): that for ONE record; throws when it cannot.
 // A file that does not end in a newline is still being delivered by git: it waits for the next pass.
 
 const { formatCaptureRecord, parseCaptureRecord } = require('./capture-record.js');
+const {
+  addCaptureSubBullet,
+  replaceCaptureWords,
+  replaceCapturePoint,
+  insertCapturePoint,
+  splitCaptureThought
+} = require('./capture-sub-bullets.ts');
+const { getInsertPlace } = require('../bullet-tree/sub-point-ops.js');
+const { compareCaptureFiles } = require('./capture-order.ts');
 
 const PHONE_INBOX_DIR = '_phone-inbox';
 const PHONE_DONE_DIR = PHONE_INBOX_DIR + '/done';
@@ -136,11 +146,94 @@ async function setPhoneCaptureText(
     if (!raw.endsWith('\n')) return { ok: false, error: 'That thought is still arriving' };
     const record = parseCaptureRecord(raw);
     const mark = { label: record.label ?? null, isDone: record.isDone ?? null };
-    await adapter.write(path, formatCaptureRecord(words, record.context, mark));
+    // (the sub-bullets typed under it stay: only the top words change)
+    await adapter.write(path, formatCaptureRecord(replaceCaptureWords(record.text, words), record.context, mark));
     return { ok: true };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : String(error) };
   }
+}
+
+/** Saves a sub-bullet under a waiting capture, in the capture's own file (as the page's bullet lines, so folding the
+ * capture in keeps it with its thought). The context, label and tick stay. Blank words, a capture the PC already
+ * moved, or one still arriving: refused, nothing written. */
+async function addPhoneCaptureSubBullet(
+  adapter: PhoneAdapter,
+  path: string,
+  entry: { text: string; depth: number }
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    if (!String(entry.text || '').trim()) return { ok: false, error: 'There is nothing to add' };
+    if (!(await adapter.exists(path))) return { ok: false, error: 'That thought has moved to the page already' };
+    const raw = String(await adapter.read(path)).replace(/\r\n/g, '\n');
+    if (!raw.endsWith('\n')) return { ok: false, error: 'That thought is still arriving' };
+    const record = parseCaptureRecord(raw);
+    const mark = { label: record.label ?? null, isDone: record.isDone ?? null };
+    await adapter.write(path, formatCaptureRecord(addCaptureSubBullet(record.text, entry), record.context, mark));
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+/** Changes ONE sub-bullet of a waiting capture in the capture's own file: `change` gets the capture text and gives the
+ * new text (null = refuse). The context, label and tick stay. A capture the PC already moved, or one still
+ * arriving: refused. */
+async function changeCaptureText(
+  adapter: PhoneAdapter,
+  path: string,
+  change: (text: string) => string | null
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    if (!(await adapter.exists(path))) return { ok: false, error: 'That thought has moved to the page already' };
+    const raw = String(await adapter.read(path)).replace(/\r\n/g, '\n');
+    if (!raw.endsWith('\n')) return { ok: false, error: 'That thought is still arriving' };
+    const record = parseCaptureRecord(raw);
+    const text = change(record.text);
+    if (text === null) return { ok: false, error: 'That line is not on the thought any more' };
+    const mark = { label: record.label ?? null, isDone: record.isDone ?? null };
+    await adapter.write(path, formatCaptureRecord(text, record.context, mark));
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+/** @returns whether sub-bullet number `index` of the capture text still has these words */
+function hasPointWords(text: string, index: number, words: string): boolean {
+  const point = splitCaptureThought(text).points[index - 1];
+  return Boolean(point) && point.text === words;
+}
+
+/** Saves the new words of one sub-bullet of a waiting capture (the level and the others stay). */
+function setPhoneCapturePoint(
+  adapter: PhoneAdapter,
+  path: string,
+  change: { pointIndex: number; was: string; text: string }
+) {
+  return changeCaptureText(adapter, path, (text) =>
+    hasPointWords(text, change.pointIndex, change.was)
+      ? replaceCapturePoint(text, change.pointIndex, change.text)
+      : null
+  );
+}
+
+/** Saves a line after the block of one sub-bullet of a waiting capture (`was`: its words, to be sure it is
+ * that one). */
+async function insertPhoneCapturePoint(
+  adapter: PhoneAdapter,
+  path: string,
+  entry: { pointIndex: number; was: string; text: string; depth: number }
+): Promise<{ ok: true; pointIndex?: number; depth?: number } | { ok: false; error: string }> {
+  let landed: { pointIndex: number; depth: number } | null = null;
+  const done = await changeCaptureText(adapter, path, (text) => {
+    if (!hasPointWords(text, entry.pointIndex, entry.was)) return null;
+    const { words, points } = splitCaptureThought(text);
+    const spot = getInsertPlace([{ text: words, depth: 0 }, ...points], entry.pointIndex, entry.depth);
+    landed = spot && { pointIndex: spot.at, depth: spot.depth };
+    return insertCapturePoint(text, entry);
+  });
+  return done.ok && landed ? { ok: true, ...(landed as object) } : done;
 }
 
 /** The captures still waiting in _phone-inbox\ (not yet on the PC's page), oldest first, as { name, path, text,
@@ -149,7 +242,7 @@ async function listPhoneCaptures(adapter: PhoneAdapter): Promise<PendingCapture[
   if (!(await adapter.exists(PHONE_INBOX_DIR))) return [];
   const listing = await adapter.list(PHONE_INBOX_DIR);
   const pending: PendingCapture[] = [];
-  for (const file of (listing.files as string[]).filter(isPhoneRecord).sort()) {
+  for (const file of (listing.files as string[]).filter(isPhoneRecord).sort(compareCaptureFiles)) {
     let raw: string;
     try {
       raw = String(await adapter.read(file)).replace(/\r\n/g, '\n');
@@ -194,7 +287,7 @@ async function movePhoneInbox(adapter: PhoneAdapter, hub: PhoneHub): Promise<{ m
   const result = { moved: [] as string[], waiting: [] as string[] };
   if (!(await adapter.exists(PHONE_INBOX_DIR))) return result;
   const listing = await adapter.list(PHONE_INBOX_DIR);
-  const records = (listing.files as string[]).filter(isPhoneRecord).sort();
+  const records = (listing.files as string[]).filter(isPhoneRecord).sort(compareCaptureFiles);
   for (const file of records) {
     const baseName = file.slice(file.lastIndexOf('/') + 1);
     try {
@@ -209,6 +302,15 @@ async function movePhoneInbox(adapter: PhoneAdapter, hub: PhoneHub): Promise<{ m
     }
   }
   return result;
+}
+
+/** One waiting record into the hub and to done\, the same way movePhoneInbox does each. THROWS when it cannot (the
+ * record stays where it is). */
+async function movePhoneRecord(adapter: PhoneAdapter, hub: PhoneHub, file: string): Promise<void> {
+  if (!(await adapter.exists(file))) throw new Error('That thought has moved to the page already');
+  const raw = String(await adapter.read(file)).replace(/\r\n/g, '\n');
+  if (!raw.endsWith('\n') || !raw.trim()) throw new Error('That thought is still arriving');
+  await moveOneRecord({ adapter, hub }, file, raw);
 }
 
 /** One record into the hub, then its original to done\ (only after the write finished).
@@ -234,9 +336,13 @@ if (typeof module !== 'undefined')
     PHONE_INBOX_DIR,
     addPhoneCapture,
     movePhoneInbox,
+    movePhoneRecord,
     movePhoneCaptureToDone,
     setPhoneCaptureLabel,
     setPhoneCaptureText,
+    addPhoneCaptureSubBullet,
+    setPhoneCapturePoint,
+    insertPhoneCapturePoint,
     listPhoneCaptures,
     getCaptureTime
   };

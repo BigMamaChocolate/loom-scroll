@@ -9,6 +9,7 @@ const { getClipFacts, getClipPath } = require('../art/look-shapes.ts');
 const { setInlineSide, getInlineSide } = require('./home-look-inline-sides.ts');
 const { getPartClip } = require('./home-look-part-clip.ts');
 const { getGlyphPlaceMove } = require('./home-glyph-place.ts');
+const { isThinFollowingWords } = require('./home-glyph-row-view.ts');
 const { getGlyphBox, getHeaderBottom } = require('./home-glyph-measure.ts');
 const { isGlyphChosen, setGlyphClear } = require('./home-look-glyph.ts');
 const { getPhoneFootLift, getPhoneFootPull } = require('./home-phone-foot-lift.ts');
@@ -184,6 +185,7 @@ class WorkHomeLookClear {
     try {
       this.dropWordsToFootInLine?.(parts); // (words first, Headlines on one line: home-look-headline-foot.ts)
       for (const item of parts) this.clearLookGlyph(item);
+      require('./home-glyph-row-view.ts').alignRowGlyphs(this, parts); // (a row's glyphs on one line)
       this.alignContraGlyph?.(parts); // (its circle on the Headlines words' line: home-look-headline-top.ts)
     } finally {
       for (const item of parts) item.el.classList.remove('wh-l2-measuring');
@@ -195,7 +197,10 @@ class WorkHomeLookClear {
   // the phone centres every glyph itself).
   isGlyphKept(item, glyph: HTMLElement): boolean {
     const art = (this.getPartArt && this.getPartArt(item.part)) || {};
-    return this.isGlyphComposedHere(item, glyph) || (this.isLookPhone() ? !!(art.gx || art.gy) : isGlyphChosen(art));
+    return (
+      (this.isGlyphComposedHere(item, glyph) && !isThinFollowingWords(this, glyph)) ||
+      (this.isLookPhone() ? !!(art.gx || art.gy) : isGlyphChosen(art))
+    );
   }
 
   clearLookGlyph(item) {

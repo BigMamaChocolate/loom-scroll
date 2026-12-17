@@ -34,6 +34,7 @@ const PX_64 = 64;
 const PX_68 = 68;
 const PX_70 = 70;
 const PX_72 = 72;
+const PX_80 = 80;
 const PX_88 = 88;
 const PX_90 = 90;
 const PX_96 = 96;
@@ -96,6 +97,9 @@ const LOOK_PADDING: Record<string, Padding> = {
   verbal: [PX_30, { from: 'w', less: PX_736, min: PX_36 }, { from: 'h', less: PX_230, min: PX_24 }, PX_32],
   ask: [PX_30, PX_36, PX_30, PX_32],
   thin: [0, PX_90, 0, PX_90],
+  // (the desktop thin card reads from the top left like every card: the same top and sides as the plain card, and the
+  // foot keeps clear of its button line; the phone keeps the centred 90 px sides above)
+  thinLeft: [PX_30, PX_32, PX_80, PX_32],
   capture: [PX_28, PX_120, PX_30, PX_32],
   person: [PX_30, PX_20, PX_28, PX_20], // (chip, name, pill and links fill the 220 px circle)
   task: [PX_28, PX_40, PX_30, PX_96],
@@ -212,6 +216,10 @@ function getPaddingOf(role: string, size: { w: number; h: number }, isPlain: Pla
   return [top, right + extra - share, bottom, left + share].map((side) => `${side}px`).join(' ');
 }
 
+/** The padding role of a slot: the desktop's thin card has its own (words from the top left), the rest are their id. */
+const getPaddingRole = (slotId: string, isPhone: boolean): string =>
+  slotId === 'thin' && !isPhone ? 'thinLeft' : slotId;
+
 const getTextPadding = (role: string, width: number, height: number): string =>
   getPaddingOf(role, { w: width, h: height }, false);
 /** The same for a card in the narrow column (nothing beside it). */
@@ -249,6 +257,7 @@ if (typeof module !== 'undefined')
     LOOK_NARROW_TITLE_SIZE,
     LOOK_PADDING,
     getColumnPadding,
+    getPaddingRole,
     getQuoteLeft,
     getCornerPadding,
     getTextLines,

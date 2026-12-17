@@ -44,4 +44,4 @@ async function applyCaptureMark(files: PageFiles, captureName: string, mark: Mar
   return files.setThoughtDone(place, true);
 }
 
-if (typeof module !== 'undefined') module.exports = { applyCaptureMark };
+if (typeof module !== 'undefined') module.exports = { applyCaptureMark, findCapturePlace };

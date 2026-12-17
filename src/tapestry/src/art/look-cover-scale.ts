@@ -89,10 +89,19 @@ const DESKTOP_ROW_ROOM: CoverRoom = {
   overshoot: ROW_ART_OVERSHOOT
 };
 
+/** The most a desktop Projects-row cover's art reaches across from its middle, px: the feed card's widest glyph (the
+ *  sunburst, CARD_RADIUS.sunburst in look-symbols.ts), so a cover's art is no bigger than a card's (owner, 2026-12-17:
+ *  "Project glyphs are far too big"). */
+const ROW_ART_REACH_MAX = 66;
+
 /** @returns the fit of a desktop Projects-row cover's art: the sample's (getRowCoverFit) where the cover is tall enough
- *  for it, else the short cover's in the room the 24 px name leaves */
-function getDesktopRowCoverFit(name: string, box: CoverBox): CoverFit {
-  return box.height >= SHORT_COVER_H ? getRowCoverFit(name, box) : getCoverFit(name, box, DESKTOP_ROW_ROOM);
+ *  for it, else the short cover's in the room the 24 px name leaves; on the desktop page (`isCapped`) no more than
+ *  ROW_ART_REACH_MAX across from its middle (the tall covers keep one centre line, the short cover's art shrinks about
+ *  its own middle). The phone's and the narrow page's covers keep the fit they had. */
+function getDesktopRowCoverFit(name: string, box: CoverBox, isCapped = false): CoverFit {
+  const fit = box.height >= SHORT_COVER_H ? getRowCoverFit(name, box) : getCoverFit(name, box, DESKTOP_ROW_ROOM),
+    reach = COVER_REACH[name] ?? FALLBACK_REACH;
+  return isCapped ? { ...fit, scale: Math.min(fit.scale, ROW_ART_REACH_MAX / reach.across) } : fit;
 }
 
 if (typeof module !== 'undefined')
@@ -101,6 +110,7 @@ if (typeof module !== 'undefined')
     COVER_REACH,
     NAME_FOOT,
     ROW_ART_OVERSHOOT,
+    ROW_ART_REACH_MAX,
     ROW_NAME_BLOCK,
     DESKTOP_ROW_MIN_H,
     getCoverFit,

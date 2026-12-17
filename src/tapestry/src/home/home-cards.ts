@@ -327,7 +327,7 @@ class WorkHomeCards {
     const chip = collection.type === 'forgotten' ? collection.tag : collection.tag || collection.source;
     // (a label names the kind and never says the title again; a "from" line naming the title's note is left out)
     const words = getHeadWords({ tag: chip, from: collection.from, title: collection.title });
-    if (chip) head.createSpan({ cls: 'wh-chip', text: words.tag });
+    if (chip && words.tag) head.createSpan({ cls: 'wh-chip', text: words.tag });
     if (showFrom && words.from) head.createSpan({ cls: 'wh-card-from', text: words.from });
   }
 

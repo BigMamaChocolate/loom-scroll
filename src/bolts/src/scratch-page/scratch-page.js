@@ -167,7 +167,8 @@ function setStamp(page, place, stamp) {
   return { days: page.days.map((each, index) => (index === place.day ? { ...day, items } : each)) };
 }
 
-/** @param {Page} page @param {{ date: string, text: string }} entry the day (YYYY-MM-DD) and the new thought's words
+/** @param {Page} page @param {{ date: string, text: string, subs?: Point[] }} entry the day (YYYY-MM-DD), the new
+ * thought's words and, optionally, its sub-bullets (level 1 and deeper, in order: a waiting phone thought folded in)
  * @param {Stamp|null} stamp @returns {Page} a new page with the thought at the top of that day (newest first; the
  * day is added at the end when it is missing). Blank text changes nothing. */
 function appendThought(page, entry, stamp) {
@@ -176,7 +177,10 @@ function appendThought(page, entry, stamp) {
     .replace(/\s+/g, ' ')
     .trim();
   if (!words) return page;
-  const thought = withStamp(makeThought([`- ${words}\n`]), stamp);
+  const subLines = (entry.subs || [])
+    .filter((point) => toWords(point.text))
+    .map((point) => `${'  '.repeat(point.depth)}- ${toWords(point.text)}\n`);
+  const thought = withStamp(makeThought([`- ${words}\n`, ...subLines]), stamp);
   const index = page.days.findIndex((day) => day.date === date);
   if (index >= 0) {
     // newest first: the thought goes right under the day's heading (the heading keeps a line end)

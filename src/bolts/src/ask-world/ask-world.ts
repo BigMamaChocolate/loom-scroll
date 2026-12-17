@@ -5,8 +5,10 @@
 // what this module reads from the plugin that uses it (each plugin carries its own copy of the kit)
 // kit requires (dev/tools/to-modules.js)
 const { ktSquash, ktNameWords, ktNameTokens } = require('../text/text.ts');
-const { vcDot } = require('../vector-cache/vector-cache.ts');
+const { getCloseness } = require('../world/world-closeness.js');
 const { kitProvided } = require('../kit-provided/kit-provided.js');
+
+type YesNo = boolean; // a plain yes/no; the key keeps the name the plugin's cards read
 
 /** One canon line handed to the asking feature: the page it is on, its text, and how close it is to the question. */
 interface AskRow {
@@ -31,15 +33,15 @@ interface AskNeeds {
 /** What one ask() run can be given: a progress callback and a flag the plugin sets to stop it. */
 interface AskRunOptions {
   say?: (message: string) => void;
-  signal?: { stopped?: boolean };
+  signal?: { stopped?: YesNo };
 }
 
 /** One question and answer, kept for this session only. */
 interface AskTurn {
   text: string;
   reply: string;
-  grounded: boolean;
-  riff: boolean;
+  grounded: YesNo;
+  riff: YesNo;
   warn: string[];
   used: Array<{ page: string; path: string; text: string }>;
   shown: Array<{ page: string; text: string; sim: number }>;
@@ -53,7 +55,22 @@ function useWorldAsk(options: { Problem?: any; Stopped?: any }) {
 const ASK_NONE = 'The world has nothing on that.';
 
 // a line this close to the question is worth handing over (a guess for bge-m3, as in Explore)
-const ASK_REL = typeof kitProvided('EXP_REL') === 'number' ? kitProvided('EXP_REL') : 0.38;
+const ASK_REL_DEFAULT = 0.38;
+const ASK_REL = typeof kitProvided('EXP_REL') === 'number' ? kitProvided('EXP_REL') : ASK_REL_DEFAULT;
+
+const LEX_WEIGHT = 0.3; // how much the question's own rare words add to a line's score
+const NAMED_BONUS = 0.25; // what a line on a page the question names adds
+const LEX_ENOUGH = 0.5; // the share of the question's rare words that makes a line worth handing over by itself
+const RECENT_TURNS = 2; // earlier turns told to the model
+const RIFF_NEARBY = 8; // nearby notes shown to the guess
+const REPLY_MAX = 900; // characters of an answer or a guess
+const IDEA_MIN = 12; // a guess shorter than this is not one
+const FOLLOW_UP_WORDS = 4; // a question with fewer words follows the last one
+const PERCENT = 100;
+const RIFF_TOKENS = 500;
+const GROUNDED_TOKENS = 600;
+const RIFF_TEMPERATURE = 0.8;
+const GROUNDED_TEMPERATURE = 0.1;
 
 const ASK_FACTS = 14;
 
@@ -96,6 +113,85 @@ RULES
 - Write "idea" as the middle of a sentence: it continues "if you ask me, ...", so begin with a lowercase ` +
   `word (for example "the Honeypot probably began as...").`;
 
+/** One canon line with how well it fits the question. */
+interface AskScored {
+  page: any;
+  f: any;
+  sim: number;
+  lex: number;
+  named: YesNo;
+  score: number;
+}
+
+/** @returns {{ paths: Set<string>, titles: Set<string> }} the pages the question names, and their titles */
+function getAskNamed(world: any, questionText: string) {
+  const questionWords = ` ${ktNameWords(questionText).join(' ')} `;
+  const paths = new Set<string>();
+  for (const [key, path] of world.keys()) if (key && questionWords.includes(` ${key} `)) paths.add(path as string);
+  const titles = new Set([...paths].map((path) => world.pages.get(path).title.toLowerCase()));
+  return { paths, titles };
+}
+
+/** @returns {string[]} the question's own words that are not page names (EXP_STOP comes with explore.js) */
+function getAskWantedWords(world: any, questionText: string, namedPaths: Set<string>): string[] {
+  const nameParts = new Set<string>();
+  for (const path of namedPaths) {
+    const page = world.pages.get(path);
+    for (const name of [page.title].concat(page.aliases)) for (const token of ktNameTokens(name)) nameParts.add(token);
+  }
+  const stop = kitProvided('EXP_STOP');
+  return [
+    ...new Set<string>(
+      ktNameTokens(questionText).filter((token: string) => !(stop && stop.has(token)) && !nameParts.has(token))
+    )
+  ];
+}
+
+/** @returns {AskScored[]} every canon line with its closeness to the question, its rare-word share and its score */
+function getAskRows(
+  world: any,
+  parts: { questionVector: any; wanted: string[]; named: { paths: Set<string>; titles: Set<string> } }
+): AskScored[] {
+  const rows: AskScored[] = [];
+  const seen = new Set<string>();
+  for (const page of world.pages.values()) {
+    for (const fact of page.facts) {
+      const key = `${page.path}|${fact.text}`;
+      if (fact.section === 'idea' || seen.has(key)) continue;
+      seen.add(key);
+      const vector = world.vectors.get(world.factKey(page, fact));
+      const sim = getCloseness(parts.questionVector, vector, { title: page.title, text: fact.text });
+      const isNamed =
+        parts.named.paths.has(page.path) ||
+        fact.links.some((link: string) => parts.named.titles.has(link.toLowerCase()));
+      const factWords = new Set(ktNameTokens(`${page.title} ${fact.text}`));
+      const lex = parts.wanted.length
+        ? parts.wanted.filter((word) => factWords.has(word)).length / parts.wanted.length
+        : 0;
+      const score = sim + LEX_WEIGHT * lex + (isNamed ? NAMED_BONUS : 0);
+      rows.push({ page, f: fact, sim, lex, named: isNamed, score });
+    }
+  }
+  return rows;
+}
+
+/** @returns {AskScored[]} the lines worth handing over, best first: ASK_PER_PAGE to a page, ASK_FACTS in all */
+function getAskVisible(rows: AskScored[]): AskScored[] {
+  const countPerPage = new Map<string, number>();
+  const visible: AskScored[] = [];
+  const worth = rows
+    .filter((row) => row.sim >= ASK_REL || row.lex >= LEX_ENOUGH || row.named)
+    .sort((left, right) => right.score - left.score);
+  for (const row of worth) {
+    const onPage = countPerPage.get(row.page.path) || 0;
+    if (onPage >= ASK_PER_PAGE) continue;
+    countPerPage.set(row.page.path, onPage + 1);
+    visible.push(row);
+    if (visible.length >= ASK_FACTS) break;
+  }
+  return visible;
+}
+
 class Keeper {
   plugin: any;
   feature: ReturnType<typeof createAsk>;
@@ -131,55 +227,11 @@ class Keeper {
   // mentions.
   async gather(questionText: string) {
     const world = this.world;
-    const questionWords = ` ${ktNameWords(questionText).join(' ')} `;
-    const namedPaths = new Set<string>();
-    for (const [key, path] of world.keys()) if (key && questionWords.includes(` ${key} `)) namedPaths.add(path);
-    const namedTitles = new Set([...namedPaths].map((path) => world.pages.get(path).title.toLowerCase()));
-    const questionVector = (await world.llm.embed([questionText]))[0];
-    const nameParts = new Set<string>();
-    for (const path of namedPaths) {
-      const page = world.pages.get(path);
-      for (const name of [page.title].concat(page.aliases))
-        for (const token of ktNameTokens(name)) nameParts.add(token);
-    }
-    const wantedWords: string[] = [
-      ...new Set<string>(
-        ktNameTokens(questionText).filter(
-          (token: string) => !(kitProvided('EXP_STOP') && kitProvided('EXP_STOP').has(token)) && !nameParts.has(token)
-        )
-      )
-    ]; // EXP_STOP comes with explore.js when the plugin has it
-    const rows: Array<{ page: any; f: any; sim: number; lex: number; named: boolean; score: number }> = [];
-    const seen = new Set<string>();
-    for (const page of world.pages.values()) {
-      for (const fact of page.facts) {
-        if (fact.section === 'idea') continue;
-        const key = `${page.path}|${fact.text}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        const vector = world.vectors.get(world.factKey(page, fact));
-        const sim = vector ? vcDot(questionVector, vector) : 0;
-        const isNamed =
-          namedPaths.has(page.path) || fact.links.some((link: string) => namedTitles.has(link.toLowerCase()));
-        const factWords = new Set(ktNameTokens(`${page.title} ${fact.text}`));
-        const lex = wantedWords.length
-          ? wantedWords.filter((word) => factWords.has(word)).length / wantedWords.length
-          : 0;
-        rows.push({ page, f: fact, sim, lex, named: isNamed, score: sim + 0.3 * lex + (isNamed ? 0.25 : 0) });
-      }
-    }
-    const countPerPage = new Map<string, number>();
-    const visible: typeof rows = [];
-    for (const row of rows
-      .filter((candidate) => candidate.sim >= ASK_REL || candidate.lex >= 0.5 || candidate.named)
-      .sort((left, right) => right.score - left.score)) {
-      const onPage = countPerPage.get(row.page.path) || 0;
-      if (onPage >= ASK_PER_PAGE) continue;
-      countPerPage.set(row.page.path, onPage + 1);
-      visible.push(row);
-      if (visible.length >= ASK_FACTS) break;
-    }
-    return visible;
+    const named = getAskNamed(world, questionText);
+    const questionVector = await world.queryFor(questionText); // a vector, or the words when no embedder answers
+    const wanted = getAskWantedWords(world, questionText, named.paths);
+    const rows = getAskRows(world, { questionVector, wanted, named });
+    return getAskVisible(rows);
   }
 
   // The canon lines closest to the question, as plain rows for the feature below.
@@ -224,16 +276,17 @@ interface AskState {
 
 const askRecent = (askState: AskState) =>
   askState.turns
-    .slice(-2)
+    .slice(-RECENT_TURNS)
     .map((turn) => askState.speaker + ': ' + turn.text + '\nYou: ' + turn.reply)
     .join('\n');
-const askStopped = (askState: AskState, error: unknown) => askState.plugin.StopError && error instanceof askState.plugin.StopError;
+const askStopped = (askState: AskState, error: unknown) =>
+  askState.plugin.StopError && error instanceof askState.plugin.StopError;
 const askNumbered = (rows: AskRow[]) =>
   rows.map((row, i) => '[' + (i + 1) + '] (' + row.title + ') ' + row.text).join('\n');
 
 async function askRiff(askState: AskState, text: string, rows: AskRow[]): Promise<string> {
   try {
-    const nearby = askNumbered(rows.slice(0, 8));
+    const nearby = askNumbered(rows.slice(0, RIFF_NEARBY));
     const earlier = askRecent(askState);
     const user =
       (nearby ? 'NEARBY NOTES\n' + nearby + '\n\n' : '') +
@@ -245,14 +298,14 @@ async function askRiff(askState: AskState, text: string, rows: AskRow[]): Promis
       system: askState.words.riffSystem || ASK_RIFF_SYSTEM,
       user,
       schema: ASK_RIFF_SCHEMA,
-      maxTokens: 500,
-      temperature: 0.8
+      maxTokens: RIFF_TOKENS,
+      temperature: RIFF_TEMPERATURE
     });
     const idea = askState
       .squash(payload && payload.idea)
       .replace(/^if you ask me,?\s*/i, '')
-      .slice(0, 900);
-    if (idea.length < 12) return '';
+      .slice(0, REPLY_MAX);
+    if (idea.length < IDEA_MIN) return '';
     return askState.lead + idea;
   } catch (error) {
     if (askStopped(askState, error)) throw error;
@@ -276,8 +329,8 @@ async function askGrounded(askState: AskState, text: string, rows: AskRow[]) {
     system: askState.words.system || ASK_SYSTEM,
     user,
     schema: ASK_SCHEMA,
-    maxTokens: 600,
-    temperature: 0.1
+    maxTokens: GROUNDED_TOKENS,
+    temperature: GROUNDED_TEMPERATURE
   });
   const usedNumbers = [
     ...new Set(
@@ -286,7 +339,7 @@ async function askGrounded(askState: AskState, text: string, rows: AskRow[]) {
         .filter((k: number) => Number.isInteger(k) && k >= 1 && k <= rows.length)
     )
   ] as number[];
-  const said = askState.squash(payload.reply).slice(0, 900);
+  const said = askState.squash(payload.reply).slice(0, REPLY_MAX);
   // a reply that leans on no line is not an answer, whatever the model wrote
   if (usedNumbers.length && said && !/\b(notes|lore|facts) (do|does)(n't| not) say\b/i.test(said)) {
     found.reply = said;
@@ -307,6 +360,28 @@ function askRecord(askState: AskState, turn: AskTurn) {
   for (const listener of askState.listeners) listener();
 }
 
+/** @returns {string} the question to look up: a short one ("and his brother?") follows the last question */
+function getAskQuestion(askState: AskState, text: string): string {
+  const previous = askState.turns[askState.turns.length - 1];
+  return previous && askState.nameWords(text).length < FOLLOW_UP_WORDS ? previous.text + '. ' + text : text;
+}
+
+/** @returns {boolean} true when the plugin has asked to stop this run */
+function getAskStopRequested(opts: AskRunOptions): boolean {
+  return !!(opts.signal && opts.signal.stopped);
+}
+
+/** @returns {{ reply: string, isGuessed: boolean }} the reply to give: the grounded one, else a labelled guess */
+async function askReply(askState: AskState, text: string, parts: { rows: AskRow[]; found: any; opts: AskRunOptions }) {
+  const { words } = askState;
+  const { found, opts } = parts;
+  if (found.used.length) return { reply: found.reply as string, isGuessed: false };
+  if (opts.say) opts.say(words.thinking || 'Thinking up an idea');
+  const guess = await askRiff(askState, text, parts.rows);
+  if (getAskStopRequested(opts)) throw new askState.plugin.StopError();
+  return guess ? { reply: guess, isGuessed: true } : { reply: found.reply as string, isGuessed: false };
+}
+
 async function askRun(askState: AskState, questionInput: string, options?: AskRunOptions): Promise<AskTurn> {
   const { plugin, words } = askState;
   const opts = options || {};
@@ -314,28 +389,15 @@ async function askRun(askState: AskState, questionInput: string, options?: AskRu
   if (!text) throw new plugin.ProblemError(words.writeFirst || 'Write a question first.');
   if (plugin.ready) await plugin.ready(opts.say);
   if (opts.say) opts.say(words.looking || 'Looking through the notes');
-  const previous = askState.turns[askState.turns.length - 1];
-  // "and his brother?" follows the last question
-  const questionText = previous && askState.nameWords(text).length < 4 ? previous.text + '. ' + text : text;
-  const rows = await plugin.gather(questionText);
-  if (opts.signal && opts.signal.stopped) throw new plugin.StopError();
+  const rows = await plugin.gather(getAskQuestion(askState, text));
+  if (getAskStopRequested(opts)) throw new plugin.StopError();
 
   let found = { reply: askState.none, used: [] as AskRow[], warn: [] as string[] };
   if (rows.length) {
     if (opts.say) opts.say(words.reading || 'Reading what it found');
     found = await askGrounded(askState, text, rows);
   }
-  let reply = found.reply;
-  let isGuessed = false;
-  if (!found.used.length) {
-    if (opts.say) opts.say(words.thinking || 'Thinking up an idea');
-    const guess = await askRiff(askState, text, rows);
-    if (opts.signal && opts.signal.stopped) throw new plugin.StopError();
-    if (guess) {
-      reply = guess;
-      isGuessed = true;
-    }
-  }
+  const { reply, isGuessed } = await askReply(askState, text, { rows, found, opts });
   const turn: AskTurn = {
     text,
     reply,
@@ -343,7 +405,7 @@ async function askRun(askState: AskState, questionInput: string, options?: AskRu
     riff: isGuessed,
     warn: found.warn,
     used: found.used.map((row) => ({ page: row.title, path: row.path, text: row.text })),
-    shown: rows.map((row) => ({ page: row.title, text: row.text, sim: Math.round(row.sim * 100) / 100 }))
+    shown: rows.map((row) => ({ page: row.title, text: row.text, sim: Math.round(row.sim * PERCENT) / PERCENT }))
   };
   askRecord(askState, turn);
   return turn;
@@ -352,7 +414,7 @@ async function askRun(askState: AskState, questionInput: string, options?: AskRu
 async function askOffer(
   askState: AskState,
   moment: string,
-  context?: { text: string; say?: (message: string) => void; signal?: { stopped?: boolean } }
+  context?: { text: string; say?: (message: string) => void; signal?: { stopped?: YesNo } }
 ) {
   if (moment !== 'asked') return [];
   const ctx = context || ({} as { text: string });
@@ -393,7 +455,7 @@ function createAsk(needs: AskNeeds) {
     typeof ktSquash === 'function'
       ? ktSquash
       : (value: any) =>
-          String(value == null ? '' : value)
+          String(value === null || value === undefined ? '' : value)
             .replace(/\s+/g, ' ')
             .trim();
   const nameWords: (value: any) => string[] =
@@ -421,7 +483,17 @@ function createAsk(needs: AskNeeds) {
   const offer = (moment: string, context?: any) => askOffer(askState, moment, context);
   const act = async () => ({ done: false }); // valid without buttons; asking again is a new `asked`
   const undo = async () => {}; // nothing is written
-  return { id: askState.id, moments: ['asked'], offer, act, undo, run, riff, turns: askState.turns, listeners: askState.listeners };
+  return {
+    id: askState.id,
+    moments: ['asked'],
+    offer,
+    act,
+    undo,
+    run,
+    riff,
+    turns: askState.turns,
+    listeners: askState.listeners
+  };
 }
 
 if (typeof module !== 'undefined')

@@ -12,17 +12,20 @@ const { getWordsWithLink } = require('./scratch-page-paste.ts');
 const { applyCaptureMark } = require('./scratch-capture-label.ts');
 const { getCleanScratchLabels, getLabelTags } = require('../look/scratch-labels-settings.ts');
 const { getCaptureTime } = require('../../../bolts/src/phone-inbox/phone-inbox.ts');
+const { splitCaptureThought } = require('../../../bolts/src/phone-inbox/capture-sub-bullets.ts');
 const { parseCaptureRecord, getCaptureFacts } = require('../../../bolts/src/phone-inbox/capture-record.js');
 
 const { getScratchPageOf, getFoldersOf } = require('../look/folders-settings.ts');
 
 /** The page files for folding a phone capture in: the labels from settings and the engine hand-over, so a labelled
  * capture is sent on to intake just as a thought labelled on the PC.
- * @param {any} host @param {Date} [moment] the time the capture was written */
-function makeDrainFiles(host, moment) {
+ * @param {any} host @param {Date} [moment] the time the capture was written
+ * @param {any} [runQueued] how a page change takes its turn (the page queue when not given) */
+function makeDrainFiles(host, moment, runQueued) {
   const names = getCleanScratchLabels(host.settings && host.settings.scratchLabels);
   return makeScratchPageFiles({
     adapter: host.app.vault.adapter,
+    runQueued,
     pagePath: getScratchPageOf(host.settings),
     folders: getFoldersOf(host.settings),
     now: moment ? () => moment : undefined,
@@ -32,16 +35,20 @@ function makeDrainFiles(host, moment) {
   });
 }
 
-/** @param {any} host the phone drain's target when no hub folder sits beside the vault */
-function makePageDrainTarget(host) {
+/** @param {any} host the phone drain's target when no hub folder sits beside the vault
+ * @param {{ runQueued?: any }} [options] for a caller already inside a page queue job (Loom-Pages' waiting line); the
+ * drain itself gives none, so each write takes its own turn */
+function makePageDrainTarget(host, options: { runQueued?: any } = {}) {
   return {
     exists: () => false, // (a capture is a thought, not a file: no name can be taken)
     async write(name, text) {
       const captured = getCaptureTime(name) || undefined;
       const record = parseCaptureRecord(text); // (the Shortcut's place, song, focus and event ride in its front matter)
-      const files = makeDrainFiles(host, captured);
+      const files = makeDrainFiles(host, captured, options.runQueued);
+      const { words, points } = splitCaptureThought(record.text); // (the sub-bullets typed under it come with it)
       const done = await files.addThought({
-        text: getWordsWithLink(record.text), // (a bare address becomes the link a PC paste makes)
+        text: getWordsWithLink(words),
+        subs: points, // (a bare address becomes the link a PC paste makes)
         facts: getCaptureFacts(record),
         at: captured,
         captureName: name

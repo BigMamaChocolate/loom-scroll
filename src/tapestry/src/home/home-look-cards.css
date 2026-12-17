@@ -385,6 +385,17 @@ body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-part > .tp-l2-card.tp-shape-arch {
 .tp-home.tp-look .tp-l2-card[data-l2='thin'] .tp-card-text {
   max-width: 300px;
 }
+/* on the desktop the words start top left like every other card (only a round card centres its words), whichever slot
+   holds the thin note (its arch shape centres them in the Open loop slot too); the button line stays where it is. The
+   phone keeps its centred thin card */
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-card:is([data-l2='thin'], .tp-shape-arch) {
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+}
+body .tp-home.tp-look:not(.tp-ph-on) .tp-l2-card:is([data-l2='thin'], .tp-shape-arch) .tp-card-head {
+  align-self: flex-start;
+}
 /* best guess: label, title, pill, then the quiet links, all from the left like the rest of its row (user, 2026-11-24: one
    alignment per row; the phone already reads it from the left) and under the label, above the porthole's ring */
 .tp-home.tp-look .tp-l2-card[data-l2='guess'] {

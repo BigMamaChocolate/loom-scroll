@@ -9,7 +9,8 @@
 // ("in X Focus") > nothing set: "first thing, nothing open". The thought before it in a burst and the source are
 // saved but never worded (the mock has no wording); a stamp holding only those shows the time alone.
 // After the context come the mock's other parts, in its order: kept ("kept", "kept, you added to it", "kept, you came
-// back and added to it", "kept, you wrote this twice", "kept, it names a day"), then "sent to the inbox". No counts.
+// back and added to it", "kept, you wrote this twice", "kept, it names a day"), then "sent to the inbox" and
+// "filed under <project>" (Loom-Pages: "became a note", "filed in <project>"). No counts.
 // Pure (tested in Node: test/scratch-page/stamp-context.test.js).
 
 /** @typedef {import('./scratch-stamp.js').Stamp} Stamp */
@@ -30,6 +31,9 @@ const KEPT_WORDS = {
   'names-a-day': 'kept, it names a day',
   stamp: 'kept'
 };
+// the closing words of a thought that has gone somewhere: [sent, filed (the project follows)]
+const CLOSING = ['sent to the inbox', 'filed under'];
+const PAGES_CLOSING = ['became a note', 'filed in'];
 // pick order: [context field, phrase]
 const PHRASES = /** @type {[keyof StampContext, (text: string) => string][]} */ ([
   ['event', (text) => `during ${text}`],
@@ -85,8 +89,9 @@ function getProjectName(path) {
 }
 
 /** @param {Stamp|null|undefined} stamp
- * @param {{ keepReason?: KeepReason|null, cameBack?: boolean, timeOnly?: boolean }} [options] keepReason from
- * keep-rules; cameBack is true when the edit came on a later day; timeOnly leaves the context phrase out
+ * @param {{ keepReason?: KeepReason|null, cameBack?: boolean, timeOnly?: boolean, isPagesWords?: boolean }} [options]
+ * keepReason from keep-rules; cameBack is true when the edit came on a later day; timeOnly leaves the context phrase
+ * out; isPagesWords gives Loom-Pages' closing words
  * @returns {string} the one visible stamp line, '' when there is no stamp */
 function getVisibleStamp(stamp, options = {}) {
   if (!stamp) return '';
@@ -94,8 +99,9 @@ function getVisibleStamp(stamp, options = {}) {
   const reason = options.keepReason;
   if (reason)
     parts.push(reason === 'edited' && options.cameBack ? 'kept, you came back and added to it' : KEPT_WORDS[reason]);
-  if (stamp.sentOn) parts.push('sent to the inbox');
-  if (stamp.filedTo) parts.push(`filed under ${getProjectName(stamp.filedTo)}`);
+  const [sentWords, filedWords] = options.isPagesWords ? PAGES_CLOSING : CLOSING;
+  if (stamp.sentOn) parts.push(sentWords);
+  if (stamp.filedTo) parts.push(`${filedWords} ${getProjectName(stamp.filedTo)}`);
   return parts.filter(Boolean).join(SEPARATOR);
 }
 

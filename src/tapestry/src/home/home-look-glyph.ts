@@ -112,14 +112,22 @@ function getMovedMarkup(markup: string, move: { x: number; y: number }): string 
 
 /** The svg of the slot's symbol at the slot's size. A quiet tile with a bite (the porthole's Capture seat) centres its
  *  symbol on what shows of it once the bite is cut (art/look-shown-box.ts), not on its whole box. */
-function getGlyphMarkup(slot: LoomEl, symbol: string, look: { part; size: { w: number; h: number } }): string {
+function getGlyphMarkup(
+  slot: LoomEl,
+  symbol: string,
+  look: { part; size: { w: number; h: number }; isDesktop?: boolean }
+): string {
   const { part, size } = look;
   if (symbol === 'thin') return getThinSvg(size);
   if (symbol === 'orbit') return getOrbitSvg(size);
   const box = { width: size.w, height: size.h };
   // (a project's cover, not the board's empty ones, takes the Projects row's big art: look-cover-scale.ts)
   if (slot.hasAttribute('data-cover'))
-    return drawCoverSymbol(symbol, { ...box, isProjectRow: part.source?.kind === 'cover' }, 'currentColor');
+    return drawCoverSymbol(
+      symbol,
+      { ...box, isProjectRow: part.source?.kind === 'cover', isDesktop: look.isDesktop },
+      'currentColor'
+    );
   const markup = drawLookSymbol(symbol, box, 'currentColor', part.id);
   if (!part.bite || !slot.classList.contains('wh-l2-tile')) return markup;
   return getMovedMarkup(markup, getShownOffset({ w: size.w, h: size.h }, part.bite));
@@ -128,11 +136,15 @@ function getGlyphMarkup(slot: LoomEl, symbol: string, look: { part; size: { w: n
 /** Tells the "Add more projects" card right after a project cover how wide the solid ring of that cover's symbol is
  *  (--wh-plus-ring-cover, px) and how far down its middle is (--wh-plus-centre-cover, px), so its plus can take the
  *  same size on hover and stand on the same line (home-look-project-covers.css). */
-function setPlusRing(slot: LoomEl, symbol: string, look: { part; size: { w: number; h: number } }) {
+function setPlusRing(
+  slot: LoomEl,
+  symbol: string,
+  look: { part; size: { w: number; h: number }; isDesktop?: boolean }
+) {
   const next = slot.nextElementSibling as LoomEl | null;
   if (!slot.hasAttribute('data-cover') || !next?.hasAttribute('data-add-project')) return;
   const { part, size } = look;
-  const box = { width: size.w, height: size.h, isProjectRow: part.source?.kind === 'cover' };
+  const box = { width: size.w, height: size.h, isProjectRow: part.source?.kind === 'cover', isDesktop: look.isDesktop };
   const ring = getCoverRing(symbol, box);
   if (ring) {
     next.style.setProperty('--wh-plus-ring-cover', ring.diameter + 'px');
@@ -146,7 +158,10 @@ function setPlusRing(slot: LoomEl, symbol: string, look: { part; size: { w: numb
 /** Draws the slot's glyph (none on a framed lead picture or a words-only card, except the thin rings), in its place;
  *  one drawn the same as at the last placing is kept as it is (takeGlyphHolder).
  *  @returns the glyph's holder, or null when the slot has none */
-function drawSlotGlyph(slot: LoomEl, look: { part; size: { w: number; h: number }; entry }): LoomEl | null {
+function drawSlotGlyph(
+  slot: LoomEl,
+  look: { part; size: { w: number; h: number }; entry; isDesktop?: boolean }
+): LoomEl | null {
   const { part, entry } = look;
   const symbol = getSlotSymbol(entry, slot, part);
   const isOwnLines = symbol === 'thin' || symbol === 'orbit'; // (drawn at the slot's size, whatever the card)

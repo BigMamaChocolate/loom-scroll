@@ -1,10 +1,11 @@
 // caps: none
 // Shuttle (view model): what the read-only Scratch page shows, worked out from the page's days and today's date. It
 // only puts the Scratch page bolts together (day headings, month folds, keep rules, fade, day finder, visible
-// stamp); none of their rules are repeated here. Output: open days (newest on top, Today always first), then one
-// closed fold per older month. A thought has its words cut into plain and day-marked parts, its sub-bullets as a
-// tree, the stamp line as parts (the kept words apart, so the view can colour them), the "because" reason and how
-// faded it is. No counts.
+// stamp); none of their rules are repeated here. Loom-Pages asks for its own stamp (getPagesDaysView): its closing
+// words and the reason the stamp holds, where this view's other users show the time alone. Output: open days (newest
+// on top, Today always first), then one closed fold per older month. A thought has its words cut into plain and
+// day-marked parts, its sub-bullets as a tree, the stamp line as parts (the kept words apart, so the view can colour
+// them), the "because" reason and how faded it is. No counts.
 // Pure (tested in Node: test/view-models/scratch-page-days.test.js).
 const { getThoughts } = require('../../../bolts/src/scratch-page/scratch-page.js');
 const { getDayHeading } = require('../../../bolts/src/scratch-page/day-heading.js');
@@ -15,14 +16,18 @@ const { makeNamesDay } = require('../../../bolts/src/scratch-page/names-day.js')
 const { findDayInText } = require('../../../bolts/src/scratch-page/find-day-in-text.js');
 const { getFadeLevel } = require('../../../bolts/src/scratch-page/thought-fade.js');
 const { getDaysBetween } = require('../../../bolts/src/scratch-page/iso-date.js');
-const { getVisibleStamp } = require('../../../bolts/src/scratch-page/stamp-context.js');
+const { getVisibleStamp, getProjectName } = require('../../../bolts/src/scratch-page/stamp-context.js');
 const { splitStamp } = require('../../../bolts/src/scratch-page/scratch-stamp.js');
 const { TODO_TAG } = require('../../../bolts/src/scratch-page/scratch-label.js');
+const { getLineMarks } = require('../../../bolts/src/scratch-page/line-marks.js');
 
 type Point = { text: string; depth: number };
 type Branch = { text: string; children: Branch[] };
 type TextPart = { text: string; isDay: boolean };
-type StampPart = { text: string; isKept: boolean };
+// link: the project a filed line went to (Loom-Pages only): its name ends the text, its note's path opens
+type StampPart = { text: string; isKept: boolean; link?: { name: string; path: string } };
+// what getScratchPageView is asked for; isPages: the Loom-Pages stamp words
+type Ask = { page: any; today: string; justTicked: Set<string>; isPages: boolean };
 // the day and the thought (thoughts only) on the page when it was drawn, and who the thought is (the time it was
 // written and its words as drawn), so a change finds it again even when the page moved on
 type Place = { day: number; thought: number; identity: { written: string | null; words: string } };
@@ -65,8 +70,10 @@ function getBranches(points: Point[]): Branch[] {
 }
 
 /** @returns the words cut into plain parts and the day words the day finder marks (the finder is asked again on the
- * text after each mark, so "3 Dec ... the 28th" marks both) */
-function getTextParts(text: string, writtenDay: string): TextPart[] {
+ * text after each mark, so "3 Dec ... the 28th" marks both); Loom-Pages draws no colour on a day word (one plain
+ * part) */
+function getTextParts(text: string, writtenDay: string, isPages: boolean): TextPart[] {
+  if (isPages) return text ? [{ text, isDay: false }] : [];
   const parts: TextPart[] = [];
   let rest = text;
   for (let marks = 0; rest && marks < MOST_DAY_MARKS; marks++) {
@@ -80,20 +87,30 @@ function getTextParts(text: string, writtenDay: string): TextPart[] {
   return parts;
 }
 
-/** @returns the visible stamp line as parts: the kept words (and nothing else) are marked as kept */
-function getStampParts(stamp: any, keepReason: string | null): StampPart[] {
+/** @returns how a thought's stamp is worded: the time alone (what I was doing stays saved in the stamp, hidden),
+ * except on Loom-Pages, which shows that reason unless the line has gone somewhere or answers a letter */
+function getStampStyle(thought: any, isPages: boolean): Record<'timeOnly' | 'isPagesWords', boolean> {
+  const stamp = thought.stamp || {};
+  const isTimeOnly = !isPages || Boolean(stamp.sentOn || stamp.filedTo || getLineMarks(thought).answers);
+  return { timeOnly: isTimeOnly, isPagesWords: isPages };
+}
+
+/** @returns the visible stamp line as parts: the kept words (and nothing else) are marked as kept; Loom-Pages shows
+ * none (its page marks a kept line with the rosette, not with words) */
+function getStampParts(thought: any, keepReason: string | null, isPages: boolean): StampPart[] {
+  const { stamp } = thought;
   if (!stamp) return [];
   const { sentOn, filedTo, ...unsent } = stamp;
-  // (the page shows the time alone: what I was doing stays saved in the stamp, hidden)
-  const plain = getVisibleStamp(unsent, { timeOnly: true });
-  const withKept = getVisibleStamp(unsent, { keepReason, timeOnly: true });
-  const kept = withKept.length > plain.length ? withKept.slice(plain.length + STAMP_SEPARATOR.length) : '';
-  // ("sent to the inbox" or "filed under <project>": the closing words of a thought that has gone somewhere)
-  const sent =
-    sentOn || filedTo ? getVisibleStamp(stamp, { timeOnly: true }).slice(plain.length + STAMP_SEPARATOR.length) : '';
+  const style = getStampStyle(thought, isPages);
+  const plain = getVisibleStamp(unsent, style);
+  const withKept = getVisibleStamp(unsent, { ...style, keepReason });
+  const kept = withKept.length > plain.length && !isPages ? withKept.slice(plain.length + STAMP_SEPARATOR.length) : '';
+  // (the closing words of a thought that has gone somewhere)
+  const sent = sentOn || filedTo ? getVisibleStamp(stamp, style).slice(plain.length + STAMP_SEPARATOR.length) : '';
   const parts: StampPart[] = [{ text: plain, isKept: false }];
   if (kept) parts.push({ text: kept, isKept: true });
-  if (sent) parts.push({ text: sent, isKept: false });
+  const link = isPages && filedTo ? { name: getProjectName(filedTo), path: filedTo } : null;
+  if (sent) parts.push({ text: sent, isKept: false, ...(link && { link }) });
   return parts;
 }
 
@@ -144,12 +161,12 @@ function hasLeft(thought: { isTodo: boolean; isDone: boolean; place?: any; captu
 }
 
 /**
- * @param page the page readPage gives (days, each with items; the thoughts have text, stamp and points)
+ * @param ask page: what readPage gives (days, each with items; the thoughts have text, stamp and points)
  * @param today the local day, 'YYYY-MM-DD'
  * @param justTicked the keys (getTickKey) of the Todos ticked a moment ago: these stay shown, ticked
  * @returns the open days and the month folds, ready to draw (a ticked Todo is left out, with its sub-bullets)
  */
-function getScratchPageView(page: any, today: string, justTicked: Set<string> = new Set()): PageView {
+function buildView({ page, today, justTicked, isPages }: Ask): PageView {
   const days = page.days || [];
   const places = getPlaces(days);
   const getReason = makeGetReason(days);
@@ -161,9 +178,9 @@ function getScratchPageView(page: any, today: string, justTicked: Set<string> = 
     return {
       text: thought.text,
       place: places.get(thought) || null,
-      parts: getTextParts(thought.text, written),
+      parts: getTextParts(thought.text, written, isPages),
       because: getBecause(thought.stamp),
-      stamp: getStampParts(thought.stamp, reason),
+      stamp: getStampParts(thought, reason, isPages),
       // (a Todo filed into a project is drawn like a sent thought: the halo mark, no box to tick)
       isSent: Boolean(thought.stamp && (thought.stamp.sentOn || thought.stamp.filedTo)),
       label: thought.label || null,
@@ -209,5 +226,15 @@ function getScratchPageView(page: any, today: string, justTicked: Set<string> = 
   return { days: open, folds: folds.filter((fold) => fold.days.length > 0) };
 }
 
+/** @returns the page's open days and month folds (buildView), stamps worded as the time alone */
+function getScratchPageView(page: any, today: string, justTicked: Set<string> = new Set()): PageView {
+  return buildView({ page, today, justTicked, isPages: false });
+}
+
+/** @returns the same view with the Loom-Pages stamps */
+function getPagesDaysView(page: any, today: string, justTicked: Set<string> = new Set()): PageView {
+  return buildView({ page, today, justTicked, isPages: true });
+}
+
 if (typeof module !== 'undefined')
-  module.exports = { getScratchPageView, getPlaces, makeGetReason, getTickKey, hasLeft };
+  module.exports = { getScratchPageView, getPagesDaysView, getPlaces, makeGetReason, getTickKey, hasLeft };

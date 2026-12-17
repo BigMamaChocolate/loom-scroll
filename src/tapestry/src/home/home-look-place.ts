@@ -50,11 +50,20 @@ function setLookWords(placed: Placing) {
   article.dataset.floor = String(getTitleFloor());
 }
 
+/** The plan row of a slot: today's rows are in the look plan, the desktop's tide rows (the feed's later rows) in the
+ *  tides (the phone's tide cards keep the phone's own pass). */
+function getRowOf(view: any, item: any, row?: PlacedRow): PlacedRow | undefined {
+  return (
+    row ??
+    view.lookPlan?.rows?.find((one) => one.key === item.row) ??
+    (view.isLookPhone?.() ? [] : view.tideRows || []).find((one) => one.key === item.row)
+  );
+}
+
 /** The slots of the circles a card wraps (its bite or holes hold their middle), read from its row's plan. */
 function getWrappedCircleSlots(view: any, find: { item: any; part: PlacedPart; row?: PlacedRow }): LoomEl[] {
   const { item, part } = find,
-    row = find.row ?? view.lookPlan?.rows?.find((one) => one.key === item.row),
-    parts: PlacedPart[] = row?.parts ?? [],
+    parts: PlacedPart[] = getRowOf(view, item, find.row)?.parts ?? [],
     found = parts.findIndex((each) => each.id === part.id);
   if (found < 0) return [];
   const slots = getWrappedCircles(parts)[found].map(
@@ -112,4 +121,19 @@ function placeLookEntries(view: any, entries: PlaceEntry[], total: number) {
   });
 }
 
-if (typeof module !== 'undefined') module.exports = { placeLookEntries };
+/** A slot placed by itself (a tide row's slots come one at a time, a circle after the card that wraps it): the cards
+ *  of its row that wrap it and were drawn with a glyph give it up when this circle holds a glyph. */
+function setWrappersRedrawn(view: any, item: any, row?: PlacedRow) {
+  if (view.isLookPhone?.() || !hasGlyph(item.el)) return;
+  const parts: PlacedPart[] = getRowOf(view, item, row)?.parts ?? [],
+    wraps = getWrappedCircles(parts);
+  parts.forEach((part, index) => {
+    if (!wraps[index].includes(item.part.id)) return;
+    const slot = (view.lookParts || []).find((each) => each.row === item.row && each.part.id === part.id);
+    if (!slot || !hasGlyph(slot.el)) return;
+    const size = { w: Number(part.rect.w), h: Math.max(Number(part.rect.h), part.canGrow ? slot.el.offsetHeight : 0) };
+    view.drawLookLines(slot.el, { ...part, hasCircleGlyph: true }, size);
+  });
+}
+
+if (typeof module !== 'undefined') module.exports = { placeLookEntries, setWrappersRedrawn };
